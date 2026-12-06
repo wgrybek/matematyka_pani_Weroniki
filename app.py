@@ -1,7 +1,11 @@
+from io import BytesIO
 from itertools import groupby
+import html
 import inspect
 import json
+import re
 import streamlit as st
+import weasyprint
 import klasa_4
 from klasa_5 import ulamki_zwykle
 
@@ -73,71 +77,132 @@ def _generuj_dla_klasy(klasa_nazwa: str, dzial_nazwa: str, tematy: list[str], il
     return zadania
 
 
-col1, col2, col3 = st.columns([1, 1.3, 1])
-with col1:
-    klasa = st.selectbox("Klasa", list(DZIALY_PO_KLASACH.keys()), index=0)
+def _rozwin_klamry(tekst: str, start_idx: int) -> tuple[str, int]:
+    """Zwraca zawartość wewnątrz {...} zaczynającego się na start_idx oraz indeks za zamykającym '}'."""
+    glebokosc = 0
+    i = start_idx
+    while i < len(tekst):
+        if tekst[i] == "{":
+            glebokosc += 1
+        elif tekst[i] == "}":
+            glebokosc -= 1
+            if glebokosc == 0:
+                return tekst[start_idx + 1 : i], i + 1
+        i += 1
+    return tekst[start_idx + 1 :], len(tekst)
 
-dostepne_dzialy = list(DZIALY_PO_KLASACH[klasa].keys())
-with col2:
-    dzial = st.selectbox("Dział", dostepne_dzialy, index=0)
 
-with col3:
-    liczba_zadan = st.slider(
-        "Liczba zadań z każdego tematu",
-        min_value=2,
-        max_value=20,
-        value=10,
-        step=1,
-        help="Tyle przykładów zostanie wygenerowanych dla każdego zaznaczonego tematu.",
-    )
+def _zamien_frac_na_html(tekst: str) -> str:
+    """Zamienia \\frac{licznik}{mianownik} (także zagnieżdżone) na ułamek HTML."""
+    wynik: list[str] = []
+    i = 0
+    while i < len(tekst):
+        if tekst.startswith("\\frac", i):
+            j = i + len("\\frac")
+            while j < len(tekst) and tekst[j].isspace():
+                j += 1
+            if j < len(tekst) and tekst[j] == "{":
+                licznik, po_liczniku = _rozwin_klamry(tekst, j)
+                k = po_liczniku
+                while k < len(tekst) and tekst[k].isspace():
+                    k += 1
+                if k < len(tekst) and tekst[k] == "{":
+                    mianownik, po_mianowniku = _rozwin_klamry(tekst, k)
+                    licznik_html = _zamien_frac_na_html(licznik)
+                    mianownik_html = _zamien_frac_na_html(mianownik)
+                    wynik.append(
+                        f'<span class="pdf-frac">'
+                        f'<span class="pdf-num">{licznik_html}</span>'
+                        f'<span class="pdf-den">{mianownik_html}</span>'
+                        f"</span>"
+                    )
+                    i = po_mianowniku
+                    continue
+        wynik.append(tekst[i])
+        i += 1
+    return "".join(wynik)
 
-dostepne_tematy = _pobierz_tematy(klasa, dzial)
-wybrane_tematy = st.multiselect(
-    "Tematy",
-    options=dostepne_tematy,
-    default=dostepne_tematy,
-    key=f"tematy_{klasa}_{dzial}",
-)
 
-col_a, col_b = st.columns([1, 1])
-with col_a:
-    klik_generuj = st.button("Generuj nową kartę", type="primary", use_container_width=True)
-with col_b:
-    pokaz_odpowiedzi = st.toggle(
-        "Pokaż klucz odpowiedzi",
-        value=False,
-        help="Dołącza odpowiedzi do zadań na dole karty pracy.",
-    )
+def _latex_do_pdf_html(expr: str) -> str:
+    """Konwertuje proste wyrażenia LaTeX na czytelny HTML do PDF."""
+    s = expr.strip()
+    s = _zamien_frac_na_html(s)
 
-kontekst_klucz = f"{klasa}::{dzial}::{tuple(wybrane_tematy)}::{liczba_zadan}"
+    while "\\text{" in s:
+        idx = s.find("\\text{")
+        zawartosc, koniec = _rozwin_klamry(s, idx + len("\\text"))
+        s = s[:idx] + html.escape(zawartosc) + s[koniec:]
 
-if (
-    klik_generuj
-    or "zestaw" not in st.session_state
-    or st.session_state.get("kontekst_zestawu") != kontekst_klucz
-):
-    st.session_state["zestaw"] = _generuj_dla_klasy(klasa, dzial, wybrane_tematy, liczba_zadan)
-    st.session_state["kontekst_zestawu"] = kontekst_klucz
+    podmiany = [
+        (r"\\rightarrow", " → "),
+        (r"\\to", " → "),
+        (r"\\dots", "…"),
+        (r"\\ldots", "…"),
+        (r"\\quad", " "),
+        (r"\\qquad", "  "),
+        (r"\\cdot", "·"),
+        (r"\\times", "×"),
+        (r"\\div", "÷"),
+        (r"\\le", "≤"),
+        (r"\\ge", "≥"),
+        (r"\\ne", "≠"),
+        (r"\\,", " "),
+        (r"\\;", " "),
+        (r"\\!", ""),
+    ]
+    for wzorzec, zamiennik in podmiany:
+        s = re.sub(wzorzec, zamiennik, s)
 
-zestaw = st.session_state.get("zestaw", [])
+    s = re.sub(r"\\([a-zA-Z]+)", r"\1", s)
+    s = s.replace("{", "").replace("}", "")
+    s = re.sub(r"[ \t]{2,}", " ", s).strip()
+    return s
 
-if not zestaw:
-    st.warning("Wybierz przynajmniej jeden temat.")
-else:
-    posortowane = sorted(zestaw, key=lambda z: (z["temat"], z["polecenie"]))
-    grupy = []
-    licznik_nr = 1
-    for (temat, polecenie), items_iter in groupby(
-        posortowane, key=lambda z: (z["temat"], z["polecenie"])
-    ):
-        pozycje = []
-        for item in items_iter:
-            nowy = dict(item)
-            nowy["nr"] = licznik_nr
-            pozycje.append(nowy)
-            licznik_nr += 1
-        grupy.append({"temat": temat, "polecenie": polecenie, "pozycje": pozycje})
 
+def _zbuduj_tresc_zadania(zad: dict, dla_pdf: bool) -> str:
+    if zad.get("tresc_linie"):
+        if dla_pdf:
+            linie_html = "".join(
+                f'<div class="example-line">{_latex_do_pdf_html(linia)}</div>'
+                for linia in zad["tresc_linie"]
+            )
+        else:
+            linie_html = "".join(
+                f'<div class="example-line">\\({linia}\\)</div>'
+                for linia in zad["tresc_linie"]
+            )
+        return f'<div class="example-math example-multiline">{linie_html}</div>'
+
+    if "[KROK]" in zad["tresc_latex"]:
+        lewa, prawa = zad["tresc_latex"].split("[KROK]", 1)
+        if dla_pdf:
+            return (
+                '<span class="example-math">'
+                f"{_latex_do_pdf_html(lewa)}"
+                '<span class="cmp-box"></span>'
+                f"{_latex_do_pdf_html(prawa)}"
+                "</span>"
+            )
+        return (
+            '<span class="example-math">'
+            f"\\({lewa.strip()}\\)"
+            '<span class="cmp-box"></span>'
+            f"\\({prawa.strip()}\\)"
+            "</span>"
+        )
+
+    if dla_pdf:
+        return f'<span class="example-math">{_latex_do_pdf_html(zad["tresc_latex"])}</span>'
+    return f'<span class="example-math">\\({zad["tresc_latex"]}\\)</span>'
+
+
+def _zbuduj_html_karty_pracy(
+    klasa: str,
+    dzial: str,
+    grupy: list[dict],
+    pokaz_odpowiedzi: bool,
+    dla_pdf: bool = False,
+) -> str:
     groups_parts = []
     key_parts = []
 
@@ -149,23 +214,7 @@ else:
                 if zad.get("rysunek_svg")
                 else ""
             )
-            if zad.get("tresc_linie"):
-                linie_html = "".join(
-                    f'<div class="example-line">\\({linia}\\)</div>'
-                    for linia in zad["tresc_linie"]
-                )
-                math_html = f'<div class="example-math example-multiline">{linie_html}</div>'
-            elif "[KROK]" in zad["tresc_latex"]:
-                lewa, prawa = zad["tresc_latex"].split("[KROK]", 1)
-                math_html = (
-                    f'<span class="example-math">'
-                    f'\\({lewa.strip()}\\)'
-                    f'<span class="cmp-box"></span>'
-                    f'\\({prawa.strip()}\\)'
-                    f'</span>'
-                )
-            else:
-                math_html = f'<span class="example-math">\\({zad["tresc_latex"]}\\)</span>'
+            math_html = _zbuduj_tresc_zadania(zad, dla_pdf=dla_pdf)
 
             pelna_klasa = (
                 " example-full"
@@ -181,23 +230,28 @@ else:
                 f'<div class="example-row">'
                 f'<span class="example-num">{zad["nr"]}.</span>'
                 f'<div class="example-body">'
-                f'{svg_html}'
-                f'{math_html}'
-                f'</div>'
-                f'</div>'
-                f'</div>'
+                f"{svg_html}"
+                f"{math_html}"
+                f"</div>"
+                f"</div>"
+                f"</div>"
             )
+
+            if dla_pdf:
+                odp_html = _latex_do_pdf_html(zad["odpowiedz_latex"])
+            else:
+                odp_html = f'\\({zad["odpowiedz_latex"]}\\)'
             key_parts.append(
-                f'<div class="key-item"><span class="key-num">{zad["nr"]}.</span> \\({zad["odpowiedz_latex"]}\\)</div>'
+                f'<div class="key-item"><span class="key-num">{zad["nr"]}.</span> {odp_html}</div>'
             )
 
         groups_parts.append(
             f'<div class="group-block">'
             f'<div class="group-header">'
-            f'<span class="group-command">{grupa["polecenie"]}</span>'
-            f'</div>'
+            f'<span class="group-command">{html.escape(grupa["polecenie"])}</span>'
+            f"</div>"
             f'<div class="examples-grid">{"".join(items_html)}</div>'
-            f'</div>'
+            f"</div>"
         )
 
     key_block = ""
@@ -206,33 +260,57 @@ else:
             '<div class="key-section">'
             '<div class="key-title">Klucz odpowiedzi</div>'
             f'<div class="key-grid">{"".join(key_parts)}</div>'
-            '</div>'
+            "</div>"
         )
 
-    ma_os = sum(1 for z in posortowane if z.get("rysunek_svg"))
-    ma_wielolinijkowe = sum(1 for z in posortowane if z.get("tresc_linie"))
-    height_px = (
-        340
-        + len(grupy) * 75
-        + ((len(posortowane) + 1) // 2) * 68
-        + ((ma_os + 1) // 2) * 72
-        + ma_wielolinijkowe * 44
-        + (240 if pokaz_odpowiedzi else 0)
+    mathjax_script = (
+        ""
+        if dla_pdf
+        else """
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['\\\\(', '\\\\)'], ['$', '$']],
+      displayMath: [['\\\\[', '\\\\]'], ['$$', '$$']]
+    }
+  };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+"""
     )
 
-    html_doc = f"""<!DOCTYPE html>
+    page_css = (
+        """
+  @page {
+    size: A4 portrait;
+    margin: 14mm 14mm;
+  }
+  .sheet-page {
+    max-width: none;
+    border: none;
+    padding: 0;
+  }
+"""
+        if dla_pdf
+        else """
+  .sheet-page {
+    max-width: 794px;
+    margin: 0 auto;
+    padding: 36px 42px;
+    border: 1.5px solid #9ca3af;
+    border-radius: 6px;
+  }
+"""
+    )
+
+    tytul_bezpieczny = json.dumps(dzial, ensure_ascii=False)[1:-1]
+    klasa_bezpieczna = json.dumps(klasa, ensure_ascii=False)[1:-1]
+
+    return f"""<!DOCTYPE html>
 <html lang="pl">
 <head>
 <meta charset="utf-8" />
-<script>
-  window.MathJax = {{
-    tex: {{
-      inlineMath: [['\\\\(', '\\\\)'], ['$', '$']],
-      displayMath: [['\\\\[', '\\\\]'], ['$$', '$$']]
-    }}
-  }};
-</script>
-<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+{mathjax_script}
 <style>
   @import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&display=swap');
 
@@ -242,7 +320,7 @@ else:
 
   body {{
     margin: 0;
-    padding: 12px;
+    padding: {0 if dla_pdf else 12}px;
     background: transparent;
     font-family: 'EB Garamond', 'Liberation Serif', 'DejaVu Serif', Georgia, serif;
     color: #111827;
@@ -251,13 +329,8 @@ else:
   .sheet-page {{
     background-color: #ffffff;
     color: #111827;
-    max-width: 794px;
-    margin: 0 auto;
-    padding: 36px 42px;
-    border: 1.5px solid #9ca3af;
-    border-radius: 6px;
-    box-shadow: none;
   }}
+  {page_css}
 
   .sheet-top {{
     display: flex;
@@ -295,6 +368,7 @@ else:
     padding-bottom: 14px;
     margin-bottom: 16px;
     border-bottom: 1px solid #e5e7eb;
+    break-inside: avoid;
   }}
 
   .group-block:last-of-type {{
@@ -322,6 +396,7 @@ else:
   .example-item {{
     padding: 2px 0;
     min-width: 0;
+    break-inside: avoid;
   }}
 
   .example-item.example-full {{
@@ -386,10 +461,30 @@ else:
     line-height: 1.4;
   }}
 
+  .pdf-frac {{
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    line-height: 1.05;
+    margin: 0 2px;
+    font-size: 0.85em;
+  }}
+
+  .pdf-num {{
+    border-bottom: 1px solid #111827;
+    padding: 0 3px 1px 3px;
+  }}
+
+  .pdf-den {{
+    padding: 1px 3px 0 3px;
+  }}
+
   .key-section {{
     margin-top: 22px;
     padding-top: 14px;
     border-top: 2px solid #111827;
+    break-before: page;
   }}
 
   .key-title {{
@@ -437,8 +532,8 @@ else:
 <body>
   <div class="sheet-page">
     <div class="sheet-top">
-      <div class="sheet-title">Karta pracy — {json.dumps(dzial, ensure_ascii=False)[1:-1]}</div>
-      <div class="sheet-sub">{json.dumps(klasa, ensure_ascii=False)[1:-1]}</div>
+      <div class="sheet-title">Karta pracy — {tytul_bezpieczny}</div>
+      <div class="sheet-sub">{klasa_bezpieczna}</div>
     </div>
     <div class="sheet-meta">
       <div><strong>Imię i nazwisko:</strong> ..........................................</div>
@@ -450,4 +545,121 @@ else:
 </body>
 </html>"""
 
-    st.iframe(html_doc, height=height_px)
+
+def _html_do_pdf_bytes(html_str: str) -> bytes:
+    buf = BytesIO()
+    weasyprint.HTML(string=html_str).write_pdf(buf)
+    return buf.getvalue()
+
+
+col1, col2, col3 = st.columns([1, 1.3, 1])
+with col1:
+    klasa = st.selectbox("Klasa", list(DZIALY_PO_KLASACH.keys()), index=0)
+
+dostepne_dzialy = list(DZIALY_PO_KLASACH[klasa].keys())
+with col2:
+    dzial = st.selectbox("Dział", dostepne_dzialy, index=0)
+
+with col3:
+    liczba_zadan = st.slider(
+        "Liczba zadań z każdego tematu",
+        min_value=2,
+        max_value=20,
+        value=10,
+        step=1,
+        help="Tyle przykładów zostanie wygenerowanych dla każdego zaznaczonego tematu.",
+    )
+
+dostepne_tematy = _pobierz_tematy(klasa, dzial)
+wybrane_tematy = st.multiselect(
+    "Tematy",
+    options=dostepne_tematy,
+    default=dostepne_tematy,
+    key=f"tematy_{klasa}_{dzial}",
+)
+
+col_a, col_b = st.columns([1, 1])
+with col_a:
+    klik_generuj = st.button("Generuj nową kartę", type="primary", use_container_width=True)
+with col_b:
+    pokaz_odpowiedzi = st.toggle(
+        "Pokaż klucz odpowiedzi",
+        value=False,
+        help="Dołącza odpowiedzi do zadań na dole karty pracy.",
+    )
+
+kontekst_klucz = f"{klasa}::{dzial}::{tuple(wybrane_tematy)}::{liczba_zadan}"
+
+if (
+    klik_generuj
+    or "zestaw" not in st.session_state
+    or st.session_state.get("kontekst_zestawu") != kontekst_klucz
+):
+    st.session_state["zestaw"] = _generuj_dla_klasy(klasa, dzial, wybrane_tematy, liczba_zadan)
+    st.session_state["kontekst_zestawu"] = kontekst_klucz
+    st.session_state.pop("pdf_bytes", None)
+    st.session_state.pop("pdf_kontekst", None)
+
+zestaw = st.session_state.get("zestaw", [])
+
+if not zestaw:
+    st.warning("Wybierz przynajmniej jeden temat.")
+else:
+    posortowane = sorted(zestaw, key=lambda z: (z["temat"], z["polecenie"]))
+    grupy = []
+    licznik_nr = 1
+    for (temat, polecenie), items_iter in groupby(
+        posortowane, key=lambda z: (z["temat"], z["polecenie"])
+    ):
+        pozycje = []
+        for item in items_iter:
+            nowy = dict(item)
+            nowy["nr"] = licznik_nr
+            pozycje.append(nowy)
+            licznik_nr += 1
+        grupy.append({"temat": temat, "polecenie": polecenie, "pozycje": pozycje})
+
+    html_podglad = _zbuduj_html_karty_pracy(
+        klasa=klasa,
+        dzial=dzial,
+        grupy=grupy,
+        pokaz_odpowiedzi=pokaz_odpowiedzi,
+        dla_pdf=False,
+    )
+
+    ma_os = sum(1 for z in posortowane if z.get("rysunek_svg"))
+    ma_wielolinijkowe = sum(1 for z in posortowane if z.get("tresc_linie"))
+    height_px = (
+        340
+        + len(grupy) * 75
+        + ((len(posortowane) + 1) // 2) * 68
+        + ((ma_os + 1) // 2) * 72
+        + ma_wielolinijkowe * 44
+        + (240 if pokaz_odpowiedzi else 0)
+    )
+
+    st.iframe(html_podglad, height=height_px)
+
+    pdf_kontekst = f"{kontekst_klucz}::odp={pokaz_odpowiedzi}"
+    if st.button("Przygotuj PDF karty pracy", use_container_width=True):
+        html_pdf = _zbuduj_html_karty_pracy(
+            klasa=klasa,
+            dzial=dzial,
+            grupy=grupy,
+            pokaz_odpowiedzi=pokaz_odpowiedzi,
+            dla_pdf=True,
+        )
+        st.session_state["pdf_bytes"] = _html_do_pdf_bytes(html_pdf)
+        st.session_state["pdf_kontekst"] = pdf_kontekst
+
+    if st.session_state.get("pdf_bytes") and st.session_state.get("pdf_kontekst") == pdf_kontekst:
+        nazwa_pliku = (
+            f"karta_pracy_{klasa.lower().replace(' ', '_')}_{dzial.lower().replace(' ', '_')}.pdf"
+        )
+        st.download_button(
+            label="Pobierz PDF karty pracy",
+            data=st.session_state["pdf_bytes"],
+            file_name=nazwa_pliku,
+            mime="application/pdf",
+            use_container_width=True,
+        )
