@@ -33,25 +33,198 @@ RZYMSKIE_PARY = [
     (39, "XXXIX"),
 ]
 
+_JEDNOSCI = {
+    0: "",
+    1: "jeden",
+    2: "dwa",
+    3: "trzy",
+    4: "cztery",
+    5: "pięć",
+    6: "sześć",
+    7: "siedem",
+    8: "osiem",
+    9: "dziewięć",
+}
 
-def zapis_cyframi_i_slowami():
-    liczba, slownie = random.choice(SLOWNE_LICZBY)
-    if random.choice([True, False]):
+_NASTKI = {
+    10: "dziesięć",
+    11: "jedenaście",
+    12: "dwanaście",
+    13: "trzynaście",
+    14: "czternaście",
+    15: "piętnaście",
+    16: "szesnaście",
+    17: "siedemnaście",
+    18: "osiemnaście",
+    19: "dziewiętnaście",
+}
+
+_DZIESIATKI = {
+    20: "dwadzieścia",
+    30: "trzydzieści",
+    40: "czterdzieści",
+    50: "pięćdziesiąt",
+    60: "sześćdziesiąt",
+    70: "siedemdziesiąt",
+    80: "osiemdziesiąt",
+    90: "dziewięćdziesiąt",
+}
+
+_SETKI = {
+    100: "sto",
+    200: "dwieście",
+    300: "trzysta",
+    400: "czterysta",
+    500: "pięćset",
+    600: "sześćset",
+    700: "siedemset",
+    800: "osiemset",
+    900: "dziewięćset",
+}
+
+
+def _losuj_unikalny(warianty: list[str], uzyte: set[str]) -> str:
+    wolne = [w for w in warianty if w not in uzyte]
+    if not wolne:
+        uzyte.clear()
+        wolne = list(warianty)
+    wybrany = random.choice(wolne)
+    uzyte.add(wybrany)
+    return wybrany
+
+
+def _trzy_cyfry_slownie(n: int) -> str:
+    if n == 0:
+        return ""
+    czesci: list[str] = []
+    setki = (n // 100) * 100
+    reszta = n % 100
+    if setki:
+        czesci.append(_SETKI[setki])
+    if 10 <= reszta <= 19:
+        czesci.append(_NASTKI[reszta])
+    else:
+        dziesiatki = (reszta // 10) * 10
+        jednosci = reszta % 10
+        if dziesiatki:
+            czesci.append(_DZIESIATKI[dziesiatki])
+        if jednosci:
+            czesci.append(_JEDNOSCI[jednosci])
+    return " ".join(czesci)
+
+
+def _forma_grupy(wartosc: int, formy: tuple[str, str, str]) -> str:
+    jedna, wiele_2_4, wiele_innych = formy
+    if wartosc == 1:
+        return jedna
+    ost_dwie = wartosc % 100
+    ost_jedna = wartosc % 10
+    if 12 <= ost_dwie <= 14:
+        return wiele_innych
+    if ost_jedna in (2, 3, 4):
+        return wiele_2_4
+    return wiele_innych
+
+
+def _liczba_slownie(n: int) -> str:
+    if n == 0:
+        return "zero"
+
+    miliardy = n // 1_000_000_000
+    miliony = (n // 1_000_000) % 1000
+    tysiace = (n // 1000) % 1000
+    jednosci = n % 1000
+
+    czesci: list[str] = []
+    if miliardy:
+        if miliardy == 1:
+            czesci.append("jeden miliard")
+        else:
+            czesci.append(
+                f"{_trzy_cyfry_slownie(miliardy)} {_forma_grupy(miliardy, ('miliard', 'miliardy', 'miliardów'))}"
+            )
+    if miliony:
+        if miliony == 1:
+            czesci.append("jeden milion")
+        else:
+            czesci.append(
+                f"{_trzy_cyfry_slownie(miliony)} {_forma_grupy(miliony, ('milion', 'miliony', 'milionów'))}"
+            )
+    if tysiace:
+        if tysiace == 1:
+            czesci.append("jeden tysiąc")
+        else:
+            czesci.append(
+                f"{_trzy_cyfry_slownie(tysiace)} {_forma_grupy(tysiace, ('tysiąc', 'tysiące', 'tysięcy'))}"
+            )
+    if jednosci:
+        czesci.append(_trzy_cyfry_slownie(jednosci))
+
+    return " ".join(czesci).strip()
+
+
+def _losuj_liczbe_dziesietna(wariant: str) -> int:
+    if wariant == "tysiace":
+        return random.randint(1000, 999_999)
+    if wariant == "zera_w_srodku":
+        tys = random.randint(10, 999)
+        j = random.choice([random.randint(1, 9), random.randint(10, 99)])
+        return tys * 1000 + j
+    if wariant == "miliony":
+        m = random.randint(1, 999)
+        t = random.choice([0, random.randint(1, 999)])
+        j = random.choice([0, random.randint(1, 999)])
+        return m * 1_000_000 + t * 1000 + j
+    miliardy = random.randint(1, 25)
+    m = random.choice([0, random.randint(1, 999)])
+    t = random.choice([0, random.randint(1, 999)])
+    j = random.choice([0, random.randint(1, 999)])
+    return miliardy * 1_000_000_000 + m * 1_000_000 + t * 1000 + j
+
+
+def zapis_cyframi_i_slowami(uzyte: set[str] | None = None):
+    if uzyte is None:
+        uzyte = zapis_cyframi_i_slowami._uzyte
+
+    tryb = _losuj_unikalny(["cyframi", "slownie"], uzyte)
+    wariant = _losuj_unikalny(
+        ["tysiace", "zera_w_srodku", "miliony", "miliardy", "baza"],
+        uzyte,
+    )
+
+    if wariant == "baza":
+        liczba, slownie = random.choice(SLOWNE_LICZBY)
+    else:
+        liczba = _losuj_liczbe_dziesietna(wariant)
+        for _ in range(15):
+            if f"liczba:{liczba}" not in uzyte:
+                break
+            liczba = _losuj_liczbe_dziesietna(wariant)
+        uzyte.add(f"liczba:{liczba}")
+        slownie = _liczba_slownie(liczba)
+
+    if tryb == "cyframi":
         return {
             "temat": "Zapis liczb cyframi i słowami",
-            "polecenie": "Zapisz liczbę za pomocą cyfr:",
+            "polecenie": "Zapisz cyframi podaną liczbę:",
             "tresc_latex": f"\\text{{{slownie}}} \\rightarrow \\dots",
             "odpowiedz_latex": f"{liczba}",
         }
     return {
         "temat": "Zapis liczb cyframi i słowami",
-        "polecenie": "Zapisz liczbę słowami:",
+        "polecenie": "Przeczytaj podaną liczbę i zapisz ją słownie:",
         "tresc_latex": f"{liczba} \\rightarrow \\dots",
         "odpowiedz_latex": f"\\text{{{slownie}}}",
     }
 
 
-def cyfry_w_systemie_dziesietnym():
+zapis_cyframi_i_slowami._uzyte = set()
+
+
+def cyfry_w_systemie_dziesietnym(uzyte: set[str] | None = None):
+    if uzyte is None:
+        uzyte = cyfry_w_systemie_dziesietnym._uzyte
+
     liczba = random.randint(1024, 98765)
     pozycje = [
         (0, "jedności"),
@@ -71,7 +244,10 @@ def cyfry_w_systemie_dziesietnym():
     }
 
 
-def liczby_naturalne_i_porownywanie():
+cyfry_w_systemie_dziesietnym._uzyte = set()
+
+
+def liczby_naturalne_i_porownywanie(uzyte: set[str] | None = None):
     if random.choice([True, False]):
         a = random.randint(100, 99999)
         b = random.randint(100, 99999)
@@ -81,7 +257,7 @@ def liczby_naturalne_i_porownywanie():
         return {
             "temat": "Liczby naturalne i porównywanie",
             "polecenie": "Wstaw znak < lub >:",
-            "tresc_latex": f"{a} \\quad \\square \\quad {b}",
+            "tresc_latex": f"{a} \\quad [KROK] \\quad {b}",
             "odpowiedz_latex": f"{znak}",
         }
     n = random.randint(5, 500)
@@ -93,7 +269,7 @@ def liczby_naturalne_i_porownywanie():
     }
 
 
-def jednostki_i_zadania_tekstowe():
+def jednostki_i_zadania_tekstowe(uzyte: set[str] | None = None):
     tryb = random.choice(["zl_gr", "dlugosc", "masa", "zadanie_jednostki"])
     if tryb == "zl_gr":
         zl = random.randint(1, 25)
@@ -133,7 +309,7 @@ def jednostki_i_zadania_tekstowe():
     }
 
 
-def system_rzymski():
+def system_rzymski(uzyte: set[str] | None = None):
     liczba, rzymska = random.choice(RZYMSKIE_PARY)
     if random.choice([True, False]):
         return {
@@ -150,7 +326,7 @@ def system_rzymski():
     }
 
 
-def kalendarz_i_czas():
+def kalendarz_i_czas(uzyte: set[str] | None = None):
     if random.choice([True, False]):
         rok1 = random.randint(1950, 2015)
         rok2 = rok1 + random.randint(5, 55)
@@ -182,3 +358,22 @@ GENERATORY = {
     "System rzymski": system_rzymski,
     "Kalendarz i zegar": kalendarz_i_czas,
 }
+
+
+def generuj_zestaw(tematy: list[str], liczba_zadan: int) -> list[dict]:
+    tematyczne = [t for t in tematy if t in GENERATORY]
+    if not tematyczne or liczba_zadan <= 0:
+        return []
+
+    zadania = []
+    nr = 1
+    uzyte_sesji: set[str] = set()
+    for temat in tematyczne:
+        gen = GENERATORY[temat]
+        for _ in range(liczba_zadan):
+            zad = gen(uzyte_sesji)
+            zad["nr"] = nr
+            zadania.append(zad)
+            nr += 1
+
+    return zadania
