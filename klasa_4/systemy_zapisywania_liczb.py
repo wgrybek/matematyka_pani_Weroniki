@@ -114,19 +114,11 @@ def _liczba_slownie(n: int) -> str:
     if n == 0:
         return "zero"
 
-    miliardy = n // 1_000_000_000
     miliony = (n // 1_000_000) % 1000
     tysiace = (n // 1000) % 1000
     jednosci = n % 1000
 
     czesci: list[str] = []
-    if miliardy:
-        if miliardy == 1:
-            czesci.append("jeden miliard")
-        else:
-            czesci.append(
-                f"{_trzy_cyfry_slownie(miliardy)} {_forma_grupy(miliardy, ('miliard', 'miliardy', 'miliardów'))}"
-            )
     if miliony:
         if miliony == 1:
             czesci.append("jeden milion")
@@ -159,7 +151,7 @@ def _liczba_na_rzymskie(n: int) -> str:
     return "".join(wynik)
 
 
-def _losuj_liczbe_dziesietna(wariant: str) -> int:
+def _kandydat_liczby(wariant: str) -> int:
     if wariant == "tysiace":
         t = random.randint(2, 999)
         j = random.choice([
@@ -180,30 +172,28 @@ def _losuj_liczbe_dziesietna(wariant: str) -> int:
             random.randint(100, 299),
         ])
         return tys * 1000 + j
-    if wariant == "miliony":
-        m = random.choice([
-            random.randint(1, 20),
-            random.randint(1, 9) * 100,
-            random.randint(2, 99),
-        ])
-        tryb_m = random.choice(["miliony_i_tysiace", "miliony_i_jednosci", "same_miliony"])
-        if tryb_m == "same_miliony":
-            return m * 1_000_000
-        if tryb_m == "miliony_i_tysiace":
-            t = random.choice([random.randint(1, 99), random.randint(1, 9) * 100])
-            return m * 1_000_000 + t * 1000
-        j = random.choice([random.randint(1, 99), random.randint(1, 9) * 100])
-        return m * 1_000_000 + j
 
-    b = random.randint(1, 12)
-    tryb_b = random.choice(["miliardy_i_miliony", "miliardy_i_tysiace", "same_miliardy"])
-    if tryb_b == "same_miliardy":
-        return b * 1_000_000_000
-    if tryb_b == "miliardy_i_miliony":
-        m = random.choice([random.randint(1, 20), random.randint(1, 9) * 100 + random.randint(1, 9)])
-        return b * 1_000_000_000 + m * 1_000_000
-    t = random.choice([random.randint(1, 99), random.randint(1, 9) * 100])
-    return b * 1_000_000_000 + t * 1000
+    m = random.choice([
+        random.randint(1, 20),
+        random.randint(1, 9) * 100,
+        random.randint(2, 99),
+    ])
+    tryb_m = random.choice(["miliony_i_tysiace", "miliony_i_jednosci", "same_miliony"])
+    if tryb_m == "same_miliony":
+        return m * 1_000_000
+    if tryb_m == "miliony_i_tysiace":
+        t = random.choice([random.randint(1, 99), random.randint(1, 9) * 100])
+        return m * 1_000_000 + t * 1000
+    j = random.choice([random.randint(1, 99), random.randint(1, 9) * 100])
+    return m * 1_000_000 + j
+
+
+def _losuj_liczbe_dziesietna(wariant: str) -> int:
+    for _ in range(50):
+        n = _kandydat_liczby(wariant)
+        if str(n).count("0") <= 3:
+            return n
+    return 12_340
 
 
 def _losuj_niepowtarzalna_liczbe(wariant: str, uzyte: set[str]) -> tuple[int, str]:
@@ -246,7 +236,7 @@ def zapis_cyframi_i_slowami(uzyte: set[str] | None = None):
 
     tryb = _losuj_unikalny(["cyframi", "slownie"], uzyte)
     wariant = _losuj_unikalny(
-        ["tysiace", "zera_w_srodku", "miliony", "miliardy"],
+        ["tysiace", "zera_w_srodku", "miliony"],
         uzyte,
     )
 
