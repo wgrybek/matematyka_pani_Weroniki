@@ -7,7 +7,6 @@ from klasa_5 import ulamki_zwykle
 
 st.set_page_config(
     page_title="Karta pracy — Matematyka",
-    page_icon="📐",
     layout="wide",
 )
 
@@ -24,7 +23,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-st.title("📐 Generator kart pracy")
+st.title("Generator kart pracy")
 st.caption("Jedna kartka w składzie LaTeX • Szkoła Podstawowa")
 
 DZIALY_PO_KLASACH = {
