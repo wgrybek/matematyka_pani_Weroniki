@@ -1051,7 +1051,7 @@ def _analiza_wzor(w: str) -> dict:
                 f"\\text{{Pociąg ma {wagony} wagonów, a w każdym jest {miejsca} miejsc siedzących.}}",
                 "\\text{Ile wolnych miejsc jest teraz w pociągu?}",
             ],
-            "odpowiedz_latex": "\\text{brak danych o zajętych miejscach}",
+            "odpowiedz_latex": "\\text{Brak informacji o zajęctych miejscach. Nie ma możliwości odpowiedzi}",
         }
 
     if w == "ksiazki":
@@ -1171,6 +1171,142 @@ def analiza_informacji():
 
 
 analiza_informacji._uzyte = set()
+
+
+TEMATY_Z_ZADANIAMI_TEKSTOWYMI = {
+    "Dzielenie z resztą",
+    "Kolejność wykonywania działań",
+    "Kwadraty i sześciany liczb",
+    "O ile więcej",
+    "O ile mniej",
+    "Ile razy więcej",
+    "Ile razy mniej",
+}
+
+
+def zadanie_tekstowe_dla_tematu(temat: str) -> dict | None:
+    if temat not in TEMATY_Z_ZADANIAMI_TEKSTOWYMI:
+        return None
+
+    if temat == "Dzielenie z resztą":
+        sztuki = random.randint(25, 75)
+        w_pudelku = random.randint(4, 9)
+        pelne = sztuki // w_pudelku
+        reszta = sztuki % w_pudelku
+        return {
+            "temat": temat,
+            "polecenie": "Rozwiąż zadanie tekstowe:",
+            "pelna_szerokosc": True,
+            "tresc_linie": [
+                f"\\text{{Do pudełek pakujemy po {w_pudelku} sztuk jabłek. Mamy {sztuki} jabłek.}}",
+                "\\text{Ile pełnych pudełek uda się zapakować i ile jabłek zostanie?}",
+            ],
+            "odpowiedz_latex": f"{pelne} \\text{{ pudełek, reszty }} {reszta}",
+        }
+
+    if temat == "Kolejność wykonywania działań":
+        cena_zeszytu = random.randint(4, 9)
+        ile_zeszytow = random.randint(2, 5)
+        cena_dlugopisu = random.randint(3, 8)
+        banknot = random.choice([50, 100])
+        koszt = cena_zeszytu * ile_zeszytow + cena_dlugopisu
+        if koszt >= banknot:
+            banknot = 100
+        reszta = banknot - koszt
+        return {
+            "temat": temat,
+            "polecenie": "Rozwiąż zadanie tekstowe:",
+            "pelna_szerokosc": True,
+            "tresc_linie": [
+                f"\\text{{Kupiono {ile_zeszytow} zeszyty po {cena_zeszytu} zł oraz długopis za {cena_dlugopisu} zł.}}",
+                f"\\text{{Zapłacono banknotem {banknot} zł. Ile złotych reszty należy się kupującemu?}}",
+            ],
+            "odpowiedz_latex": f"{reszta}\\text{{ zł}}",
+        }
+
+    if temat == "Kwadraty i sześciany liczb":
+        if random.choice([True, False]):
+            bok = random.randint(3, 12)
+            return {
+                "temat": temat,
+                "polecenie": "Rozwiąż zadanie tekstowe:",
+                "pelna_szerokosc": True,
+                "tresc_linie": [
+                    f"\\text{{Działka ma kształt kwadratu o boku długości {bok} m.}}",
+                    "\\text{Jakie jest pole tej działki?}",
+                ],
+                "odpowiedz_latex": f"{bok ** 2}\\text{{ m}}^2",
+            }
+        krawedz = random.randint(2, 8)
+        return {
+            "temat": temat,
+            "polecenie": "Rozwiąż zadanie tekstowe:",
+            "pelna_szerokosc": True,
+            "tresc_linie": [
+                f"\\text{{Klocki mają kształt sześcianu o krawędzi długości {krawedz} cm.}}",
+                "\\text{Jaka jest objętość jednego takiego klocka?}",
+            ],
+            "odpowiedz_latex": f"{krawedz ** 3}\\text{{ cm}}^3",
+        }
+
+    if temat == "O ile więcej":
+        mniejsza = random.randint(40, 180)
+        roznica = random.randint(15, 95)
+        wieksza = mniejsza + roznica
+        return {
+            "temat": temat,
+            "polecenie": "Rozwiąż zadanie tekstowe:",
+            "pelna_szerokosc": True,
+            "tresc_linie": [
+                f"\\text{{Pierwsza książka ma {wieksza} stron, a druga {mniejsza} stron.}}",
+                "\\text{O ile więcej stron ma pierwsza książka od drugiej?}",
+            ],
+            "odpowiedz_latex": f"{roznica}",
+        }
+
+    if temat == "O ile mniej":
+        roznica = random.randint(12, 80)
+        mniejsza = random.randint(35, 160)
+        wieksza = mniejsza + roznica
+        return {
+            "temat": temat,
+            "polecenie": "Rozwiąż zadanie tekstowe:",
+            "pelna_szerokosc": True,
+            "tresc_linie": [
+                f"\\text{{Plecak kosztuje {wieksza} zł, a piórnik jest o {roznica} zł tańszy.}}",
+                "\\text{Ile kosztuje piórnik?}",
+            ],
+            "odpowiedz_latex": f"{mniejsza}\\text{{ zł}}",
+        }
+
+    if temat == "Ile razy więcej":
+        krot = random.randint(2, 6)
+        mniejsza = random.randint(10, 35)
+        wieksza = mniejsza * krot
+        return {
+            "temat": temat,
+            "polecenie": "Rozwiąż zadanie tekstowe:",
+            "pelna_szerokosc": True,
+            "tresc_linie": [
+                f"\\text{{W pierwszej skrzynce jest {wieksza} kg ziemniaków, a w drugiej {mniejsza} kg.}}",
+                "\\text{Ile razy więcej ziemniaków jest w pierwszej skrzynce niż w drugiej?}",
+            ],
+            "odpowiedz_latex": f"{krot}",
+        }
+
+    krot = random.randint(2, 6)
+    mniejsza = random.randint(8, 30)
+    wieksza = mniejsza * krot
+    return {
+        "temat": temat,
+        "polecenie": "Rozwiąż zadanie tekstowe:",
+        "pelna_szerokosc": True,
+        "tresc_linie": [
+            f"\\text{{Starszy brat ma {wieksza} naklejek, a młodszy {krot} razy mniej.}}",
+            "\\text{Ile naklejek ma młodszy brat?}",
+        ],
+        "odpowiedz_latex": f"{mniejsza}",
+    }
 
 
 GENERATORY = {
