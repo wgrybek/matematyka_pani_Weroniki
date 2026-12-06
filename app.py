@@ -5,8 +5,8 @@ import streamlit.components.v1 as components
 from klasa_5 import ulamki_zwykle
 
 st.set_page_config(
-    page_title="Karta pracy — Matematyka",
-    page_icon="📐",
+    page_title="Karta pracy",
+    page_icon="🧑‍🎓",
     layout="wide",
 )
 
@@ -23,14 +23,14 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-st.title("📐 Generator kart pracy")
+st.title("🧑‍🎓 Generator kart pracy")
 st.caption("Jedna kartka w składzie LaTeX • Klasa 5 — Ułamki zwykłe")
 
 col1, col2, col3 = st.columns([1, 1, 1])
 with col1:
     klasa = st.selectbox("Klasa", ["Klasa 5"], index=0)
 with col2:
-    dzial = st.selectbox("Dział", ["Ułamki zwykłe"], index=0)
+    dzial = st.selectbox("Dział", ["Ułamki zwykłe","Liczby i działania"], index=0)
 with col3:
     liczba_zadan = st.slider("Liczba zadań", min_value=4, max_value=24, value=10, step=2)
 
