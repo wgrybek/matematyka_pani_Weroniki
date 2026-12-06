@@ -166,7 +166,7 @@ def porownywanie_ulamkow():
         "temat": "Porównywanie ułamków",
         "polecenie": "Wstaw odpowiedni znak (<, > lub =):",
         "tresc_latex": f"{a_tex} \\quad \\square \\quad {b_tex}",
-        "odpowiedz_latex": f"\\text{{Znak: }} {znak}",
+        "odpowiedz_latex": znak,
     }
 
 
