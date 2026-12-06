@@ -148,7 +148,11 @@ def o_ile_wiecej():
         return {
             "temat": "O ile więcej",
             "polecenie": "Odpowiedz, o ile podana liczba jest większa:",
-            "tresc_latex": f"\\text{{o ile liczba {wieksza} jest większa od liczby {mniejsza}? }} \\rightarrow \\dots",
+            "pelna_szerokosc": True,
+            "tresc_linie": [
+                f"\\text{{O ile liczba {wieksza} jest większa od liczby {mniejsza}?}}",
+                "\\text{Odpowiedź: } \\dots",
+            ],
             "odpowiedz_latex": f"{roznica}",
         }
     if wariant == "luka_wynik":
@@ -205,7 +209,11 @@ def o_ile_mniej():
         return {
             "temat": "O ile mniej",
             "polecenie": "Odpowiedz, o ile podana liczba jest mniejsza:",
-            "tresc_latex": f"\\text{{o ile liczba {badana} jest mniejsza od liczby {wieksza}? }} \\rightarrow \\dots",
+            "pelna_szerokosc": True,
+            "tresc_linie": [
+                f"\\text{{O ile liczba {badana} jest mniejsza od liczby {wieksza}?}}",
+                "\\text{Odpowiedź: } \\dots",
+            ],
             "odpowiedz_latex": f"{roznica}",
         }
     if wariant == "luka_wynik":
@@ -262,7 +270,11 @@ def ile_razy_wiecej():
         return {
             "temat": "Ile razy więcej",
             "polecenie": "Odpowiedz, ile razy podana liczba jest większa:",
-            "tresc_latex": f"\\text{{ile razy liczba {wieksza} jest większa od liczby {mniejsza}? }} \\rightarrow \\dots",
+            "pelna_szerokosc": True,
+            "tresc_linie": [
+                f"\\text{{Ile razy liczba {wieksza} jest większa od liczby {mniejsza}?}}",
+                "\\text{Odpowiedź: } \\dots",
+            ],
             "odpowiedz_latex": f"{krot}",
         }
     if wariant == "luka_wynik":
@@ -320,7 +332,11 @@ def ile_razy_mniej():
         return {
             "temat": "Ile razy mniej",
             "polecenie": "Odpowiedz, ile razy podana liczba jest mniejsza:",
-            "tresc_latex": f"\\text{{ile razy liczba {badana} jest mniejsza od liczby {wieksza}? }} \\rightarrow \\dots",
+            "pelna_szerokosc": True,
+            "tresc_linie": [
+                f"\\text{{Ile razy liczba {badana} jest mniejsza od liczby {wieksza}?}}",
+                "\\text{Odpowiedź: } \\dots",
+            ],
             "odpowiedz_latex": f"{krot}",
         }
     if wariant == "luka_wynik":
