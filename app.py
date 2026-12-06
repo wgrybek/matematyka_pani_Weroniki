@@ -42,6 +42,7 @@ TEMATY_Z_TRESCIA = {
     "Pudełka i zużycie",
     "Zadania tekstowe",
     "Analiza informacji",
+    "Zapis liczb cyframi i słowami",
 }
 
 
