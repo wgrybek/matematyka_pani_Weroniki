@@ -59,7 +59,7 @@ def _generuj_dla_klasy(klasa_nazwa: str, dzial_nazwa: str, tematy: list[str], il
         if gen is None:
             continue
 
-        ile_dla_tematu = max(2, (ile + 1) // 2) if temat in TEMATY_Z_TRESCIA else ile
+        ile_dla_tematu = ile
         przyjumje_uzyte = "uzyte" in inspect.signature(gen).parameters
         uzyte_warianty: set[str] = set()
 
