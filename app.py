@@ -56,7 +56,6 @@ if not zestaw or not isinstance(zestaw, list) or "tresc_latex" not in zestaw[0]:
 if not zestaw:
     st.warning("Wybierz przynajmniej jeden temat.")
 else:
-    # Nadajemy kolejne numery po ewentualnym grupowaniu według tematu i polecenia
     posortowane = sorted(zestaw, key=lambda z: (z["temat"], z["polecenie"]))
     grupy = []
     licznik_nr = 1
@@ -84,13 +83,15 @@ else:
             )
             items_html.append(
                 f'<div class="example-item">'
-                f'<div class="example-header"><span class="example-num">{zad["nr"]}.</span></div>'
-                f'<div class="example-math">\\({zad["tresc_latex"]}\\)</div>'
+                f'<div class="example-row">'
+                f'<span class="example-num">{zad["nr"]}.</span>'
+                f'<span class="example-math">\\({zad["tresc_latex"]}\\)</span>'
+                f'</div>'
                 f'{ans_html}'
                 f'</div>'
             )
             key_parts.append(
-                f'<div class="key-item"><strong>{zad["nr"]}.</strong> \\({zad["odpowiedz_latex"]}\\)</div>'
+                f'<div class="key-item"><span class="key-num">{zad["nr"]}.</span> \\({zad["odpowiedz_latex"]}\\)</div>'
             )
 
         groups_parts.append(
@@ -113,10 +114,10 @@ else:
         )
 
     height_px = (
-        340
-        + len(grupy) * 85
-        + ((len(posortowane) + 1) // 2) * 95
-        + (220 if pokaz_odpowiedzi else 0)
+        330
+        + len(grupy) * 75
+        + ((len(posortowane) + 1) // 2) * 76
+        + (210 if pokaz_odpowiedzi else 0)
     )
 
     html_doc = f"""<!DOCTYPE html>
@@ -191,8 +192,8 @@ else:
   }}
 
   .group-block {{
-    padding-bottom: 16px;
-    margin-bottom: 18px;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
     border-bottom: 1px solid #e5e7eb;
   }}
 
@@ -220,29 +221,36 @@ else:
   .examples-grid {{
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px 32px;
-    padding-left: 6px;
+    gap: 10px 32px;
+    padding-left: 4px;
   }}
 
   .example-item {{
-    padding: 4px 0;
+    padding: 3px 0;
   }}
 
-  .example-header {{
-    font-size: 15px;
-    font-weight: 700;
-    margin-bottom: 2px;
+  .example-row {{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }}
+
+  .example-num {{
+    font-size: 14px;
+    font-weight: 600;
+    color: #4b5563;
+    min-width: 22px;
+    flex-shrink: 0;
   }}
 
   .example-math {{
-    font-size: 19px;
-    padding: 2px 0 4px 12px;
+    font-size: 18px;
   }}
 
   .answer-inline {{
-    margin-top: 4px;
-    padding-left: 12px;
-    font-size: 15px;
+    margin-top: 3px;
+    padding-left: 32px;
+    font-size: 14px;
     color: #065f46;
     font-weight: 600;
   }}
@@ -271,6 +279,13 @@ else:
     border-bottom: 1px dotted #e5e7eb;
   }}
 
+  .key-num {{
+    font-size: 13px;
+    font-weight: 600;
+    color: #4b5563;
+    margin-right: 4px;
+  }}
+
   @media (max-width: 680px) {{
     body {{
       padding: 4px;
@@ -280,7 +295,7 @@ else:
     }}
     .examples-grid {{
       grid-template-columns: 1fr;
-      gap: 10px;
+      gap: 8px;
     }}
     .key-grid {{
       grid-template-columns: repeat(2, minmax(0, 1fr));
