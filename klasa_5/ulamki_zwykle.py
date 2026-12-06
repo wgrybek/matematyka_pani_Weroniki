@@ -283,19 +283,15 @@ GENERATORY = {
 
 
 def generuj_zestaw(tematy: list[str], liczba_zadan: int) -> list[dict]:
-    """Generuje listę zadań rozdzielając liczbę zadań równo między wybrane tematy."""
+    """Generuje po `liczba_zadan` zadań z każdego wybranego tematu."""
     tematyczne = [t for t in tematy if t in GENERATORY]
     if not tematyczne or liczba_zadan <= 0:
         return []
 
-    ile_tematow = len(tematyczne)
-    baza, reszta = divmod(liczba_zadan, ile_tematow)
-
     zadania = []
     nr = 1
-    for idx, temat in enumerate(tematyczne):
-        ile_dla_tematu = baza + (1 if idx < reszta else 0)
-        for _ in range(ile_dla_tematu):
+    for temat in tematyczne:
+        for _ in range(liczba_zadan):
             zad = GENERATORY[temat]()
             zad["nr"] = nr
             zadania.append(zad)
