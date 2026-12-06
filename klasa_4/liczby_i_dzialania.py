@@ -210,38 +210,210 @@ def dzielenie_z_reszta():
     }
 
 
-def kolejnosc_dzialan():
-    wariant = random.choice(["nawias", "mnozenie", "dzielenie_potega"])
-    if wariant == "nawias":
-        a = random.randint(3, 15)
-        b = random.randint(2, 12)
+def _kolejnosc_dzialan(uzyte: set[str] | None = None):
+    warianty = [
+        "dod_odj",
+        "mn_dz",
+        "nawias_prosty",
+        "mn_odj",
+        "dod_mn_dod",
+        "nawias_mn_dz",
+        "dwa_iloczyny",
+        "nawias_z_mn",
+        "dwa_nawiasy",
+        "potegi_roznica",
+        "mn_potega_odj",
+        "potega_dz_dod",
+        "odj_potega_dz",
+    ]
+    w = _wybierz_wariant(warianty, uzyte)
+
+    if w == "dod_odj":
+        a = random.randint(25, 60)
+        b = random.randint(8, a - 5)
+        c = random.randint(5, 25)
+        return {
+            "temat": "Kolejność wykonywania działań",
+            "polecenie": "Oblicz:",
+            "tresc_latex": f"{a} - {b} + {c} =",
+            "odpowiedz_latex": f"{a - b + c}",
+        }
+
+    if w == "mn_dz":
+        dzielnik = random.randint(2, 6)
+        iloraz = random.randint(4, 12)
+        dzielna = dzielnik * iloraz
+        mnoznik = random.randint(2, 5)
+        return {
+            "temat": "Kolejność wykonywania działań",
+            "polecenie": "Oblicz:",
+            "tresc_latex": f"{dzielna} : {dzielnik} \\cdot {mnoznik} =",
+            "odpowiedz_latex": f"{iloraz * mnoznik}",
+        }
+
+    if w == "nawias_prosty":
+        if random.choice([True, False]):
+            a = random.randint(10, 30)
+            b = random.randint(3, a - 2)
+            m = random.randint(2, 7)
+            return {
+                "temat": "Kolejność wykonywania działań",
+                "polecenie": "Oblicz:",
+                "tresc_latex": f"{m} \\cdot ({a} - {b}) =",
+                "odpowiedz_latex": f"{m * (a - b)}",
+            }
+        dz = random.randint(2, 8)
+        wynik_nawias = random.randint(6, 20)
+        suma = dz * wynik_nawias
+        a = random.randint(5, suma - 3)
+        b = suma - a
+        return {
+            "temat": "Kolejność wykonywania działań",
+            "polecenie": "Oblicz:",
+            "tresc_latex": f"({a} + {b}) : {dz} =",
+            "odpowiedz_latex": f"{wynik_nawias}",
+        }
+
+    if w == "mn_odj":
+        a = random.randint(2, 8)
+        b = random.randint(6, 18)
+        c = random.randint(3, a * b - 1)
+        return {
+            "temat": "Kolejność wykonywania działań",
+            "polecenie": "Oblicz:",
+            "tresc_latex": f"{a} \\cdot {b} - {c} =",
+            "odpowiedz_latex": f"{a * b - c}",
+        }
+
+    if w == "dod_mn_dod":
+        a = random.randint(20, 60)
+        b = random.randint(2, 8)
         c = random.randint(2, 8)
+        d = random.randint(1, 15)
         return {
             "temat": "Kolejność wykonywania działań",
-            "polecenie": "Oblicz zgodnie z kolejnością działań:",
-            "tresc_latex": f"({a} + {b}) \\cdot {c} =",
-            "odpowiedz_latex": f"{(a + b) * c}",
+            "polecenie": "Oblicz:",
+            "tresc_latex": f"{a} - {b} \\cdot {c} + {d} =",
+            "odpowiedz_latex": f"{a - b * c + d}",
         }
-    if wariant == "mnozenie":
-        a = random.randint(15, 70)
-        b = random.randint(2, 9)
-        c = random.randint(3, 9)
+
+    if w == "nawias_mn_dz":
+        dz = random.randint(2, 6)
+        k = random.randint(2, 5)
+        wynik_nawias = dz * random.randint(4, 14)
+        a = random.randint(10, wynik_nawias - 5)
+        b = wynik_nawias - a
         return {
             "temat": "Kolejność wykonywania działań",
-            "polecenie": "Oblicz zgodnie z kolejnością działań:",
-            "tresc_latex": f"{a} + {b} \\cdot {c} =",
-            "odpowiedz_latex": f"{a + b * c}",
+            "polecenie": "Oblicz:",
+            "tresc_latex": f"({a} + {b}) : {dz} \\cdot {k} =",
+            "odpowiedz_latex": f"{(wynik_nawias // dz) * k}",
         }
-    k = random.randint(2, 8)
-    dzielnik = random.randint(2, 6)
-    iloraz = random.randint(4, 15)
-    dzielna = dzielnik * iloraz
+
+    if w == "dwa_iloczyny":
+        a1, b1 = random.randint(3, 9), random.randint(3, 9)
+        a2, b2 = random.randint(2, 8), random.randint(2, 8)
+        p1, p2 = a1 * b1, a2 * b2
+        if p1 >= p2:
+            return {
+                "temat": "Kolejność wykonywania działań",
+                "polecenie": "Oblicz:",
+                "tresc_latex": f"{a1} \\cdot {b1} - {a2} \\cdot {b2} =",
+                "odpowiedz_latex": f"{p1 - p2}",
+            }
+        return {
+            "temat": "Kolejność wykonywania działań",
+            "polecenie": "Oblicz:",
+            "tresc_latex": f"{a1} \\cdot {b1} + {a2} \\cdot {b2} =",
+            "odpowiedz_latex": f"{p1 + p2}",
+        }
+
+    if w == "nawias_z_mn":
+        b = random.randint(2, 6)
+        c = random.randint(2, 6)
+        a = b * c + random.randint(4, 18)
+        k = random.randint(2, 6)
+        return {
+            "temat": "Kolejność wykonywania działań",
+            "polecenie": "Oblicz:",
+            "tresc_latex": f"{k} \\cdot ({a} - {b} \\cdot {c}) =",
+            "odpowiedz_latex": f"{k * (a - b * c)}",
+        }
+
+    if w == "dwa_nawiasy":
+        a = random.randint(12, 35)
+        b = random.randint(3, a - 4)
+        c = random.randint(2, 12)
+        d = random.randint(2, 12)
+        return {
+            "temat": "Kolejność wykonywania działań",
+            "polecenie": "Oblicz:",
+            "tresc_latex": f"({a} - {b}) \\cdot ({c} + {d}) =",
+            "odpowiedz_latex": f"{(a - b) * (c + d)}",
+        }
+
+    if w == "potegi_roznica":
+        x = random.randint(3, 9)
+        y = random.randint(2, x - 1)
+        return {
+            "temat": "Kolejność wykonywania działań",
+            "polecenie": "Oblicz:",
+            "tresc_latex": f"{x}^2 - {y}^2 =",
+            "odpowiedz_latex": f"{x ** 2 - y ** 2}",
+        }
+
+    if w == "mn_potega_odj":
+        m = random.randint(2, 6)
+        b = random.randint(2, 4)
+        odj = random.randint(1, m * (b ** 2) - 1)
+        return {
+            "temat": "Kolejność wykonywania działań",
+            "polecenie": "Oblicz:",
+            "tresc_latex": f"{m} \\cdot {b}^2 - {odj} =",
+            "odpowiedz_latex": f"{m * (b ** 2) - odj}",
+        }
+
+    if w == "potega_dz_dod":
+        # np. 2^3 : 4 + 9 lub 3^2 : 3 + 7
+        base, exp, dz = random.choice([(2, 3, 4), (2, 4, 8), (3, 2, 3), (4, 2, 8), (6, 2, 9)])
+        dod = random.randint(3, 15)
+        return {
+            "temat": "Kolejność wykonywania działań",
+            "polecenie": "Oblicz:",
+            "tresc_latex": f"{base}^{exp} : {dz} + {dod} =",
+            "odpowiedz_latex": f"{(base ** exp) // dz + dod}",
+        }
+
+    # odj_potega_dz: np. 10 - 4^3 : 8 lub 20 - 2^4 : 4
+    base, exp, dz = random.choice([(4, 3, 8), (2, 4, 4), (2, 3, 2), (3, 2, 3), (6, 2, 12)])
+    iloraz = (base ** exp) // dz
+    pocz = iloraz + random.randint(3, 15)
     return {
         "temat": "Kolejność wykonywania działań",
-        "polecenie": "Oblicz zgodnie z kolejnością działań:",
-        "tresc_latex": f"{dzielna} : {dzielnik} + {k}^2 =",
-        "odpowiedz_latex": f"{iloraz + k ** 2}",
+        "polecenie": "Oblicz:",
+        "tresc_latex": f"{pocz} - {base}^{exp} : {dz} =",
+        "odpowiedz_latex": f"{pocz - iloraz}",
     }
+
+
+kolejnosc_dzialan = _bez_powtorzen(
+    _kolejnosc_dzialan,
+    [
+        "dod_odj",
+        "mn_dz",
+        "nawias_prosty",
+        "mn_odj",
+        "dod_mn_dod",
+        "nawias_mn_dz",
+        "dwa_iloczyny",
+        "nawias_z_mn",
+        "dwa_nawiasy",
+        "potegi_roznica",
+        "mn_potega_odj",
+        "potega_dz_dod",
+        "odj_potega_dz",
+    ],
+)
 
 
 def os_liczbowa():
