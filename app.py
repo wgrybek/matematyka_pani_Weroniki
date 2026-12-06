@@ -6,7 +6,7 @@ import klasa_4
 from klasa_5 import ulamki_zwykle
 
 st.set_page_config(
-    page_title="Karta pracy",
+    page_title="Karta pracy — Matematyka",
     layout="wide",
 )
 
@@ -26,7 +26,7 @@ st.markdown(
 st.title("Generator kart pracy")
 st.write(
     "Wybierz klasę, dział oraz interesujące Cię tematy, aby szybko wygenerować "
-    "czytelną kartę pracy z losowymi przykładami."
+    "czytelną kartę pracy z losowymi przykładami i opcjonalnym kluczem odpowiedzi."
 )
 
 DZIALY_PO_KLASACH = {
@@ -167,7 +167,15 @@ else:
             else:
                 math_html = f'<span class="example-math">\\({zad["tresc_latex"]}\\)</span>'
 
-            pelna_klasa = " example-full" if zad.get("pelna_szerokosc") or zad.get("tresc_linie") else ""
+            pelna_klasa = (
+                " example-full"
+                if (
+                    zad.get("pelna_szerokosc")
+                    or zad.get("tresc_linie")
+                    or zad.get("temat") in TEMATY_Z_TRESCIA
+                )
+                else ""
+            )
             items_html.append(
                 f'<div class="example-item{pelna_klasa}">'
                 f'<div class="example-row">'
