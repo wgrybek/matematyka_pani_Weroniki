@@ -189,7 +189,7 @@ else:
         + (240 if pokaz_odpowiedzi else 0)
     )
 
-html_doc = f"""<!DOCTYPE html>
+    html_doc = f"""<!DOCTYPE html>
 <html lang="pl">
 <head>
 <meta charset="utf-8" />
