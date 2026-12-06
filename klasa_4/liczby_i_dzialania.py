@@ -51,10 +51,10 @@ def _rysuj_os_liczbowa(
     return (
         f'<svg class="number-line-svg" viewBox="0 0 {width} {height}" '
         f'width="100%" height="{height}" xmlns="http://www.w3.org/2000/svg">'
-        f'{arrow_svg}'
+        f"{arrow_svg}"
         f'{"".join(ticks_svg)}'
-        f'{punkt_a_svg}'
-        f'</svg>'
+        f"{punkt_a_svg}"
+        f"</svg>"
     )
 
 
@@ -559,12 +559,12 @@ def kolejnosc_dzialan():
     if w == "mn_potega_odj":
         m = random.randint(2, 6)
         b = random.randint(2, 4)
-        odj = random.randint(1, m * (b ** 2) - 1)
+        odj = random.randint(1, m * (b**2) - 1)
         return {
             "temat": "Kolejność wykonywania działań",
             "polecenie": "Oblicz:",
             "tresc_latex": f"{m} \\cdot {b}^2 - {odj} =",
-            "odpowiedz_latex": f"{m * (b ** 2) - odj}",
+            "odpowiedz_latex": f"{m * (b**2) - odj}",
         }
 
     if w == "potega_dz_dod":
@@ -574,11 +574,11 @@ def kolejnosc_dzialan():
             "temat": "Kolejność wykonywania działań",
             "polecenie": "Oblicz:",
             "tresc_latex": f"{base}^{exp} : {dz} + {dod} =",
-            "odpowiedz_latex": f"{(base ** exp) // dz + dod}",
+            "odpowiedz_latex": f"{(base**exp) // dz + dod}",
         }
 
     base, exp, dz = random.choice([(4, 3, 8), (2, 4, 4), (2, 3, 2), (3, 2, 3), (6, 2, 12)])
-    iloraz = (base ** exp) // dz
+    iloraz = (base**exp) // dz
     pocz = iloraz + random.randint(3, 15)
     return {
         "temat": "Kolejność wykonywania działań",
@@ -891,17 +891,11 @@ def zadania_tekstowe():
 zadania_tekstowe._uzyte = set()
 
 
-def analiza_informacji():
-    warianty = ["wiek", "kroki", "sztucce", "kolejki", "skarpetki"]
-    w = _losuj_unikalny(warianty, analiza_informacji._uzyte)
-
+def _analiza_wzor(w: str) -> dict:
     if w == "wiek":
         roznica = random.randint(4, 15)
         za_lat = random.randint(5, 15)
         return {
-            "temat": "Analiza informacji",
-            "polecenie": "Przeanalizuj informacje i odpowiedz:",
-            "pelna_szerokosc": True,
             "tresc_linie": [
                 f"\\text{{Krzysztof jest dzisiaj o {roznica} lat starszy od swojej młodszej siostry Moniki.}}",
                 f"\\text{{O ile lat Krzysztof będzie od niej starszy za {za_lat} lat?}}",
@@ -912,15 +906,24 @@ def analiza_informacji():
     if w == "kroki":
         kroki_a = random.randint(10, 15)
         kroki_j = kroki_a + random.randint(2, 5)
+        if random.choice([True, False]):
+            tresc_1 = (
+                f"\\text{{Ania i Jurek mierzyli ten sam korytarz krokami: "
+                f"Ania zrobiła {kroki_a} kroków, a Jurek {kroki_j}.}}"
+            )
+            odp = "\\text{Ania}"
+        else:
+            tresc_1 = (
+                f"\\text{{Ania i Jurek mierzyli ten sam korytarz krokami: "
+                f"Ania zrobiła {kroki_j} kroków, a Jurek {kroki_a}.}}"
+            )
+            odp = "\\text{Jurek}"
         return {
-            "temat": "Analiza informacji",
-            "polecenie": "Przeanalizuj informacje i odpowiedz:",
-            "pelna_szerokosc": True,
             "tresc_linie": [
-                f"\\text{{Ania i Jurek mierzyli ten sam korytarz krokami: Ania zrobiła {kroki_a} kroków, a Jurek {kroki_j}.}}",
+                tresc_1,
                 "\\text{Które z dzieci stawiało dłuższe kroki — Ania czy Jurek?}",
             ],
-            "odpowiedz_latex": "\\text{Ania}",
+            "odpowiedz_latex": odp,
         }
 
     if w == "sztucce":
@@ -930,9 +933,6 @@ def analiza_informacji():
         noze = random.randint(12, 20)
         komplety = min(lyzki, lyzeczki, widelce, noze)
         return {
-            "temat": "Analiza informacji",
-            "polecenie": "Przeanalizuj informacje i odpowiedz:",
-            "pelna_szerokosc": True,
             "tresc_linie": [
                 f"\\text{{W szufladzie przygotowano {lyzki} łyżek, {lyzeczki} łyżeczek, {widelce} widelców oraz {noze} noży.}}",
                 "\\text{Ilu osobom można podać pełny komplet składający się z tych czterech sztućców?}",
@@ -942,30 +942,231 @@ def analiza_informacji():
 
     if w == "kolejki":
         w_a = random.randint(1, 3)
-        w_b = w_a + random.randint(1, 2)
+        w_b = w_a + random.randint(1, 3)
         return {
-            "temat": "Analiza informacji",
-            "polecenie": "Przeanalizuj informacje i odpowiedz:",
-            "pelna_szerokosc": True,
             "tresc_linie": [
-                f"\\text{{Na początku w kolejce do kasy A i do kasy B stało po tyle samo osób.}}",
+                "\\text{Na początku w kolejce do kasy A i do kasy B stało po tyle samo osób.}",
                 f"\\text{{Z kasy A odeszło {w_a} osób, a z kasy B odeszło {w_b} osób. W której kolejce jest teraz więcej osób?}}",
             ],
             "odpowiedz_latex": "\\text{w kasie A}",
         }
 
-    wiecej = random.randint(4, 10)
-    przelozono = random.randint(1, wiecej - 1)
-    nowa_roznica = wiecej - 2 * przelozono
+    if w == "skarpetki":
+        wiecej = random.randint(4, 10)
+        przelozono = random.randint(1, 5)
+        nowa_roznica = wiecej + 2 * przelozono
+        return {
+            "tresc_linie": [
+                f"\\text{{W pierwszej szufladzie było o {wiecej} par skarpetek więcej niż w drugiej.}}",
+                f"\\text{{Przełożono {przelozono} par z pierwszej do drugiej. O ile więcej par jest teraz w pierwszej szufladzie?}}",
+            ],
+            "odpowiedz_latex": f"\\text{{o {nowa_roznica} par}}",
+        }
+
+    if w == "plansze":
+        min_os = random.choice([2, 3])
+        max_os = random.choice([5, 6])
+        plansze = random.randint(2, 4)
+        dzieci = max_os * plansze + random.randint(1, 3)
+        return {
+            "tresc_linie": [
+                f"\\text{{W grę planszową Klamra można grać w {min_os} do {max_os} osób.}}",
+                f"\\text{{Czy {dzieci} dzieci może zagrać na {plansze} planszach w tę grę?}}",
+            ],
+            "odpowiedz_latex": f"\\text{{nie (maks. {max_os * plansze} osób)}}",
+        }
+
+    if w == "pieniadze":
+        wiecej = random.randint(15, 35)
+        wydal = random.randint(5, wiecej - 2)
+        return {
+            "tresc_linie": [
+                f"\\text{{Kuba miał o {wiecej} zł więcej niż Adam, ale wydał {wydal} zł na blok i farby.}}",
+                "\\text{Który z nich ma teraz więcej pieniędzy i o ile?}",
+            ],
+            "odpowiedz_latex": f"\\text{{Kuba, o {wiecej - wydal} zł więcej}}",
+        }
+
+    if w == "kasztany":
+        odda = random.randint(1, 5)
+        return {
+            "tresc_linie": [
+                "\\text{Podczas spaceru w parku Julek zebrał tyle samo kasztanów co jego siostra Nela.}",
+                f"\\text{{Gdy wracali, oddał siostrze {odda} kasztanów. O ile więcej kasztanów niż Julek ma teraz Nela?}}",
+            ],
+            "odpowiedz_latex": f"\\text{{o {2 * odda} kasztanów}}",
+        }
+
+    if w == "wycieczka":
+        uczniowie = random.choice([20, 24, 28])
+        opiekunowie = random.randint(2, 4)
+        pokoje_ucz = uczniowie // 4
+        return {
+            "tresc_linie": [
+                f"\\text{{Klasa czwarta licząca {uczniowie} uczniów pojechała z {opiekunowie} opiekunami na wycieczkę.}}",
+                "\\text{Uczniowie spali w pokojach 4-osobowych, a opiekunowie w 1-osobowych. Ile zajęto pokoi?}",
+            ],
+            "odpowiedz_latex": f"\\text{{{pokoje_ucz + opiekunowie} pokoi}}",
+        }
+
+    if w == "karty":
+        start = random.randint(55, 85)
+        podwojnych = random.randint(3, 6)
+        od_janka = random.randint(2, 5)
+        return {
+            "tresc_linie": [
+                f"\\text{{Michał miał {start} kart, w tym {podwojnych} podwójnych; po jednej z każdej pary oddał Jankowi.}}",
+                f"\\text{{W zamian dostał od Janka {od_janka} karty. Ile kart ma teraz Michał?}}",
+            ],
+            "odpowiedz_latex": f"\\text{{{start - podwojnych + od_janka} kart}}",
+        }
+
+    if w == "kredki":
+        w_pudelku = random.randint(12, 24)
+        przel_1 = random.randint(2, 5)
+        przel_2 = random.randint(2, 6)
+        return {
+            "tresc_linie": [
+                f"\\text{{W trzech pudełkach (czerwonym, zielonym i niebieskim) było po {w_pudelku} kredek.}}",
+                f"\\text{{Przełożono {przel_1} kredek do zielonego i {przel_2} do niebieskiego. Ile jest razem kredek?}}",
+            ],
+            "odpowiedz_latex": f"\\text{{{3 * w_pudelku} kredek}}",
+        }
+
+    if w == "pytanie_wiek":
+        roznica = random.randint(4, 10)
+        return {
+            "tresc_linie": [
+                f"\\text{{Krzysztof ma o {roznica} lat więcej niż Monika.}}",
+                "\\text{Na które pytanie można odpowiedzieć: A) Kto jest starszy? B) Ile lat ma Krzysztof?}",
+            ],
+            "odpowiedz_latex": "\\text{tylko na pytanie A}",
+        }
+
+    if w == "pociag":
+        wagony = random.randint(5, 9)
+        miejsca = random.choice([40, 50, 60])
+        return {
+            "tresc_linie": [
+                f"\\text{{Pociąg ma {wagony} wagonów, a w każdym jest {miejsca} miejsc siedzących.}}",
+                "\\text{Ile wolnych miejsc jest teraz w pociągu?}",
+            ],
+            "odpowiedz_latex": "\\text{brak danych o zajętych miejscach}",
+        }
+
+    if w == "ksiazki":
+        polki = random.randint(3, 6)
+        na_polce = random.randint(15, 28)
+        przeczytane = random.randint(5, na_polce)
+        return {
+            "tresc_linie": [
+                f"\\text{{Na regale jest {polki} półek po {na_polce} książek; Zosia przeczytała już {przeczytane} z nich.}}",
+                "\\text{Ile książek stoi łącznie na całym regale?}",
+            ],
+            "odpowiedz_latex": f"\\text{{{polki * na_polce} książek}}",
+        }
+
+    if w == "bieg":
+        czas1 = random.randint(42, 58)
+        roznica = random.randint(2, 7)
+        return {
+            "tresc_linie": [
+                f"\\text{{W biegu na 200 m Kuba miał czas {czas1} s, a Adam był o {roznica} s wolniejszy.}}",
+                "\\text{Który zawodnik pobiegł szybciej i o ile sekund?}",
+            ],
+            "odpowiedz_latex": f"\\text{{Kuba, o {roznica} s}}",
+        }
+
+    if w == "owoce":
+        jablka = random.randint(18, 36)
+        gruszki = random.randint(12, 28)
+        zepsute = random.randint(2, 6)
+        return {
+            "tresc_linie": [
+                f"\\text{{W koszu było {jablka} jabłek i {gruszki} gruszek; {zepsute} jabłka uległy uszkodzeniu.}}",
+                "\\text{Ile wszystkich owoców było na początku w koszu?}",
+            ],
+            "odpowiedz_latex": f"\\text{{{jablka + gruszki} owoców}}",
+        }
+
+    if w == "autobus":
+        start = random.randint(14, 26)
+        wsiadlo = random.randint(4, 10)
+        wysiadlo = random.randint(2, start - 2)
+        return {
+            "tresc_linie": [
+                f"\\text{{Autobus ruszył z {start} pasażerami; wsiadło {wsiadlo} osób, a wysiadło {wysiadlo}.}}",
+                "\\text{Ile osób jedzie teraz autobusem?}",
+            ],
+            "odpowiedz_latex": f"\\text{{{start + wsiadlo - wysiadlo} osób}}",
+        }
+
+    if w == "naklejki":
+        strony = random.randint(6, 12)
+        na_stronie = random.randint(4, 8)
+        luzem = random.randint(3, 12)
+        return {
+            "tresc_linie": [
+                f"\\text{{W albumie na {strony} stronach naklejono po {na_stronie} naklejek, a luzem leży jeszcze {luzem}.}}",
+                "\\text{Ile jest wszystkich naklejek?}",
+            ],
+            "odpowiedz_latex": f"\\text{{{strony * na_stronie + luzem} naklejek}}",
+        }
+
+    if w == "skarbonki":
+        roznica = random.randint(10, 30)
+        wplacono = random.randint(5, 15)
+        return {
+            "tresc_linie": [
+                f"\\text{{W pierwszej skarbonce jest o {roznica} zł więcej niż w drugiej; do obu dołożono po {wplacono} zł.}}",
+                "\\text{O ile więcej jest teraz w pierwszej skarbonce?}",
+            ],
+            "odpowiedz_latex": f"\\text{{nadal o {roznica} zł więcej}}",
+        }
+
+    pedzle = random.randint(9, 18)
+    farbki = random.randint(9, 18)
+    kartki = random.randint(9, 18)
+    return {
+        "tresc_linie": [
+            f"\\text{{Przygotowano {pedzle} pędzli, {farbki} pudełek farbek oraz {kartki} bloków rysunkowych.}}",
+            "\\text{Dla ilu uczniów wystarczy pełnych zestawów (pędzel, farbki i blok)?}",
+        ],
+        "odpowiedz_latex": f"\\text{{{min(pedzle, farbki, kartki)} uczniów}}",
+    }
+
+
+def analiza_informacji():
+    warianty = [
+        "wiek",
+        "kroki",
+        "sztucce",
+        "kolejki",
+        "skarpetki",
+        "plansze",
+        "pieniadze",
+        "kasztany",
+        "wycieczka",
+        "karty",
+        "kredki",
+        "pytanie_wiek",
+        "pociag",
+        "ksiazki",
+        "bieg",
+        "owoce",
+        "autobus",
+        "naklejki",
+        "skarbonki",
+        "zestawy_plastyczne",
+    ]
+    w = _losuj_unikalny(warianty, analiza_informacji._uzyte)
+    dane = _analiza_wzor(w)
     return {
         "temat": "Analiza informacji",
         "polecenie": "Przeanalizuj informacje i odpowiedz:",
         "pelna_szerokosc": True,
-        "tresc_linie": [
-            f"\\text{{W pierwszej szufladzie było o {wiecej} par skarpetek więcej niż w drugiej.}}",
-            f"\\text{{Przełożono {przelozono} par z pierwszej do drugiej. O ile więcej par jest teraz w pierwszej szufladzie?}}",
-        ],
-        "odpowiedz_latex": f"\\text{{o {nowa_roznica} par}}",
+        "tresc_linie": dane["tresc_linie"],
+        "odpowiedz_latex": dane["odpowiedz_latex"],
     }
 
 
