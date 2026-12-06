@@ -52,7 +52,8 @@ TEMATY_Z_TRESCIA = {
 _POLSKIE_ZNAKI_MAP = str.maketrans({
     "ą": "a", "ć": "c", "ę": "e", "ł": "l", "ń": "n", "ó": "o", "ś": "s", "ź": "z", "ż": "z",
     "Ą": "A", "Ć": "C", "Ę": "E", "Ł": "L", "Ń": "N", "Ó": "O", "Ś": "S", "Ź": "Z", "Ż": "Z",
-    "→": "->", "…": "...", "·": "*", "×": "x", "÷": "/", "≤": "<=", "≥": ">=", "≠": "!=",
+    "—": "-", "–": "-", "→": "->", "…": "...", "·": "*", "×": "x", "÷": "/",
+    "≤": "<=", "≥": ">=", "≠": "!=", "„": '"', "”": '"', "’": "'",
 })
 
 
@@ -601,8 +602,11 @@ def _zbuduj_html_karty_pracy(
 def _znajdz_czcionke_ttf() -> str | None:
     kandydaci = [
         "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf",
         "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+        "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
         "C:/Windows/Fonts/arial.ttf",
+        "C:/Windows/Fonts/calibri.ttf",
     ]
     for sciezka in kandydaci:
         if os.path.exists(sciezka):
