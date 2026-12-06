@@ -128,48 +128,233 @@ def mnozenie_i_dzielenie_przez_10_100_1000():
 
 
 def o_ile_wiecej():
-    a = random.randint(120, 900)
-    roznica = random.randint(25, 350)
+    wariant = _losuj_unikalny(
+        ["znajdz_liczbe", "o_ile_wieksza", "luka_wynik", "luka_roznica", "luka_podstawa"],
+        o_ile_wiecej._uzyte,
+    )
+    if wariant == "znajdz_liczbe":
+        roznica = random.randint(8, 150)
+        podstawa = random.randint(25, 450)
+        return {
+            "temat": "O ile więcej",
+            "polecenie": "Znajdź liczbę o podaną wartość większą:",
+            "tresc_latex": f"\\text{{o {roznica} większą od {podstawa} }} \\rightarrow \\dots",
+            "odpowiedz_latex": f"{podstawa + roznica}",
+        }
+    if wariant == "o_ile_wieksza":
+        mniejsza = random.randint(25, 250)
+        roznica = random.randint(8, 120)
+        wieksza = mniejsza + roznica
+        return {
+            "temat": "O ile więcej",
+            "polecenie": "Odpowiedz, o ile podana liczba jest większa:",
+            "tresc_latex": f"\\text{{o ile liczba {wieksza} jest większa od liczby {mniejsza}? }} \\rightarrow \\dots",
+            "odpowiedz_latex": f"{roznica}",
+        }
+    if wariant == "luka_wynik":
+        podstawa = random.randint(20, 200)
+        roznica = random.randint(6, 90)
+        return {
+            "temat": "O ile więcej",
+            "polecenie": "Uzupełnij brakującą liczbę:",
+            "tresc_latex": f"\\square \\text{{ to o {roznica} więcej od {podstawa}}}",
+            "odpowiedz_latex": f"{podstawa + roznica}",
+        }
+    if wariant == "luka_roznica":
+        podstawa = random.randint(15, 150)
+        roznica = random.randint(5, 70)
+        wynik = podstawa + roznica
+        return {
+            "temat": "O ile więcej",
+            "polecenie": "Uzupełnij brakującą liczbę:",
+            "tresc_latex": f"\\text{{{wynik} to o }} \\square \\text{{ więcej od {podstawa}}}",
+            "odpowiedz_latex": f"{roznica}",
+        }
+    podstawa = random.randint(15, 150)
+    roznica = random.randint(5, 70)
+    wynik = podstawa + roznica
     return {
         "temat": "O ile więcej",
-        "polecenie": "Oblicz liczbę o podaną wartość większą:",
-        "tresc_latex": f"\\text{{liczba }} {a}, \\text{{ o }} {roznica} \\text{{ więcej}} \\rightarrow \\dots",
-        "odpowiedz_latex": f"{a + roznica}",
+        "polecenie": "Uzupełnij brakującą liczbę:",
+        "tresc_latex": f"\\text{{{wynik} to o {roznica} więcej od }} \\square",
+        "odpowiedz_latex": f"{podstawa}",
     }
+
+
+o_ile_wiecej._uzyte = set()
 
 
 def o_ile_mniej():
-    a = random.randint(250, 1200)
-    roznica = random.randint(30, 220)
+    wariant = _losuj_unikalny(
+        ["znajdz_liczbe", "o_ile_mniejsza", "luka_wynik", "luka_roznica", "luka_podstawa"],
+        o_ile_mniej._uzyte,
+    )
+    if wariant == "znajdz_liczbe":
+        roznica = random.randint(6, 120)
+        podstawa = random.randint(roznica + 15, 500)
+        return {
+            "temat": "O ile mniej",
+            "polecenie": "Znajdź liczbę o podaną wartość mniejszą:",
+            "tresc_latex": f"\\text{{o {roznica} mniejszą od {podstawa} }} \\rightarrow \\dots",
+            "odpowiedz_latex": f"{podstawa - roznica}",
+        }
+    if wariant == "o_ile_mniejsza":
+        roznica = random.randint(7, 110)
+        badana = random.randint(20, 220)
+        wieksza = badana + roznica
+        return {
+            "temat": "O ile mniej",
+            "polecenie": "Odpowiedz, o ile podana liczba jest mniejsza:",
+            "tresc_latex": f"\\text{{o ile liczba {badana} jest mniejsza od liczby {wieksza}? }} \\rightarrow \\dots",
+            "odpowiedz_latex": f"{roznica}",
+        }
+    if wariant == "luka_wynik":
+        roznica = random.randint(4, 60)
+        podstawa = random.randint(roznica + 10, 220)
+        return {
+            "temat": "O ile mniej",
+            "polecenie": "Uzupełnij brakującą liczbę:",
+            "tresc_latex": f"\\square \\text{{ to o {roznica} mniej od {podstawa}}}",
+            "odpowiedz_latex": f"{podstawa - roznica}",
+        }
+    if wariant == "luka_roznica":
+        roznica = random.randint(4, 60)
+        podstawa = random.randint(roznica + 10, 220)
+        wynik = podstawa - roznica
+        return {
+            "temat": "O ile mniej",
+            "polecenie": "Uzupełnij brakującą liczbę:",
+            "tresc_latex": f"\\text{{{wynik} to o }} \\square \\text{{ mniej od {podstawa}}}",
+            "odpowiedz_latex": f"{roznica}",
+        }
+    roznica = random.randint(4, 60)
+    podstawa = random.randint(roznica + 10, 220)
+    wynik = podstawa - roznica
     return {
         "temat": "O ile mniej",
-        "polecenie": "Oblicz liczbę o podaną wartość mniejszą:",
-        "tresc_latex": f"\\text{{liczba }} {a}, \\text{{ o }} {roznica} \\text{{ mniej}} \\rightarrow \\dots",
-        "odpowiedz_latex": f"{a - roznica}",
+        "polecenie": "Uzupełnij brakującą liczbę:",
+        "tresc_latex": f"\\text{{{wynik} to o {roznica} mniej od }} \\square",
+        "odpowiedz_latex": f"{podstawa}",
     }
+
+
+o_ile_mniej._uzyte = set()
 
 
 def ile_razy_wiecej():
-    a = random.randint(8, 80)
-    krot = random.randint(2, 9)
+    wariant = _losuj_unikalny(
+        ["znajdz_liczbe", "ile_razy_wieksza", "luka_wynik", "luka_krot", "luka_podstawa"],
+        ile_razy_wiecej._uzyte,
+    )
+    if wariant == "znajdz_liczbe":
+        krot = random.randint(2, 9)
+        podstawa = random.randint(6, 75)
+        return {
+            "temat": "Ile razy więcej",
+            "polecenie": "Znajdź liczbę kilka razy większą:",
+            "tresc_latex": f"\\text{{{krot} razy większą od {podstawa} }} \\rightarrow \\dots",
+            "odpowiedz_latex": f"{podstawa * krot}",
+        }
+    if wariant == "ile_razy_wieksza":
+        krot = random.randint(2, 9)
+        mniejsza = random.randint(5, 45)
+        wieksza = mniejsza * krot
+        return {
+            "temat": "Ile razy więcej",
+            "polecenie": "Odpowiedz, ile razy podana liczba jest większa:",
+            "tresc_latex": f"\\text{{ile razy liczba {wieksza} jest większa od liczby {mniejsza}? }} \\rightarrow \\dots",
+            "odpowiedz_latex": f"{krot}",
+        }
+    if wariant == "luka_wynik":
+        krot = random.randint(2, 8)
+        podstawa = random.randint(5, 40)
+        return {
+            "temat": "Ile razy więcej",
+            "polecenie": "Uzupełnij brakującą liczbę:",
+            "tresc_latex": f"\\square \\text{{ to {krot} razy więcej niż {podstawa}}}",
+            "odpowiedz_latex": f"{podstawa * krot}",
+        }
+    if wariant == "luka_krot":
+        krot = random.randint(2, 8)
+        podstawa = random.randint(5, 35)
+        wynik = podstawa * krot
+        return {
+            "temat": "Ile razy więcej",
+            "polecenie": "Uzupełnij brakującą liczbę:",
+            "tresc_latex": f"\\text{{{wynik} to }} \\square \\text{{ razy więcej niż {podstawa}}}",
+            "odpowiedz_latex": f"{krot}",
+        }
+    krot = random.randint(2, 8)
+    podstawa = random.randint(5, 35)
+    wynik = podstawa * krot
     return {
         "temat": "Ile razy więcej",
-        "polecenie": "Oblicz liczbę kilka razy większą:",
-        "tresc_latex": f"\\text{{liczba }} {a}, \\quad {krot} \\text{{ razy więcej}} \\rightarrow \\dots",
-        "odpowiedz_latex": f"{a * krot}",
+        "polecenie": "Uzupełnij brakującą liczbę:",
+        "tresc_latex": f"\\text{{{wynik} to {krot} razy więcej niż }} \\square",
+        "odpowiedz_latex": f"{podstawa}",
     }
+
+
+ile_razy_wiecej._uzyte = set()
 
 
 def ile_razy_mniej():
-    krot = random.randint(2, 9)
-    wynik = random.randint(8, 90)
-    a = wynik * krot
+    wariant = _losuj_unikalny(
+        ["znajdz_liczbe", "ile_razy_mniejsza", "luka_wynik", "luka_krot", "luka_podstawa"],
+        ile_razy_mniej._uzyte,
+    )
+    if wariant == "znajdz_liczbe":
+        krot = random.randint(2, 9)
+        wynik = random.randint(6, 75)
+        podstawa = wynik * krot
+        return {
+            "temat": "Ile razy mniej",
+            "polecenie": "Znajdź liczbę kilka razy mniejszą:",
+            "tresc_latex": f"\\text{{{krot} razy mniejszą od {podstawa} }} \\rightarrow \\dots",
+            "odpowiedz_latex": f"{wynik}",
+        }
+    if wariant == "ile_razy_mniejsza":
+        krot = random.randint(2, 9)
+        badana = random.randint(5, 45)
+        wieksza = badana * krot
+        return {
+            "temat": "Ile razy mniej",
+            "polecenie": "Odpowiedz, ile razy podana liczba jest mniejsza:",
+            "tresc_latex": f"\\text{{ile razy liczba {badana} jest mniejsza od liczby {wieksza}? }} \\rightarrow \\dots",
+            "odpowiedz_latex": f"{krot}",
+        }
+    if wariant == "luka_wynik":
+        krot = random.randint(2, 8)
+        wynik = random.randint(5, 40)
+        podstawa = wynik * krot
+        return {
+            "temat": "Ile razy mniej",
+            "polecenie": "Uzupełnij brakującą liczbę:",
+            "tresc_latex": f"\\square \\text{{ to {krot} razy mniej niż {podstawa}}}",
+            "odpowiedz_latex": f"{wynik}",
+        }
+    if wariant == "luka_krot":
+        krot = random.randint(2, 8)
+        wynik = random.randint(5, 35)
+        podstawa = wynik * krot
+        return {
+            "temat": "Ile razy mniej",
+            "polecenie": "Uzupełnij brakującą liczbę:",
+            "tresc_latex": f"\\text{{{wynik} to }} \\square \\text{{ razy mniej niż {podstawa}}}",
+            "odpowiedz_latex": f"{krot}",
+        }
+    krot = random.randint(2, 8)
+    wynik = random.randint(5, 35)
+    podstawa = wynik * krot
     return {
         "temat": "Ile razy mniej",
-        "polecenie": "Oblicz liczbę kilka razy mniejszą:",
-        "tresc_latex": f"\\text{{liczba }} {a}, \\quad {krot} \\text{{ razy mniej}} \\rightarrow \\dots",
-        "odpowiedz_latex": f"{wynik}",
+        "polecenie": "Uzupełnij brakującą liczbę:",
+        "tresc_latex": f"\\text{{{wynik} to {krot} razy mniej niż }} \\square",
+        "odpowiedz_latex": f"{podstawa}",
     }
+
+
+ile_razy_mniej._uzyte = set()
 
 
 def kwadraty_i_szesciany():
