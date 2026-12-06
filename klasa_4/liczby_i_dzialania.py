@@ -61,10 +61,23 @@ def _rysuj_os_liczbowa(
 def _wybierz_wariant(warianty: list[str], uzyte: set[str] | None = None) -> str:
     if uzyte is not None:
         wolne = [w for w in warianty if w not in uzyte]
-        wybrany = random.choice(wolne if wolne else warianty)
+        if not wolne:
+            uzyte.clear()
+            wolne = list(warianty)
+        wybrany = random.choice(wolne)
         uzyte.add(wybrany)
         return wybrany
     return random.choice(warianty)
+
+
+def _bez_powtorzen(fn, warianty: list[str]):
+    uzyte: set[str] = set()
+
+    def wrapper():
+        return fn(uzyte)
+
+    wrapper._warianty = warianty
+    return wrapper
 
 
 def rachunki_pamieciowe():
@@ -273,7 +286,7 @@ def os_liczbowa():
     }
 
 
-def rzedy_i_reszta(uzyte: set[str] | None = None):
+def _rzedy_i_reszta(uzyte: set[str] | None = None):
     wariant = _wybierz_wariant(["krzesla", "lawki", "sadzonki"], uzyte)
     if wariant == "krzesla":
         sztuki = random.randint(24, 65)
@@ -321,7 +334,7 @@ def rzedy_i_reszta(uzyte: set[str] | None = None):
     }
 
 
-def koszt_biletow(uzyte: set[str] | None = None):
+def _koszt_biletow(uzyte: set[str] | None = None):
     wariant = _wybierz_wariant(["rodzina", "wycieczka", "muzeum"], uzyte)
     if wariant == "rodzina":
         dorosli = random.randint(2, 6)
@@ -372,13 +385,13 @@ def koszt_biletow(uzyte: set[str] | None = None):
     }
 
 
-def pudelka_i_zuzycie(uzyte: set[str] | None = None):
-    wariant = _wybierz_wariant(["kredki", "koperty", "naklejki"], uzyte)
+def _pudelka_i_zuzycie(uzyte: set[str] | None = None):
+    wariant = _wybierz_wariant(["kredki", "koperty", "naklejki", "mazaki"], uzyte)
     if wariant == "kredki":
         ile_paczek = random.randint(4, 9)
         w_paczce = random.randint(12, 30)
-        zuzyto = random.randint(5, ile_paczek * w_paczce - 5)
-        wynik = ile_paczek * w_paczce - zuzyto
+        razem = ile_paczek * w_paczce
+        zuzyto = random.randint(5, max(6, (razem * 3) // 4))
         return {
             "temat": "Pudełka i zużycie",
             "polecenie": "Rozwiąż zadanie:",
@@ -387,13 +400,13 @@ def pudelka_i_zuzycie(uzyte: set[str] | None = None):
                 f"\\text{{W pracowni było {ile_paczek} pudełek po {w_paczce} sztuk kredek, z których wykorzystano {zuzyto} sztuk.}}",
                 "\\text{Ile sztuk kredek zostało jeszcze w pracowni?}",
             ],
-            "odpowiedz_latex": f"{wynik}",
+            "odpowiedz_latex": f"{razem - zuzyto}",
         }
     if wariant == "koperty":
         ile_paczek = random.randint(3, 8)
         w_paczce = random.randint(15, 25)
-        zuzyto = random.randint(4, ile_paczek * w_paczce - 4)
-        wynik = ile_paczek * w_paczce - zuzyto
+        razem = ile_paczek * w_paczce
+        zuzyto = random.randint(4, max(5, (razem * 3) // 4))
         return {
             "temat": "Pudełka i zużycie",
             "polecenie": "Rozwiąż zadanie:",
@@ -402,25 +415,40 @@ def pudelka_i_zuzycie(uzyte: set[str] | None = None):
                 f"\\text{{W sekretariacie otwarto {ile_paczek} paczek po {w_paczce} kopert, a następnie wysłano {zuzyto} listów w tych kopertach.}}",
                 "\\text{Ile czystych kopert pozostało jeszcze do wykorzystania?}",
             ],
-            "odpowiedz_latex": f"{wynik}",
+            "odpowiedz_latex": f"{razem - zuzyto}",
         }
-    ile_paczek = random.randint(4, 7)
-    w_paczce = random.randint(10, 20)
-    zuzyto = random.randint(3, ile_paczek * w_paczce - 3)
-    wynik = ile_paczek * w_paczce - zuzyto
+    if wariant == "naklejki":
+        ile_paczek = random.randint(4, 7)
+        w_paczce = random.randint(10, 20)
+        razem = ile_paczek * w_paczce
+        zuzyto = random.randint(3, max(4, (razem * 3) // 4))
+        return {
+            "temat": "Pudełka i zużycie",
+            "polecenie": "Rozwiąż zadanie:",
+            "pelna_szerokosc": True,
+            "tresc_linie": [
+                f"\\text{{Zosia miała {ile_paczek} opakowań po {w_paczce} naklejek, a na dekorację zeszytów zużyła {zuzyto} naklejek.}}",
+                "\\text{Ile naklejek ma jeszcze Zosia?}",
+            ],
+            "odpowiedz_latex": f"{razem - zuzyto}",
+        }
+    ile_paczek = random.randint(3, 6)
+    w_paczce = random.randint(12, 24)
+    razem = ile_paczek * w_paczce
+    zuzyto = random.randint(4, max(5, (razem * 3) // 4))
     return {
         "temat": "Pudełka i zużycie",
         "polecenie": "Rozwiąż zadanie:",
         "pelna_szerokosc": True,
         "tresc_linie": [
-            f"\\text{{Zosia miała {ile_paczek} opakowań po {w_paczce} naklejek, a na dekorację zeszytów zużyła {zuzyto} naklejek.}}",
-            "\\text{Ile naklejek ma jeszcze Zosia?}",
+            f"\\text{{Na półce stało {ile_paczek} pudełek po {w_paczce} mazaków, a uczniowie zabrali {zuzyto} sztuk.}}",
+            "\\text{Ile mazaków pozostało jeszcze w pudełkach?}",
         ],
-        "odpowiedz_latex": f"{wynik}",
+        "odpowiedz_latex": f"{razem - zuzyto}",
     }
 
 
-def zadania_tekstowe(uzyte: set[str] | None = None):
+def _zadania_tekstowe(uzyte: set[str] | None = None):
     wariant = _wybierz_wariant(["odcinki", "loteria", "pliki", "obnizka", "pudelka_pilek"], uzyte)
     if wariant == "odcinki":
         razem = random.randint(120, 240)
@@ -490,7 +518,7 @@ def zadania_tekstowe(uzyte: set[str] | None = None):
     }
 
 
-def analiza_informacji(uzyte: set[str] | None = None):
+def _analiza_informacji(uzyte: set[str] | None = None):
     wariant = _wybierz_wariant(["wiek", "kroki", "sztucce", "kolejki", "skarpetki"], uzyte)
     if wariant == "wiek":
         roznica = random.randint(4, 15)
@@ -561,6 +589,16 @@ def analiza_informacji(uzyte: set[str] | None = None):
         "odpowiedz_latex": f"\\text{{o {nowa_roznica} par}}",
     }
 
+
+rzedy_i_reszta = _bez_powtorzen(_rzedy_i_reszta, ["krzesla", "lawki", "sadzonki"])
+koszt_biletow = _bez_powtorzen(_koszt_biletow, ["rodzina", "wycieczka", "muzeum"])
+pudelka_i_zuzycie = _bez_powtorzen(_pudelka_i_zuzycie, ["kredki", "koperty", "naklejki", "mazaki"])
+zadania_tekstowe = _bez_powtorzen(
+    _zadania_tekstowe, ["odcinki", "loteria", "pliki", "obnizka", "pudelka_pilek"]
+)
+analiza_informacji = _bez_powtorzen(
+    _analiza_informacji, ["wiek", "kroki", "sztucce", "kolejki", "skarpetki"]
+)
 
 GENERATORY = {
     "Rachunki pamięciowe": rachunki_pamieciowe,
