@@ -7,7 +7,7 @@ from klasa_5 import ulamki_zwykle
 
 st.set_page_config(
     page_title="Karta pracy — Matematyka",
-    page_icon="🦉",
+    page_icon="📐",
     layout="wide",
 )
 
@@ -24,7 +24,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-st.title("🦉 Generator kart pracy")
+st.title("📐 Generator kart pracy")
 st.caption("Jedna kartka w składzie LaTeX • Szkoła Podstawowa")
 
 DZIALY_PO_KLASACH = {
@@ -42,8 +42,7 @@ def _pobierz_tematy(klasa_nazwa: str, dzial_nazwa: str) -> list[str]:
 def _generuj_dla_klasy(klasa_nazwa: str, dzial_nazwa: str, tematy: list[str], ile: int) -> list[dict]:
     if klasa_nazwa == "Klasa 4":
         return klasa_4.generuj_zestaw(dzial_nazwa, tematy, ile)
-    zadania = ulamki_zwykle.generuj_zestaw(tematy, ile)
-    return zadania
+    return ulamki_zwykle.generuj_zestaw(tematy, ile)
 
 
 col1, col2, col3 = st.columns([1, 1.3, 1])
@@ -106,11 +105,19 @@ else:
     for grupa in grupy:
         items_html = []
         for zad in grupa["pozycje"]:
+            svg_html = (
+                f'<div class="number-line-box">{zad["rysunek_svg"]}</div>'
+                if zad.get("rysunek_svg")
+                else ""
+            )
             items_html.append(
                 f'<div class="example-item">'
                 f'<div class="example-row">'
                 f'<span class="example-num">{zad["nr"]}.</span>'
+                f'<div class="example-body">'
+                f'{svg_html}'
                 f'<span class="example-math">\\({zad["tresc_latex"]}\\)</span>'
+                f'</div>'
                 f'</div>'
                 f'</div>'
             )
@@ -136,10 +143,12 @@ else:
             '</div>'
         )
 
+    ma_os = sum(1 for z in posortowane if z.get("rysunek_svg"))
     height_px = (
         340
         + len(grupy) * 75
         + ((len(posortowane) + 1) // 2) * 68
+        + ((ma_os + 1) // 2) * 72
         + (240 if pokaz_odpowiedzi else 0)
     )
 
@@ -244,11 +253,12 @@ else:
 
   .example-item {{
     padding: 2px 0;
+    min-width: 0;
   }}
 
   .example-row {{
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 10px;
   }}
 
@@ -258,6 +268,20 @@ else:
     color: #4b5563;
     min-width: 22px;
     flex-shrink: 0;
+    padding-top: 2px;
+  }}
+
+  .example-body {{
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+    min-width: 0;
+  }}
+
+  .number-line-box {{
+    max-width: 310px;
+    width: 100%;
   }}
 
   .example-math {{
