@@ -264,40 +264,145 @@ def os_liczbowa():
     }
 
 
-def zadania_tekstowe():
-    scenariusz = random.choice(["paczki", "bilety", "karton"])
-    if scenariusz == "paczki":
-        ile_paczek = random.randint(4, 9)
-        w_paczce = random.randint(12, 30)
-        zuzyto = random.randint(5, ile_paczek * w_paczce // 2)
-        wynik = ile_paczek * w_paczce - zuzyto
-        return {
-            "temat": "Zadania tekstowe",
-            "polecenie": "Rozwiąż zadanie:",
-            "tresc_latex": f"\\text{{{ile_paczek} pudełek po {w_paczce} szt., zużyto {zuzyto} szt. — zostało: }} \\dots",
-            "odpowiedz_latex": f"{wynik}",
-        }
-    if scenariusz == "bilety":
-        dorosli = random.randint(2, 5)
-        cena_d = random.randint(18, 35)
-        dzieci = random.randint(2, 6)
-        cena_dz = random.randint(10, 20)
-        wynik = dorosli * cena_d + dzieci * cena_dz
-        return {
-            "temat": "Zadania tekstowe",
-            "polecenie": "Oblicz łączny koszt biletów:",
-            "tresc_latex": f"\\text{{{dorosli} dorosłych po {cena_d} zł oraz {dzieci} dzieci po {cena_dz} zł}} = \\dots\\text{{ zł}}",
-            "odpowiedz_latex": f"{wynik}\\text{{ zł}}",
-        }
-    sztuki = random.randint(24, 60)
-    w_rzadzie = random.randint(4, 8)
+def rzedy_i_reszta():
+    sztuki = random.randint(24, 65)
+    w_rzadzie = random.randint(4, 9)
     pelne = sztuki // w_rzadzie
     reszta = sztuki % w_rzadzie
     return {
-        "temat": "Zadania tekstowe",
+        "temat": "Rzędy i reszta",
         "polecenie": "Ile pełnych rzędów można ułożyć i ile sztuk zostanie?",
         "tresc_latex": f"\\text{{{sztuki} krzeseł, po {w_rzadzie} w rzędzie}} \\rightarrow \\dots",
         "odpowiedz_latex": f"{pelne} \\text{{ rzędy, reszty }} {reszta}",
+    }
+
+
+def koszt_biletow():
+    dorosli = random.randint(2, 6)
+    cena_d = random.randint(18, 35)
+    dzieci = random.randint(2, 6)
+    cena_dz = random.randint(9, 20)
+    wynik = dorosli * cena_d + dzieci * cena_dz
+    return {
+        "temat": "Koszt biletów",
+        "polecenie": "Oblicz łączny koszt biletów:",
+        "tresc_latex": f"\\text{{{dorosli} dorosłych po {cena_d} zł oraz {dzieci} dzieci po {cena_dz} zł}} = \\dots\\text{{ zł}}",
+        "odpowiedz_latex": f"{wynik}\\text{{ zł}}",
+    }
+
+
+def pudelka_i_zuzycie():
+    ile_paczek = random.randint(4, 9)
+    w_paczce = random.randint(12, 30)
+    zuzyto = random.randint(5, ile_paczek * w_paczce - 5)
+    wynik = ile_paczek * w_paczce - zuzyto
+    return {
+        "temat": "Pudełka i zużycie",
+        "polecenie": "Rozwiąż zadanie:",
+        "tresc_latex": f"\\text{{{ile_paczek} pudełek po {w_paczce} szt., zużyto {zuzyto} szt. — zostało: }} \\dots",
+        "odpowiedz_latex": f"{wynik}",
+    }
+
+
+def zadania_tekstowe():
+    wariant = random.choice(["odcinki", "loteria", "pliki", "obnizka", "pudelka_pilek"])
+    if wariant == "odcinki":
+        razem = random.randint(120, 240)
+        powstalo = random.randint(50, razem - 20)
+        return {
+            "temat": "Zadania tekstowe",
+            "polecenie": "Rozwiąż zadanie tekstowe:",
+            "tresc_latex": f"\\text{{Z {razem} odcinków serialu powstało już {powstalo}. Ile ma jeszcze powstać?}} \\rightarrow \\dots",
+            "odpowiedz_latex": f"{razem - powstało}",
+        }
+    if wariant == "loteria":
+        cena_losu = random.choice([2, 3, 4, 5])
+        ile_losow = random.randint(25, 80)
+        zebrano = cena_losu * ile_losow
+        return {
+            "temat": "Zadania tekstowe",
+            "polecenie": "Rozwiąż zadanie tekstowe:",
+            "tresc_latex": f"\\text{{Los kosztuje {cena_losu} zł. Zebrano {zebrano} zł. Ile sprzedano losów?}} \\rightarrow \\dots",
+            "odpowiedz_latex": f"{ile_losow}",
+        }
+    if wariant == "pliki":
+        duzy = random.randint(60, 140)
+        roznica = random.randint(12, 35)
+        return {
+            "temat": "Zadania tekstowe",
+            "polecenie": "Rozwiąż zadanie tekstowe:",
+            "tresc_latex": f"\\text{{Plik duży ma {duzy} MB, a mały jest o {roznica} MB mniejszy. Ile ma mały?}} \\rightarrow \\dots",
+            "odpowiedz_latex": f"{duzy - roznica}\\text{{ MB}}",
+        }
+    if wariant == "obnizka":
+        cena = random.randint(80, 160)
+        obnizka = random.randint(15, 45)
+        return {
+            "temat": "Zadania tekstowe",
+            "polecenie": "Rozwiąż zadanie tekstowe:",
+            "tresc_latex": f"\\text{{Przed obniżką rzecz kosztowała {cena} zł, a teraz {cena - obnizka} zł. O ile zł obniżono cenę?}} \\rightarrow \\dots",
+            "odpowiedz_latex": f"{obnizka}\\text{{ zł}}",
+        }
+    w_pudelku = random.choice([3, 4, 5, 6])
+    ile_pilek = w_pudelku * random.randint(6, 12) + random.randint(1, w_pudelku - 1)
+    potrzeba = (ile_pilek + w_pudelku - 1) // w_pudelku
+    return {
+        "temat": "Zadania tekstowe",
+        "polecenie": "Rozwiąż zadanie tekstowe:",
+        "tresc_latex": f"\\text{{W pudełku mieści się {w_pudelku} piłek. Ile pudełek potrzeba na {ile_pilek} piłek?}} \\rightarrow \\dots",
+        "odpowiedz_latex": f"{potrzeba}",
+    }
+
+
+def analiza_informacji():
+    wariant = random.choice(["wiek", "kroki", "sztucce", "kolejki", "kredki"])
+    if wariant == "wiek":
+        roznica = random.randint(4, 15)
+        za_lat = random.randint(5, 15)
+        return {
+            "temat": "Analiza informacji",
+            "polecenie": "Przeanalizuj informacje i odpowiedz:",
+            "tresc_latex": f"\\text{{Krzysztof jest o {roznica} lat starszy od Moniki. O ile lat będzie starszy za {za_lat} lat?}} \\rightarrow \\dots",
+            "odpowiedz_latex": f"\\text{{o {roznica} lat}}",
+        }
+    if wariant == "kroki":
+        kroki_a = random.randint(10, 15)
+        kroki_j = kroki_a + random.randint(2, 5)
+        return {
+            "temat": "Analiza informacji",
+            "polecenie": "Przeanalizuj informacje i odpowiedz:",
+            "tresc_latex": f"\\text{{Ania przeszła korytarz w {kroki_a} krokach, a Jurek w {kroki_j}. Kto stawiał dłuższe kroki?}} \\rightarrow \\dots",
+            "odpowiedz_latex": "\\text{Ania}",
+        }
+    if wariant == "sztucce":
+        lyzki = random.randint(14, 22)
+        lyzeczki = random.randint(15, 24)
+        widelce = random.randint(16, 25)
+        noze = random.randint(12, 20)
+        komplety = min(lyzki, lyzeczki, widelce, noze)
+        return {
+            "temat": "Analiza informacji",
+            "polecenie": "Przeanalizuj informacje i odpowiedz:",
+            "tresc_latex": f"\\text{{{lyzki} łyżek, {lyzeczki} łyżeczek, {widelce} widelców, {noze} noży. Ile pełnych kompletów?}} \\rightarrow \\dots",
+            "odpowiedz_latex": f"{komplety}",
+        }
+    if wariant == "kolejki":
+        w_a = random.randint(1, 3)
+        w_b = w_a + random.randint(1, 2)
+        return {
+            "temat": "Analiza informacji",
+            "polecenie": "Przeanalizuj informacje i odpowiedz:",
+            "tresc_latex": f"\\text{{W kasach A i B stało po tyle samo osób. Z A wyszło {w_a}, a z B wyszło {w_b}. W której jest więcej osób?}} \\rightarrow \\dots",
+            "odpowiedz_latex": "\\text{w kasie A}",
+        }
+    wiecej = random.randint(4, 10)
+    przelozono = random.randint(1, wiecej - 1)
+    nowa_roznica = wiecej - 2 * przelozono
+    return {
+        "temat": "Analiza informacji",
+        "polecenie": "Przeanalizuj informacje i odpowiedz:",
+        "tresc_latex": f"\\text{{W szufladzie I było o {wiecej} par więcej niż w II. Przełożono {przelozono} par z I do II. O ile więcej jest w I?}} \\rightarrow \\dots",
+        "odpowiedz_latex": f"\\text{{o {nowa_roznica} par}}",
     }
 
 
@@ -309,5 +414,9 @@ GENERATORY = {
     "Dzielenie z resztą": dzielenie_z_reszta,
     "Kolejność wykonywania działań": kolejnosc_dzialan,
     "Oś liczbowa": os_liczbowa,
+    "Rzędy i reszta": rzedy_i_reszta,
+    "Koszt biletów": koszt_biletow,
+    "Pudełka i zużycie": pudelka_i_zuzycie,
     "Zadania tekstowe": zadania_tekstowe,
+    "Analiza informacji": analiza_informacji,
 }
