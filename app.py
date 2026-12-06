@@ -110,13 +110,22 @@ else:
                 if zad.get("rysunek_svg")
                 else ""
             )
+            if zad.get("tresc_linie"):
+                linie_html = "".join(
+                    f'<div class="example-line">\\({linia}\\)</div>'
+                    for linia in zad["tresc_linie"]
+                )
+                math_html = f'<div class="example-math example-multiline">{linie_html}</div>'
+            else:
+                math_html = f'<span class="example-math">\\({zad["tresc_latex"]}\\)</span>'
+
             items_html.append(
                 f'<div class="example-item">'
                 f'<div class="example-row">'
                 f'<span class="example-num">{zad["nr"]}.</span>'
                 f'<div class="example-body">'
                 f'{svg_html}'
-                f'<span class="example-math">\\({zad["tresc_latex"]}\\)</span>'
+                f'{math_html}'
                 f'</div>'
                 f'</div>'
                 f'</div>'
@@ -144,11 +153,13 @@ else:
         )
 
     ma_os = sum(1 for z in posortowane if z.get("rysunek_svg"))
+    ma_wielolinijkowe = sum(1 for z in posortowane if z.get("tresc_linie"))
     height_px = (
         340
         + len(grupy) * 75
         + ((len(posortowane) + 1) // 2) * 68
         + ((ma_os + 1) // 2) * 72
+        + ((ma_wielolinijkowe + 1) // 2) * 34
         + (240 if pokaz_odpowiedzi else 0)
     )
 
@@ -286,6 +297,18 @@ else:
 
   .example-math {{
     font-size: 18px;
+    line-height: 1.35;
+  }}
+
+  .example-multiline {{
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }}
+
+  .example-line {{
+    font-size: 16px;
+    line-height: 1.35;
   }}
 
   .key-section {{
