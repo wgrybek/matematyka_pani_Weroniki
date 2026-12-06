@@ -25,6 +25,10 @@ st.markdown(
 
 st.title("Generator kart pracy")
 st.caption("Jedna kartka w składzie LaTeX • Szkoła Podstawowa")
+st.write(
+    "Wybierz klasę, dział oraz interesujące Cię tematy, aby szybko wygenerować "
+    "czytelną kartę pracy z losowymi przykładami i opcjonalnym kluczem odpowiedzi."
+)
 
 DZIALY_PO_KLASACH = {
     "Klasa 4": klasa_4.DZIALY,
@@ -78,7 +82,14 @@ with col2:
     dzial = st.selectbox("Dział", dostepne_dzialy, index=0)
 
 with col3:
-    liczba_zadan = st.slider("Liczba zadań na temat", min_value=2, max_value=20, value=10, step=1)
+    liczba_zadan = st.slider(
+        "Liczba zadań z każdego tematu",
+        min_value=2,
+        max_value=20,
+        value=10,
+        step=1,
+        help="Tyle przykładów zostanie wygenerowanych dla każdego zaznaczonego tematu.",
+    )
 
 dostepne_tematy = _pobierz_tematy(klasa, dzial)
 wybrane_tematy = st.multiselect(
@@ -92,7 +103,11 @@ col_a, col_b = st.columns([1, 1])
 with col_a:
     klik_generuj = st.button("Generuj nową kartę", type="primary", use_container_width=True)
 with col_b:
-    pokaz_odpowiedzi = st.toggle("Pokaż klucz odpowiedzi na końcu", value=False)
+    pokaz_odpowiedzi = st.toggle(
+        "Pokaż klucz odpowiedzi",
+        value=False,
+        help="Dołącza odpowiedzi do zadań na dole karty pracy.",
+    )
 
 kontekst_klucz = f"{klasa}::{dzial}::{tuple(wybrane_tematy)}::{liczba_zadan}"
 
