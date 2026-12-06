@@ -12,26 +12,26 @@ st.markdown(
     <style>
         @import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&display=swap');
 
-        .latex-sheet {
+        .latex-card {
             background-color: #fcfbf7;
             color: #18181b;
             font-family: 'EB Garamond', 'Liberation Serif', 'DejaVu Serif', Georgia, serif;
-            padding: 2.2rem 2.4rem;
+            padding: 1.4rem 1.8rem;
             border: 1px solid #d6d3c9;
             border-radius: 6px;
-            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
-            margin-top: 1rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            margin-bottom: 0.85rem;
         }
 
         .latex-header {
             text-align: center;
             border-bottom: 1.5px solid #27272a;
-            padding-bottom: 0.9rem;
-            margin-bottom: 1.4rem;
+            padding-bottom: 0.75rem;
+            margin-bottom: 1rem;
         }
 
         .latex-title {
-            font-size: 1.85rem;
+            font-size: 1.8rem;
             font-weight: 700;
             letter-spacing: 0.2px;
             margin: 0;
@@ -42,7 +42,7 @@ st.markdown(
             font-size: 1.05rem;
             font-style: italic;
             color: #4b5563;
-            margin-top: 0.25rem;
+            margin-top: 0.2rem;
         }
 
         .latex-meta {
@@ -50,17 +50,14 @@ st.markdown(
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 0.75rem;
-            font-size: 1.02rem;
+            font-size: 1.05rem;
             color: #1f2937;
-            margin-bottom: 1.4rem;
-            padding-bottom: 0.75rem;
-            border-bottom: 1px dashed #c7c4b8;
         }
 
         .latex-task-label {
-            font-size: 1.12rem;
+            font-size: 1.15rem;
             color: #111827;
-            margin-bottom: 0.15rem;
+            margin-bottom: 0.35rem;
         }
 
         .latex-task-topic {
@@ -69,21 +66,29 @@ st.markdown(
             font-size: 0.98rem;
         }
 
-        .latex-key-box {
+        .latex-key-header {
             background-color: #f4f1e6;
-            border-left: 3px solid #374151;
-            padding: 1rem 1.25rem;
-            margin-top: 1.4rem;
-            border-radius: 0 4px 4px 0;
+            border-left: 4px solid #374151;
+            padding: 0.85rem 1.2rem;
+            margin-top: 1.2rem;
+            margin-bottom: 0.75rem;
+            border-radius: 0 6px 6px 0;
             color: #111827;
-        }
-
-        .latex-key-title {
+            font-family: 'EB Garamond', 'Liberation Serif', 'DejaVu Serif', Georgia, serif;
             font-weight: 700;
             font-size: 1.15rem;
-            margin-bottom: 0.6rem;
             text-transform: uppercase;
             letter-spacing: 0.6px;
+        }
+
+        /* Jasne tło pod wzorami LaTeX wewnątrz arkusza */
+        div[data-testid="stLatex"] {
+            background-color: #ffffff;
+            color: #111827;
+            border: 1px solid #e5e2d8;
+            border-radius: 4px;
+            padding: 0.35rem 0.75rem;
+            margin-top: 0.2rem;
         }
     </style>
     """,
@@ -127,7 +132,7 @@ if not zestaw:
 else:
     st.markdown(
         f"""
-        <div class="latex-sheet">
+        <div class="latex-card">
             <div class="latex-header">
                 <div class="latex-title">Karta pracy — {dzial}</div>
                 <div class="latex-subtitle">{klasa} • Szkoła Podstawowa</div>
@@ -136,6 +141,7 @@ else:
                 <div><strong>Imię i nazwisko:</strong> ......................................</div>
                 <div><strong>Data:</strong> ........................</div>
             </div>
+        </div>
         """,
         unsafe_allow_html=True,
     )
@@ -143,9 +149,11 @@ else:
     for zad in zestaw:
         st.markdown(
             f"""
-            <div class="latex-task-label">
-                <strong>{zad['nr']}.</strong> {zad['polecenie']}
-                <span class="latex-task-topic">({zad['temat']})</span>
+            <div class="latex-card" style="padding: 1rem 1.4rem; margin-bottom: 0.7rem;">
+                <div class="latex-task-label">
+                    <strong>{zad['nr']}.</strong> {zad['polecenie']}
+                    <span class="latex-task-topic">({zad['temat']})</span>
+                </div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -153,15 +161,6 @@ else:
         st.latex(zad["tresc_latex"])
 
     if pokaz_odpowiedzi:
-        st.markdown(
-            """
-            <div class="latex-key-box">
-                <div class="latex-key-title">Klucz odpowiedzi</div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+        st.markdown('<div class="latex-key-header">Klucz odpowiedzi</div>', unsafe_allow_html=True)
         for zad in zestaw:
             st.latex(f"\\text{{{zad['nr']}.}} \\quad {zad['odpowiedz_latex']}")
-
-    st.markdown("</div>", unsafe_allow_html=True)
