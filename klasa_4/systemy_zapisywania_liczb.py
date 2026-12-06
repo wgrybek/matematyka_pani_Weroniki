@@ -140,8 +140,8 @@ def _liczba_slownie(n: int) -> str:
 
 
 def _liczba_na_rzymskie(n: int) -> str:
-    if n <= 0:
-        raise ValueError("Liczba rzymska musi być większa od zera")
+    if n <= 0 or n > 3999:
+        raise ValueError("Liczba rzymska musi mieścić się w zakresie 1..3999")
     wynik: list[str] = []
     pozostalo = n
     for wartosc, symbol in _RZYMSKIE_SYMBOLE:
@@ -172,7 +172,6 @@ def _kandydat_liczby(wariant: str) -> int:
         ])
         return tys * 1000 + j
 
-    # miliony z zachowaniem maksymalnie 3 zer w zapisie dziesiętnym
     m = random.choice([
         random.randint(1, 19),
         random.randint(21, 99),
@@ -205,18 +204,48 @@ def _losuj_niepowtarzalna_liczbe(wariant: str, uzyte: set[str]) -> tuple[int, st
 
 
 def _losuj_liczbe_rzymska(wariant: str) -> int:
-    if wariant == "do_20":
-        return random.randint(1, 20)
-    if wariant == "do_39":
-        return random.randint(1, 39)
-    if wariant == "dziesiatki_i_odjemnikowe":
-        return random.choice([4, 9, 14, 19, 24, 29, 34, 39, 40, 44, 49, 60, 90, 94, 99])
-    return random.randint(1, 399)
+    if wariant == "L_dziesiatki":
+        # np. LV, LXVIII, LXXII, 73, 89, 54
+        d = random.randint(5, 8) * 10
+        j = random.choice([0, 2, 3, 4, 5, 8, 9])
+        return d + j
+    if wariant == "C_setki":
+        # np. CXX, CCXXXV, CCCLII, 130, 234, 379
+        s = random.randint(1, 3) * 100
+        d = random.choice([0, 20, 30, 50, 70])
+        j = random.choice([0, 2, 4, 5, 9])
+        return max(100, s + d + j)
+    if wariant == "D_setki":
+        # np. DXXV, DCL, DCCCV, 529, 650, 777
+        s = random.choice([500, 600, 700, 800])
+        d = random.choice([0, 20, 50, 70])
+        j = random.choice([0, 5, 7, 9])
+        return s + d + j
+    if wariant == "M_tysiace":
+        # np. MMV, MDCXII, MCCVIII, 1512, 2014, 3755
+        t = random.choice([1000, 2000, 3000])
+        s = random.choice([0, 200, 500, 600, 700])
+        d = random.choice([0, 10, 50])
+        j = random.choice([0, 2, 4, 5, 8])
+        return t + s + d + j
+    if wariant == "XL_XC":
+        # np. XLII, XLVIII, CXL, XCI, CXC, MCX, 44, 99, 145, 180, 540, 1595
+        baza = random.choice([0, 100, 500, 1000, 1500])
+        d = random.choice([40, 90])
+        j = random.choice([0, 1, 2, 4, 5, 8, 9])
+        return max(40, baza + d + j)
+
+    # CD / CM / MCM — np. CDX, CDXXXI, CDIX, CML, MCMXX, MMMCML, 405, 450, 475, 930, 955, 1939
+    t = random.choice([0, 1000, 2000, 3000])
+    s = random.choice([400, 900])
+    d = random.choice([0, 10, 20, 30, 50])
+    j = random.choice([0, 1, 5, 9])
+    return min(3999, max(400, t + s + d + j))
 
 
 def _losuj_niepowtarzalna_rzymska(uzyte: set[str]) -> tuple[int, str]:
     wariant = _losuj_unikalny(
-        ["do_20", "do_39", "dziesiatki_i_odjemnikowe", "do_399"],
+        ["L_dziesiatki", "C_setki", "D_setki", "M_tysiace", "XL_XC", "CD_CM"],
         uzyte,
     )
     liczba = _losuj_liczbe_rzymska(wariant)
