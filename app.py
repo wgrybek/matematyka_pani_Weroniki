@@ -2,11 +2,12 @@ from itertools import groupby
 import json
 import streamlit as st
 import streamlit.components.v1 as components
+import klasa_4
 from klasa_5 import ulamki_zwykle
 
 st.set_page_config(
     page_title="Karta pracy — Matematyka",
-    page_icon="📐",
+    page_icon="🦉",
     layout="wide",
 )
 
@@ -23,35 +24,64 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-st.title("📐 Generator kart pracy")
-st.caption("Jedna kartka w składzie LaTeX • Klasa 5 — Ułamki zwykłe")
+st.title("🦉 Generator kart pracy")
+st.caption("Jedna kartka w składzie LaTeX • Szkoła Podstawowa")
 
-col1, col2, col3 = st.columns([1, 1, 1])
+DZIALY_PO_KLASACH = {
+    "Klasa 4": klasa_4.DZIALY,
+    "Klasa 5": {
+        "Ułamki zwykłe": ulamki_zwykle.GENERATORY,
+    },
+}
+
+
+def _pobierz_tematy(klasa_nazwa: str, dzial_nazwa: str) -> list[str]:
+    return list(DZIALY_PO_KLASACH.get(klasa_nazwa, {}).get(dzial_nazwa, {}).keys())
+
+
+def _generuj_dla_klasy(klasa_nazwa: str, dzial_nazwa: str, tematy: list[str], ile: int) -> list[dict]:
+    if klasa_nazwa == "Klasa 4":
+        return klasa_4.generuj_zestaw(dzial_nazwa, tematy, ile)
+    zadania = ulamki_zwykle.generuj_zestaw(tematy, ile)
+    return zadania
+
+
+col1, col2, col3 = st.columns([1, 1.3, 1])
 with col1:
-    klasa = st.selectbox("Klasa", ["Klasa 5"], index=0)
+    klasa = st.selectbox("Klasa", list(DZIALY_PO_KLASACH.keys()), index=0)
+
+dostepne_dzialy = list(DZIALY_PO_KLASACH[klasa].keys())
 with col2:
-    dzial = st.selectbox("Dział", ["Ułamki zwykłe"], index=0)
+    dzial = st.selectbox("Dział", dostepne_dzialy, index=0)
+
 with col3:
     liczba_zadan = st.slider("Liczba zadań na temat", min_value=2, max_value=20, value=10, step=1)
 
-dostepne_tematy = list(ulamki_zwykle.GENERATORY.keys())
+dostepne_tematy = _pobierz_tematy(klasa, dzial)
 wybrane_tematy = st.multiselect(
     "Tematy",
     options=dostepne_tematy,
-    default=dostepne_tematy[:4],
+    default=dostepne_tematy,
+    key=f"tematy_{klasa}_{dzial}",
 )
 
 col_a, col_b = st.columns([1, 1])
 with col_a:
-    if st.button("Generuj nową kartę", type="primary", use_container_width=True):
-        st.session_state["zestaw"] = ulamki_zwykle.generuj_zestaw(wybrane_tematy, liczba_zadan)
+    klik_generuj = st.button("Generuj nową kartę", type="primary", use_container_width=True)
 with col_b:
     pokaz_odpowiedzi = st.toggle("Pokaż klucz odpowiedzi na końcu", value=False)
 
-zestaw = st.session_state.get("zestaw")
-if not zestaw or not isinstance(zestaw, list) or "tresc_latex" not in zestaw[0]:
-    zestaw = ulamki_zwykle.generuj_zestaw(wybrane_tematy, liczba_zadan)
-    st.session_state["zestaw"] = zestaw
+kontekst_klucz = f"{klasa}::{dzial}::{tuple(wybrane_tematy)}::{liczba_zadan}"
+
+if (
+    klik_generuj
+    or "zestaw" not in st.session_state
+    or st.session_state.get("kontekst_zestawu") != kontekst_klucz
+):
+    st.session_state["zestaw"] = _generuj_dla_klasy(klasa, dzial, wybrane_tematy, liczba_zadan)
+    st.session_state["kontekst_zestawu"] = kontekst_klucz
+
+zestaw = st.session_state.get("zestaw", [])
 
 if not zestaw:
     st.warning("Wybierz przynajmniej jeden temat.")
