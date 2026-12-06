@@ -1,38 +1,5 @@
 import random
 
-SLOWNE_LICZBY = [
-    (305, "trzysta pięć"),
-    (1240, "tysiąc dwieście czterdzieści"),
-    (4008, "cztery tysiące osiem"),
-    (7560, "siedem tysięcy pięćset sześćdziesiąt"),
-    (12305, "dwanaście tysięcy trzysta pięć"),
-    (20450, "dwadzieścia tysięcy czterysta pięćdziesiąt"),
-    (80090, "osiemdziesiąt tysięcy dziewięćdziesiąt"),
-]
-
-RZYMSKIE_PARY = [
-    (1, "I"),
-    (2, "II"),
-    (3, "III"),
-    (4, "IV"),
-    (5, "V"),
-    (6, "VI"),
-    (7, "VII"),
-    (8, "VIII"),
-    (9, "IX"),
-    (10, "X"),
-    (12, "XII"),
-    (14, "XIV"),
-    (15, "XV"),
-    (19, "XIX"),
-    (20, "XX"),
-    (24, "XXIV"),
-    (29, "XXIX"),
-    (30, "XXX"),
-    (34, "XXXIV"),
-    (39, "XXXIX"),
-]
-
 _JEDNOSCI = {
     0: "",
     1: "jeden",
@@ -82,11 +49,28 @@ _SETKI = {
     900: "dziewięćset",
 }
 
+_RZYMSKIE_SYMBOLE = [
+    (1000, "M"),
+    (900, "CM"),
+    (500, "D"),
+    (400, "CD"),
+    (100, "C"),
+    (90, "XC"),
+    (50, "L"),
+    (40, "XL"),
+    (10, "X"),
+    (9, "IX"),
+    (5, "V"),
+    (4, "IV"),
+    (1, "I"),
+]
+
 
 def _losuj_unikalny(warianty: list[str], uzyte: set[str]) -> str:
     wolne = [w for w in warianty if w not in uzyte]
     if not wolne:
-        uzyte.clear()
+        for w in warianty:
+            uzyte.discard(w)
         wolne = list(warianty)
     wybrany = random.choice(wolne)
     uzyte.add(wybrany)
@@ -163,6 +147,18 @@ def _liczba_slownie(n: int) -> str:
     return " ".join(czesci).strip()
 
 
+def _liczba_na_rzymskie(n: int) -> str:
+    if n <= 0:
+        raise ValueError("Liczba rzymska musi być większa od zera")
+    wynik: list[str] = []
+    pozostalo = n
+    for wartosc, symbol in _RZYMSKIE_SYMBOLE:
+        ile, pozostalo = divmod(pozostalo, wartosc)
+        if ile:
+            wynik.append(symbol * ile)
+    return "".join(wynik)
+
+
 def _losuj_liczbe_dziesietna(wariant: str) -> int:
     if wariant == "tysiace":
         return random.randint(1000, 999_999)
@@ -182,26 +178,51 @@ def _losuj_liczbe_dziesietna(wariant: str) -> int:
     return miliardy * 1_000_000_000 + m * 1_000_000 + t * 1000 + j
 
 
+def _losuj_niepowtarzalna_liczbe(wariant: str, uzyte: set[str]) -> tuple[int, str]:
+    liczba = _losuj_liczbe_dziesietna(wariant)
+    for _ in range(40):
+        if f"num:{liczba}" not in uzyte:
+            break
+        liczba = _losuj_liczbe_dziesietna(wariant)
+    uzyte.add(f"num:{liczba}")
+    return liczba, _liczba_slownie(liczba)
+
+
+def _losuj_liczbe_rzymska(wariant: str) -> int:
+    if wariant == "do_20":
+        return random.randint(1, 20)
+    if wariant == "do_39":
+        return random.randint(1, 39)
+    if wariant == "dziesiatki_i_odjemnikowe":
+        return random.choice([4, 9, 14, 19, 24, 29, 34, 39, 40, 44, 49, 60, 90, 94, 99])
+    return random.randint(1, 399)
+
+
+def _losuj_niepowtarzalna_rzymska(uzyte: set[str]) -> tuple[int, str]:
+    wariant = _losuj_unikalny(
+        ["do_20", "do_39", "dziesiatki_i_odjemnikowe", "do_399"],
+        uzyte,
+    )
+    liczba = _losuj_liczbe_rzymska(wariant)
+    for _ in range(40):
+        if f"rz:{liczba}" not in uzyte:
+            break
+        liczba = _losuj_liczbe_rzymska(wariant)
+    uzyte.add(f"rz:{liczba}")
+    return liczba, _liczba_na_rzymskie(liczba)
+
+
 def zapis_cyframi_i_slowami(uzyte: set[str] | None = None):
     if uzyte is None:
         uzyte = zapis_cyframi_i_slowami._uzyte
 
     tryb = _losuj_unikalny(["cyframi", "slownie"], uzyte)
     wariant = _losuj_unikalny(
-        ["tysiace", "zera_w_srodku", "miliony", "miliardy", "baza"],
+        ["tysiace", "zera_w_srodku", "miliony", "miliardy"],
         uzyte,
     )
 
-    if wariant == "baza":
-        liczba, slownie = random.choice(SLOWNE_LICZBY)
-    else:
-        liczba = _losuj_liczbe_dziesietna(wariant)
-        for _ in range(15):
-            if f"liczba:{liczba}" not in uzyte:
-                break
-            liczba = _losuj_liczbe_dziesietna(wariant)
-        uzyte.add(f"liczba:{liczba}")
-        slownie = _liczba_slownie(liczba)
+    liczba, slownie = _losuj_niepowtarzalna_liczbe(wariant, uzyte)
 
     if tryb == "cyframi":
         return {
@@ -310,7 +331,10 @@ def jednostki_i_zadania_tekstowe(uzyte: set[str] | None = None):
 
 
 def system_rzymski(uzyte: set[str] | None = None):
-    liczba, rzymska = random.choice(RZYMSKIE_PARY)
+    if uzyte is None:
+        uzyte = system_rzymski._uzyte
+
+    liczba, rzymska = _losuj_niepowtarzalna_rzymska(uzyte)
     if random.choice([True, False]):
         return {
             "temat": "System rzymski",
@@ -324,6 +348,9 @@ def system_rzymski(uzyte: set[str] | None = None):
         "tresc_latex": f"\\text{{{rzymska}}} \\rightarrow \\dots",
         "odpowiedz_latex": f"{liczba}",
     }
+
+
+system_rzymski._uzyte = set()
 
 
 def kalendarz_i_czas(uzyte: set[str] | None = None):
@@ -372,6 +399,11 @@ def generuj_zestaw(tematy: list[str], liczba_zadan: int) -> list[dict]:
         gen = GENERATORY[temat]
         for _ in range(liczba_zadan):
             zad = gen(uzyte_sesji)
+            for _ in range(10):
+                if zad["tresc_latex"] not in uzyte_sesji:
+                    break
+                zad = gen(uzyte_sesji)
+            uzyte_sesji.add(zad["tresc_latex"])
             zad["nr"] = nr
             zadania.append(zad)
             nr += 1
