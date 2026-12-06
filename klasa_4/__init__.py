@@ -1,8 +1,6 @@
-from . import (
-    dzialania_pisemne,
-    liczby_i_dzialania,
-    systemy_zapisywania_liczb,
-)
+from . import dzialania_pisemne
+from . import liczby_i_dzialania
+from . import systemy_zapisywania_liczb
 
 DZIALY = {
     "Liczby i działania": liczby_i_dzialania.GENERATORY,
