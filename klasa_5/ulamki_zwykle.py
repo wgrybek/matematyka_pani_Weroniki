@@ -162,12 +162,10 @@ def porownywanie_ulamkow():
         b_tex = f"{c}\\frac{{{r2}}}{{{m2}}}"
         znak = "<" if u1 < u2 else ">"
 
-    kwadrat = "\\fbox{\\rule{0pt}{1.15em}\\hspace{1.15em}}"
-
     return {
         "temat": "Porównywanie ułamków",
         "polecenie": "Wstaw odpowiedni znak (<, > lub =):",
-        "tresc_latex": f"{a_tex} \\quad {kwadrat} \\quad {b_tex}",
+        "tresc_latex": f"{a_tex} [KROK] {b_tex}",
         "odpowiedz_latex": znak,
     }
 
