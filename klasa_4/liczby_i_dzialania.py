@@ -317,15 +317,15 @@ def zadania_tekstowe():
     wariant = random.choice(["odcinki", "loteria", "pliki", "obnizka", "pudelka_pilek"])
     if wariant == "odcinki":
         razem = random.randint(120, 240)
-        powstalo = random.randint(50, razem - 20)
+        gotowe = random.randint(50, razem - 20)
         return {
             "temat": "Zadania tekstowe",
             "polecenie": "Rozwiąż zadanie tekstowe:",
             "tresc_linie": [
-                f"\\text{{Z {razem} odcinków serialu powstało już {powstalo}.}}",
+                f"\\text{{Z {razem} odcinków serialu powstało już {gotowe}.}}",
                 "\\text{Ile odcinków ma jeszcze powstać?}",
             ],
-            "odpowiedz_latex": f"{razem - powstało}",
+            "odpowiedz_latex": f"{razem - gotowe}",
         }
     if wariant == "loteria":
         cena_losu = random.choice([2, 3, 4, 5])
