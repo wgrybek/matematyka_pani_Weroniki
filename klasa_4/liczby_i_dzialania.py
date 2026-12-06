@@ -154,7 +154,6 @@ def kolejnosc_dzialan():
             "odpowiedz_latex": f"{a + b * c}",
         }
     k = random.randint(2, 8)
-    m = random.randint(3, 12)
     dzielnik = random.randint(2, 6)
     iloraz = random.randint(4, 15)
     dzielna = dzielnik * iloraz
@@ -174,7 +173,7 @@ def os_liczbowa():
     return {
         "temat": "Oś liczbowa",
         "polecenie": "Ustal wartość punktu na osi liczbowej:",
-        "tresc_latex": f"\\text{{start: }} {start}, \\quad \\text{{1 działka} = {skok}}, \\quad \\text{{punkt po {krok} działkach}} = \\dots",
+        "tresc_latex": f"\\text{{start: }} {start}, \\quad \\text{{1 działka}} = {skok}, \\quad \\text{{punkt po {krok} działkach}} = \\dots",
         "odpowiedz_latex": f"{punkt}",
     }
 
