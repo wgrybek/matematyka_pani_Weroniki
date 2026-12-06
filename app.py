@@ -61,7 +61,13 @@ def _pobierz_tematy(klasa_nazwa: str, dzial_nazwa: str) -> list[str]:
     return list(DZIALY_PO_KLASACH.get(klasa_nazwa, {}).get(dzial_nazwa, {}).keys())
 
 
-def _generuj_dla_klasy(klasa_nazwa: str, dzial_nazwa: str, tematy: list[str], ile: int) -> list[dict]:
+def _generuj_dla_klasy(
+    klasa_nazwa: str,
+    dzial_nazwa: str,
+    tematy: list[str],
+    ile: int,
+    dodaj_tekstowe: bool = False,
+) -> list[dict]:
     if klasa_nazwa != "Klasa 4":
         return ulamki_zwykle.generuj_zestaw(tematy, ile)
 
@@ -70,16 +76,19 @@ def _generuj_dla_klasy(klasa_nazwa: str, dzial_nazwa: str, tematy: list[str], il
 
     for temat in tematy:
         gen = generatory_dzialu.get(temat)
-        if gen is None:
-            continue
+        if gen is not None:
+            przyjumje_uzyte = "uzyte" in inspect.signature(gen).parameters
+            uzyte_warianty: set[str] = set()
 
-        ile_dla_tematu = ile
-        przyjumje_uzyte = "uzyte" in inspect.signature(gen).parameters
-        uzyte_warianty: set[str] = set()
+            for _ in range(ile):
+                zad = gen(uzyte_warianty) if przyjumje_uzyte else gen()
+                zadania.append(zad)
 
-        for _ in range(ile_dla_tematu):
-            zad = gen(uzyte_warianty) if przyjumje_uzyte else gen()
-            zadania.append(zad)
+        if dodaj_tekstowe and hasattr(klasa_4, "liczby_i_dzialania"):
+            for _ in range(ile):
+                zad_txt = klasa_4.liczby_i_dzialania.zadanie_tekstowe_dla_tematu(temat)
+                if zad_txt is not None:
+                    zadania.append(zad_txt)
 
     return zadania
 
@@ -664,7 +673,6 @@ def _rysuj_wyrazenie_z_ulamkami(pdf, expr: str, x: float, y: float, fmt) -> floa
                     i = po_den
                     continue
 
-        # zwykły fragment do kolejnego \frac
         nast_frac = s.find("\\frac", i)
         frag = s[i:] if nast_frac == -1 else s[i:nast_frac]
         frag_clean = fmt(_latex_do_czystego_tekstu(frag))
@@ -706,7 +714,6 @@ def _zbuduj_pdf_karty_pracy(
     col_gap = 8.0
     col_w = (usable_w - col_gap) / 2.0
 
-    # Nagłówek karty pracy
     pdf.set_font(font_family, size=16)
     pdf.set_xy(pdf.l_margin, pdf.get_y())
     pdf.cell(usable_w * 0.72, 8, fmt(f"Karta pracy - {dzial}"))
@@ -719,7 +726,6 @@ def _zbuduj_pdf_karty_pracy(
     pdf.line(pdf.l_margin, y_line, pdf.l_margin + usable_w, y_line)
     pdf.ln(2.5)
 
-    # Metryczka
     pdf.set_font(font_family, size=10)
     pdf.set_x(pdf.l_margin)
     pdf.cell(
@@ -799,7 +805,6 @@ def _zbuduj_pdf_karty_pracy(
                     or zad_prawy.get("temat") in TEMATY_Z_TRESCIA
                 )
                 if prawy_pelny:
-                    # narysuj najpierw lewy jako pełny, aby zachować kolejność
                     y_top = pdf.get_y()
                     if y_top + 8.0 > pdf.h - pdf.b_margin:
                         pdf.add_page()
@@ -895,24 +900,32 @@ wybrane_tematy = st.multiselect(
     key=f"tematy_{klasa}_{dzial}",
 )
 
-col_a, col_b = st.columns([1, 1])
+col_a, col_b, col_c = st.columns([1.2, 1, 1])
 with col_a:
     klik_generuj = st.button("Generuj nową kartę", type="primary", use_container_width=True)
 with col_b:
+    dodaj_tekstowe = st.toggle(
+        "Zadania tekstowe",
+        value=False,
+        help="Dołącza zadania tekstowe dla wybranych tematów.",
+    )
+with col_c:
     pokaz_odpowiedzi = st.toggle(
         "Pokaż klucz odpowiedzi",
         value=False,
         help="Dołącza odpowiedzi do zadań na dole karty pracy.",
     )
 
-kontekst_klucz = f"{klasa}::{dzial}::{tuple(wybrane_tematy)}::{liczba_zadan}"
+kontekst_klucz = f"{klasa}::{dzial}::{tuple(wybrane_tematy)}::{liczba_zadan}::txt={dodaj_tekstowe}"
 
 if (
     klik_generuj
     or "zestaw" not in st.session_state
     or st.session_state.get("kontekst_zestawu") != kontekst_klucz
 ):
-    st.session_state["zestaw"] = _generuj_dla_klasy(klasa, dzial, wybrane_tematy, liczba_zadan)
+    st.session_state["zestaw"] = _generuj_dla_klasy(
+        klasa, dzial, wybrane_tematy, liczba_zadan, dodaj_tekstowe=dodaj_tekstowe
+    )
     st.session_state["kontekst_zestawu"] = kontekst_klucz
     st.session_state.pop("pdf_bytes", None)
     st.session_state.pop("pdf_kontekst", None)
