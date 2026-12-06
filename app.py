@@ -140,6 +140,15 @@ else:
                     for linia in zad["tresc_linie"]
                 )
                 math_html = f'<div class="example-math example-multiline">{linie_html}</div>'
+            elif "[KROK]" in zad["tresc_latex"]:
+                lewa, prawa = zad["tresc_latex"].split("[KROK]", 1)
+                math_html = (
+                    f'<span class="example-math">'
+                    f'\\({lewa.strip()}\\)'
+                    f'<span class="cmp-box"></span>'
+                    f'\\({prawa.strip()}\\)'
+                    f'</span>'
+                )
             else:
                 math_html = f'<span class="example-math">\\({zad["tresc_latex"]}\\)</span>'
 
@@ -328,6 +337,19 @@ else:
   .example-math {{
     font-size: 18px;
     line-height: 1.35;
+  }}
+
+  .cmp-box {{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border: 1.5px solid #111827;
+    border-radius: 3px;
+    margin: 0 10px;
+    vertical-align: middle;
+    background: #ffffff;
   }}
 
   .example-multiline {{
