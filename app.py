@@ -189,7 +189,7 @@ else:
         + (240 if pokaz_odpowiedzi else 0)
     )
 
-    html_doc = f"""<!DOCTYPE html>
+html_doc = f"""<!DOCTYPE html>
 <html lang="pl">
 <head>
 <meta charset="utf-8" />
@@ -223,9 +223,9 @@ else:
     max-width: 794px;
     margin: 0 auto;
     padding: 36px 42px;
-    border: 1px solid #d1d5db;
-    border-radius: 3px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+    border: 1.5px solid #9ca3af;
+    border-radius: 6px;
+    box-shadow: none;
   }}
 
   .sheet-top {{
