@@ -610,6 +610,17 @@ def _znajdz_czcionke_ttf() -> str | None:
     return None
 
 
+def _bezpieczny_tekst_pdf(tekst: str, max_ciag: int = 45) -> str:
+    czesci: list[str] = []
+    for slowo in tekst.split(" "):
+        if len(slowo) > max_ciag:
+            for i in range(0, len(slowo), max_ciag):
+                czesci.append(slowo[i : i + max_ciag])
+        else:
+            czesci.append(slowo)
+    return " ".join(czesci)
+
+
 def _zbuduj_pdf_karty_pracy(
     klasa: str,
     dzial: str,
@@ -619,28 +630,29 @@ def _zbuduj_pdf_karty_pracy(
     from fpdf import FPDF
 
     pdf = FPDF(orientation="P", unit="mm", format="A4")
-    pdf.set_auto_page_break(auto=True, margin=14)
+    pdf.set_margins(15, 15, 15)
+    pdf.set_auto_page_break(auto=True, margin=15)
     pdf.add_page()
 
     ttf_path = _znajdz_czcionke_ttf()
     if ttf_path:
         pdf.add_font("PolskaCzcionka", "", ttf_path)
         font_family = "PolskaCzcionka"
-        fmt = lambda txt: txt
+        fmt = lambda txt: _bezpieczny_tekst_pdf(txt)
     else:
         font_family = "Helvetica"
-        fmt = lambda txt: txt.translate(_POLSKIE_ZNAKI_MAP)
+        fmt = lambda txt: _bezpieczny_tekst_pdf(txt.translate(_POLSKIE_ZNAKI_MAP))
 
-    pdf.set_font(font_family, size=16)
-    pdf.cell(0, 9, fmt(f"Karta pracy - {dzial} ({klasa})"), new_x="LMARGIN", new_y="NEXT")
+    pdf.set_font(font_family, size=15)
+    pdf.set_x(pdf.l_margin)
+    pdf.multi_cell(0, 8, fmt(f"Karta pracy - {dzial} ({klasa})"))
 
     pdf.set_font(font_family, size=10)
-    pdf.cell(
+    pdf.set_x(pdf.l_margin)
+    pdf.multi_cell(
         0,
-        7,
-        fmt("Imie i nazwisko: ..........................................    Data: ............................"),
-        new_x="LMARGIN",
-        new_y="NEXT",
+        6,
+        fmt("Imię i nazwisko: ..........................................    Data: ............................"),
     )
     pdf.ln(3)
 
@@ -648,6 +660,7 @@ def _zbuduj_pdf_karty_pracy(
 
     for grupa in grupy:
         pdf.set_font(font_family, size=11)
+        pdf.set_x(pdf.l_margin)
         pdf.multi_cell(0, 6, fmt(grupa["polecenie"]))
         pdf.ln(1)
 
@@ -661,6 +674,7 @@ def _zbuduj_pdf_karty_pracy(
             else:
                 tresc = _latex_do_czystego_tekstu(zad["tresc_latex"])
 
+            pdf.set_x(pdf.l_margin)
             pdf.multi_cell(0, 5.5, fmt(f"{zad['nr']}.  {tresc}"))
             odpowiedzi.append((zad["nr"], _latex_do_czystego_tekstu(zad["odpowiedz_latex"])))
 
@@ -669,10 +683,12 @@ def _zbuduj_pdf_karty_pracy(
     if pokaz_odpowiedzi and odpowiedzi:
         pdf.add_page()
         pdf.set_font(font_family, size=14)
-        pdf.cell(0, 8, fmt("Klucz odpowiedzi"), new_x="LMARGIN", new_y="NEXT")
+        pdf.set_x(pdf.l_margin)
+        pdf.multi_cell(0, 8, fmt("Klucz odpowiedzi"))
         pdf.ln(2)
         pdf.set_font(font_family, size=10)
         for nr, odp in odpowiedzi:
+            pdf.set_x(pdf.l_margin)
             pdf.multi_cell(0, 5.5, fmt(f"{nr}. {odp}"))
 
     out = pdf.output()
