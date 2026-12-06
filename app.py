@@ -1,3 +1,4 @@
+from itertools import groupby
 import json
 import streamlit as st
 import streamlit.components.v1 as components
@@ -23,7 +24,7 @@ st.markdown(
 )
 
 st.title("📐 Generator kart pracy")
-st.caption("Jedna kartka z zadaniami w składzie LaTeX • Klasa 5 — Ułamki zwykłe")
+st.caption("Jedna kartka w składzie LaTeX • Klasa 5 — Ułamki zwykłe")
 
 col1, col2, col3 = st.columns([1, 1, 1])
 with col1:
@@ -55,25 +56,51 @@ if not zestaw or not isinstance(zestaw, list) or "tresc_latex" not in zestaw[0]:
 if not zestaw:
     st.warning("Wybierz przynajmniej jeden temat.")
 else:
-    tasks_parts = []
+    # Nadajemy kolejne numery po ewentualnym grupowaniu według tematu i polecenia
+    posortowane = sorted(zestaw, key=lambda z: (z["temat"], z["polecenie"]))
+    grupy = []
+    licznik_nr = 1
+    for (temat, polecenie), items_iter in groupby(
+        posortowane, key=lambda z: (z["temat"], z["polecenie"])
+    ):
+        pozycje = []
+        for item in items_iter:
+            nowy = dict(item)
+            nowy["nr"] = licznik_nr
+            pozycje.append(nowy)
+            licznik_nr += 1
+        grupy.append({"temat": temat, "polecenie": polecenie, "pozycje": pozycje})
+
+    groups_parts = []
     key_parts = []
 
-    for zad in zestaw:
-        ans_html = (
-            f'<div class="answer-inline">Odp.: \\({zad["odpowiedz_latex"]}\\)</div>'
-            if pokaz_odpowiedzi
-            else ""
-        )
-        tasks_parts.append(
-            f'<div class="task-cell">'
-            f'<div class="task-head"><strong>{zad["nr"]}.</strong> {zad["polecenie"]} '
-            f'<span class="task-topic">({zad["temat"]})</span></div>'
-            f'<div class="task-math">\\({zad["tresc_latex"]}\\)</div>'
-            f'{ans_html}'
+    for grupa in grupy:
+        items_html = []
+        for zad in grupa["pozycje"]:
+            ans_html = (
+                f'<div class="answer-inline">Odp.: \\({zad["odpowiedz_latex"]}\\)</div>'
+                if pokaz_odpowiedzi
+                else ""
+            )
+            items_html.append(
+                f'<div class="example-item">'
+                f'<div class="example-header"><span class="example-num">{zad["nr"]}.</span></div>'
+                f'<div class="example-math">\\({zad["tresc_latex"]}\\)</div>'
+                f'{ans_html}'
+                f'</div>'
+            )
+            key_parts.append(
+                f'<div class="key-item"><strong>{zad["nr"]}.</strong> \\({zad["odpowiedz_latex"]}\\)</div>'
+            )
+
+        groups_parts.append(
+            f'<div class="group-block">'
+            f'<div class="group-header">'
+            f'<span class="group-command">{grupa["polecenie"]}</span> '
+            f'<span class="group-topic">({grupa["temat"]})</span>'
             f'</div>'
-        )
-        key_parts.append(
-            f'<div class="key-item"><strong>{zad["nr"]}.</strong> \\({zad["odpowiedz_latex"]}\\)</div>'
+            f'<div class="examples-grid">{"".join(items_html)}</div>'
+            f'</div>'
         )
 
     key_block = ""
@@ -85,7 +112,12 @@ else:
             '</div>'
         )
 
-    height_px = 360 + ((len(zestaw) + 1) // 2) * 145 + (240 if pokaz_odpowiedzi else 0)
+    height_px = (
+        340
+        + len(grupy) * 85
+        + ((len(posortowane) + 1) // 2) * 95
+        + (220 if pokaz_odpowiedzi else 0)
+    )
 
     html_doc = f"""<!DOCTYPE html>
 <html lang="pl">
@@ -120,10 +152,10 @@ else:
     color: #111827;
     max-width: 794px;
     margin: 0 auto;
-    padding: 34px 40px;
-    border: 1px solid #cbd5e1;
-    border-radius: 4px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+    padding: 36px 42px;
+    border: 1px solid #d1d5db;
+    border-radius: 3px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
   }}
 
   .sheet-top {{
@@ -154,51 +186,69 @@ else:
     gap: 16px;
     font-size: 16px;
     padding-bottom: 12px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #d1d5db;
+  }}
+
+  .group-block {{
+    padding-bottom: 16px;
     margin-bottom: 18px;
-    border-bottom: 1px solid #cbd5e1;
+    border-bottom: 1px solid #e5e7eb;
   }}
 
-  .tasks-grid {{
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px 24px;
-  }}
-
-  .task-cell {{
-    padding: 10px 12px;
-    border: 1px solid #e2e8f0;
-    border-radius: 4px;
-    background-color: #fcfcfd;
-  }}
-
-  .task-head {{
-    font-size: 15px;
-    line-height: 1.3;
+  .group-block:last-of-type {{
+    border-bottom: none;
     margin-bottom: 6px;
   }}
 
-  .task-topic {{
-    font-size: 13px;
+  .group-header {{
+    font-size: 17px;
+    line-height: 1.35;
+    margin-bottom: 10px;
+  }}
+
+  .group-command {{
+    font-weight: 600;
+  }}
+
+  .group-topic {{
+    font-size: 14px;
     font-style: italic;
     color: #6b7280;
   }}
 
-  .task-math {{
-    font-size: 19px;
+  .examples-grid {{
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 32px;
+    padding-left: 6px;
+  }}
+
+  .example-item {{
     padding: 4px 0;
   }}
 
+  .example-header {{
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }}
+
+  .example-math {{
+    font-size: 19px;
+    padding: 2px 0 4px 12px;
+  }}
+
   .answer-inline {{
-    margin-top: 6px;
-    padding-top: 5px;
-    border-top: 1px dashed #cbd5e1;
+    margin-top: 4px;
+    padding-left: 12px;
     font-size: 15px;
     color: #065f46;
     font-weight: 600;
   }}
 
   .key-section {{
-    margin-top: 24px;
+    margin-top: 22px;
     padding-top: 14px;
     border-top: 2px solid #111827;
   }}
@@ -212,15 +262,13 @@ else:
   .key-grid {{
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 8px 14px;
+    gap: 6px 16px;
     font-size: 15px;
   }}
 
   .key-item {{
-    background-color: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 4px;
-    padding: 6px 10px;
+    padding: 4px 0;
+    border-bottom: 1px dotted #e5e7eb;
   }}
 
   @media (max-width: 680px) {{
@@ -228,10 +276,11 @@ else:
       padding: 4px;
     }}
     .sheet-page {{
-      padding: 18px 14px;
+      padding: 20px 16px;
     }}
-    .tasks-grid {{
+    .examples-grid {{
       grid-template-columns: 1fr;
+      gap: 10px;
     }}
     .key-grid {{
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -249,9 +298,7 @@ else:
       <div><strong>Imię i nazwisko:</strong> ..........................................</div>
       <div><strong>Data:</strong> ............................</div>
     </div>
-    <div class="tasks-grid">
-      {"".join(tasks_parts)}
-    </div>
+    {"".join(groups_parts)}
     {key_block}
   </div>
 </body>
