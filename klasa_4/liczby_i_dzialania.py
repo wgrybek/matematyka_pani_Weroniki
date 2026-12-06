@@ -633,185 +633,27 @@ def os_liczbowa():
     }
 
 
-def rzedy_i_reszta():
-    wariant = _losuj_unikalny(["krzesla", "lawki", "sadzonki"], rzedy_i_reszta._uzyte)
-    if wariant == "krzesla":
-        sztuki = random.randint(24, 65)
-        w_rzadzie = random.randint(4, 9)
-        pelne = sztuki // w_rzadzie
-        reszta = sztuki % w_rzadzie
-        return {
-            "temat": "Rzędy i reszta",
-            "polecenie": "Ile pełnych rzędów można ułożyć i ile sztuk zostanie?",
-            "pelna_szerokosc": True,
-            "tresc_linie": [
-                f"\\text{{Na sali przygotowano {sztuki} krzeseł, a w każdym pełnym rzędzie mieści się po {w_rzadzie} krzeseł.}}",
-                "\\text{Ile pełnych rzędów uda się ułożyć i ile krzeseł zostanie?}",
-            ],
-            "odpowiedz_latex": f"{pelne} \\text{{ rzędy, reszty }} {reszta}",
-        }
-    if wariant == "lawki":
-        sztuki = random.randint(28, 70)
-        w_rzadzie = random.randint(5, 9)
-        pelne = sztuki // w_rzadzie
-        reszta = sztuki % w_rzadzie
-        return {
-            "temat": "Rzędy i reszta",
-            "polecenie": "Ile pełnych rzędów można ułożyć i ile sztuk zostanie?",
-            "pelna_szerokosc": True,
-            "tresc_linie": [
-                f"\\text{{W parku ustawiono {sztuki} ławek w równych rzędach po {w_rzadzie} ławek w każdym.}}",
-                "\\text{Ile powstało pełnych rzędów i ile ławek zostało poza nimi?}",
-            ],
-            "odpowiedz_latex": f"{pelne} \\text{{ rzędy, reszty }} {reszta}",
-        }
-    sztuki = random.randint(30, 80)
-    w_rzadzie = random.randint(4, 8)
-    pelne = sztuki // w_rzadzie
-    reszta = sztuki % w_rzadzie
-    return {
-        "temat": "Rzędy i reszta",
-        "polecenie": "Ile pełnych rzędów można ułożyć i ile sztuk zostanie?",
-        "pelna_szerokosc": True,
-        "tresc_linie": [
-            f"\\text{{Ogrodnik ma do posadzenia {sztuki} sadzonek, a w jednym rzędzie chce posadzić po {w_rzadzie} sadzonek.}}",
-            "\\text{Ile pełnych rzędów posadzi i ile sadzonek mu zostanie?}",
-        ],
-        "odpowiedz_latex": f"{pelne} \\text{{ rzędy, reszty }} {reszta}",
-    }
-
-
-rzedy_i_reszta._uzyte = set()
-
-
-def koszt_biletow():
-    wariant = _losuj_unikalny(["rodzina", "wycieczka", "muzeum"], koszt_biletow._uzyte)
-    if wariant == "rodzina":
-        dorosli = random.randint(2, 6)
-        cena_d = random.randint(18, 35)
-        dzieci = random.randint(2, 6)
-        cena_dz = random.randint(9, 20)
-        wynik = dorosli * cena_d + dzieci * cena_dz
-        return {
-            "temat": "Koszt biletów",
-            "polecenie": "Oblicz łączny koszt biletów:",
-            "pelna_szerokosc": True,
-            "tresc_linie": [
-                f"\\text{{Rodzina kupiła {dorosli} bilety normalne po {cena_d} zł oraz {dzieci} bilety ulgowe po {cena_dz} zł.}}",
-                "\\text{Ile złotych zapłacono łącznie za wszystkie bilety?}",
-            ],
-            "odpowiedz_latex": f"{wynik}\\text{{ zł}}",
-        }
-    if wariant == "wycieczka":
-        dorosli = random.randint(2, 5)
-        cena_d = random.randint(15, 30)
-        dzieci = random.randint(8, 18)
-        cena_dz = random.randint(10, 22)
-        wynik = dorosli * cena_d + dzieci * cena_dz
-        return {
-            "temat": "Koszt biletów",
-            "polecenie": "Oblicz łączny koszt biletów:",
-            "pelna_szerokosc": True,
-            "tresc_linie": [
-                f"\\text{{Na wyjazd kupiono {dorosli} bilety dla opiekunów po {cena_d} zł oraz {dzieci} biletów dla uczniów po {cena_dz} zł.}}",
-                "\\text{Jaki jest łączny koszt zakupu wszystkich tych biletów?}",
-            ],
-            "odpowiedz_latex": f"{wynik}\\text{{ zł}}",
-        }
-    dorosli = random.randint(1, 4)
-    cena_d = random.randint(20, 40)
-    dzieci = random.randint(1, 5)
-    cena_dz = random.randint(12, 24)
-    wynik = dorosli * cena_d + dzieci * cena_dz
-    return {
-        "temat": "Koszt biletów",
-        "polecenie": "Oblicz łączny koszt biletów:",
-        "pelna_szerokosc": True,
-        "tresc_linie": [
-            f"\\text{{Do muzeum weszło {dorosli} dorosłych (bilet po {cena_d} zł) oraz {dzieci} dzieci (bilet po {cena_dz} zł).}}",
-            "\\text{Ile łącznie kosztowały bilety wstępu dla całej tej grupy?}",
-        ],
-        "odpowiedz_latex": f"{wynik}\\text{{ zł}}",
-    }
-
-
-koszt_biletow._uzyte = set()
-
-
-def pudelka_i_zuzycie():
-    wariant = _losuj_unikalny(
-        ["kredki", "koperty", "naklejki", "mazaki"], pudelka_i_zuzycie._uzyte
-    )
-    if wariant == "kredki":
-        ile_paczek = random.randint(4, 9)
-        w_paczce = random.randint(12, 30)
-        razem = ile_paczek * w_paczce
-        zuzyto = random.randint(5, max(6, (razem * 3) // 4))
-        return {
-            "temat": "Pudełka i zużycie",
-            "polecenie": "Rozwiąż zadanie:",
-            "pelna_szerokosc": True,
-            "tresc_linie": [
-                f"\\text{{W pracowni było {ile_paczek} pudełek po {w_paczce} sztuk kredek, z których wykorzystano {zuzyto} sztuk.}}",
-                "\\text{Ile sztuk kredek zostało jeszcze w pracowni?}",
-            ],
-            "odpowiedz_latex": f"{razem - zuzyto}",
-        }
-    if wariant == "koperty":
-        ile_paczek = random.randint(3, 8)
-        w_paczce = random.randint(15, 25)
-        razem = ile_paczek * w_paczce
-        zuzyto = random.randint(4, max(5, (razem * 3) // 4))
-        return {
-            "temat": "Pudełka i zużycie",
-            "polecenie": "Rozwiąż zadanie:",
-            "pelna_szerokosc": True,
-            "tresc_linie": [
-                f"\\text{{W sekretariacie otwarto {ile_paczek} paczek po {w_paczce} kopert, a następnie wysłano {zuzyto} listów w tych kopertach.}}",
-                "\\text{Ile czystych kopert pozostało jeszcze do wykorzystania?}",
-            ],
-            "odpowiedz_latex": f"{razem - zuzyto}",
-        }
-    if wariant == "naklejki":
-        ile_paczek = random.randint(4, 7)
-        w_paczce = random.randint(10, 20)
-        razem = ile_paczek * w_paczce
-        zuzyto = random.randint(3, max(4, (razem * 3) // 4))
-        return {
-            "temat": "Pudełka i zużycie",
-            "polecenie": "Rozwiąż zadanie:",
-            "pelna_szerokosc": True,
-            "tresc_linie": [
-                f"\\text{{Zosia miała {ile_paczek} opakowań po {w_paczce} naklejek, a na dekorację zeszytów zużyła {zuzyto} naklejek.}}",
-                "\\text{Ile naklejek ma jeszcze Zosia?}",
-            ],
-            "odpowiedz_latex": f"{razem - zuzyto}",
-        }
-    ile_paczek = random.randint(3, 6)
-    w_paczce = random.randint(12, 24)
-    razem = ile_paczek * w_paczce
-    zuzyto = random.randint(4, max(5, (razem * 3) // 4))
-    return {
-        "temat": "Pudełka i zużycie",
-        "polecenie": "Rozwiąż zadanie:",
-        "pelna_szerokosc": True,
-        "tresc_linie": [
-            f"\\text{{Na półce stało {ile_paczek} pudełek po {w_paczce} mazaków, a uczniowie zabrali {zuzyto} sztuk.}}",
-            "\\text{Ile mazaków pozostało jeszcze w pudełkach?}",
-        ],
-        "odpowiedz_latex": f"{razem - zuzyto}",
-    }
-
-
-pudelka_i_zuzycie._uzyte = set()
-
-
 def zadania_tekstowe():
-    wariant = _losuj_unikalny(
-        ["odcinki", "loteria", "pliki", "obnizka", "pudelka_pilek"],
-        zadania_tekstowe._uzyte,
-    )
-    if wariant == "odcinki":
+    warianty = [
+        "odcinki",
+        "loteria",
+        "pliki",
+        "obnizka",
+        "pudelka_pilek",
+        "rzedy_krzesla",
+        "rzedy_lawki",
+        "rzedy_sadzonki",
+        "bilety_rodzina",
+        "bilety_wycieczka",
+        "bilety_muzeum",
+        "zuzycie_kredki",
+        "zuzycie_koperty",
+        "zuzycie_naklejki",
+        "zuzycie_mazaki",
+    ]
+    w = _losuj_unikalny(warianty, zadania_tekstowe._uzyte)
+
+    if w == "odcinki":
         razem = random.randint(120, 240)
         gotowe = random.randint(50, razem - 20)
         return {
@@ -824,7 +666,8 @@ def zadania_tekstowe():
             ],
             "odpowiedz_latex": f"{razem - gotowe}",
         }
-    if wariant == "loteria":
+
+    if w == "loteria":
         cena_losu = random.choice([2, 3, 4, 5])
         ile_losow = random.randint(25, 80)
         zebrano = cena_losu * ile_losow
@@ -838,7 +681,8 @@ def zadania_tekstowe():
             ],
             "odpowiedz_latex": f"{ile_losow}",
         }
-    if wariant == "pliki":
+
+    if w == "pliki":
         duzy = random.randint(60, 140)
         roznica = random.randint(12, 35)
         return {
@@ -851,7 +695,8 @@ def zadania_tekstowe():
             ],
             "odpowiedz_latex": f"{duzy - roznica}\\text{{ MB}}",
         }
-    if wariant == "obnizka":
+
+    if w == "obnizka":
         cena = random.randint(80, 160)
         obnizka = random.randint(15, 45)
         return {
@@ -864,18 +709,182 @@ def zadania_tekstowe():
             ],
             "odpowiedz_latex": f"{obnizka}\\text{{ zł}}",
         }
-    w_pudelku = random.choice([3, 4, 5, 6])
-    ile_pilek = w_pudelku * random.randint(6, 12) + random.randint(1, w_pudelku - 1)
-    potrzeba = (ile_pilek + w_pudelku - 1) // w_pudelku
+
+    if w == "pudelka_pilek":
+        w_pudelku = random.choice([3, 4, 5, 6])
+        ile_pilek = w_pudelku * random.randint(6, 12) + random.randint(1, w_pudelku - 1)
+        potrzeba = (ile_pilek + w_pudelku - 1) // w_pudelku
+        return {
+            "temat": "Zadania tekstowe",
+            "polecenie": "Rozwiąż zadanie tekstowe:",
+            "pelna_szerokosc": True,
+            "tresc_linie": [
+                f"\\text{{Do jednego pudełka można zapakować dokładnie {w_pudelku} piłki tenisowe.}}",
+                f"\\text{{Ile takich pudełek potrzeba, aby zapakować {ile_pilek} piłek?}}",
+            ],
+            "odpowiedz_latex": f"{potrzeba}",
+        }
+
+    if w == "rzedy_krzesla":
+        sztuki = random.randint(24, 65)
+        w_rzadzie = random.randint(4, 9)
+        pelne = sztuki // w_rzadzie
+        reszta = sztuki % w_rzadzie
+        return {
+            "temat": "Zadania tekstowe",
+            "polecenie": "Rozwiąż zadanie tekstowe:",
+            "pelna_szerokosc": True,
+            "tresc_linie": [
+                f"\\text{{Na sali przygotowano {sztuki} krzeseł, a w każdym pełnym rzędzie mieści się po {w_rzadzie} krzeseł.}}",
+                "\\text{Ile pełnych rzędów uda się ułożyć i ile krzeseł zostanie?}",
+            ],
+            "odpowiedz_latex": f"{pelne} \\text{{ rzędy, reszty }} {reszta}",
+        }
+
+    if w == "rzedy_lawki":
+        sztuki = random.randint(28, 70)
+        w_rzadzie = random.randint(5, 9)
+        pelne = sztuki // w_rzadzie
+        reszta = sztuki % w_rzadzie
+        return {
+            "temat": "Zadania tekstowe",
+            "polecenie": "Rozwiąż zadanie tekstowe:",
+            "pelna_szerokosc": True,
+            "tresc_linie": [
+                f"\\text{{W parku ustawiono {sztuki} ławek w równych rzędach po {w_rzadzie} ławek w każdym.}}",
+                "\\text{Ile powstało pełnych rzędów i ile ławek zostało poza nimi?}",
+            ],
+            "odpowiedz_latex": f"{pelne} \\text{{ rzędy, reszty }} {reszta}",
+        }
+
+    if w == "rzedy_sadzonki":
+        sztuki = random.randint(30, 80)
+        w_rzadzie = random.randint(4, 8)
+        pelne = sztuki // w_rzadzie
+        reszta = sztuki % w_rzadzie
+        return {
+            "temat": "Zadania tekstowe",
+            "polecenie": "Rozwiąż zadanie tekstowe:",
+            "pelna_szerokosc": True,
+            "tresc_linie": [
+                f"\\text{{Ogrodnik ma do posadzenia {sztuki} sadzonek, a w jednym rzędzie chce posadzić po {w_rzadzie} sadzonek.}}",
+                "\\text{Ile pełnych rzędów posadzi i ile sadzonek mu zostanie?}",
+            ],
+            "odpowiedz_latex": f"{pelne} \\text{{ rzędy, reszty }} {reszta}",
+        }
+
+    if w == "bilety_rodzina":
+        dorosli = random.randint(2, 6)
+        cena_d = random.randint(18, 35)
+        dzieci = random.randint(2, 6)
+        cena_dz = random.randint(9, 20)
+        wynik = dorosli * cena_d + dzieci * cena_dz
+        return {
+            "temat": "Zadania tekstowe",
+            "polecenie": "Rozwiąż zadanie tekstowe:",
+            "pelna_szerokosc": True,
+            "tresc_linie": [
+                f"\\text{{Rodzina kupiła {dorosli} bilety normalne po {cena_d} zł oraz {dzieci} bilety ulgowe po {cena_dz} zł.}}",
+                "\\text{Ile złotych zapłacono łącznie za wszystkie bilety?}",
+            ],
+            "odpowiedz_latex": f"{wynik}\\text{{ zł}}",
+        }
+
+    if w == "bilety_wycieczka":
+        dorosli = random.randint(2, 5)
+        cena_d = random.randint(15, 30)
+        dzieci = random.randint(8, 18)
+        cena_dz = random.randint(10, 22)
+        wynik = dorosli * cena_d + dzieci * cena_dz
+        return {
+            "temat": "Zadania tekstowe",
+            "polecenie": "Rozwiąż zadanie tekstowe:",
+            "pelna_szerokosc": True,
+            "tresc_linie": [
+                f"\\text{{Na wyjazd kupiono {dorosli} bilety dla opiekunów po {cena_d} zł oraz {dzieci} biletów dla uczniów po {cena_dz} zł.}}",
+                "\\text{Jaki jest łączny koszt zakupu wszystkich tych biletów?}",
+            ],
+            "odpowiedz_latex": f"{wynik}\\text{{ zł}}",
+        }
+
+    if w == "bilety_muzeum":
+        dorosli = random.randint(1, 4)
+        cena_d = random.randint(20, 40)
+        dzieci = random.randint(1, 5)
+        cena_dz = random.randint(12, 24)
+        wynik = dorosli * cena_d + dzieci * cena_dz
+        return {
+            "temat": "Zadania tekstowe",
+            "polecenie": "Rozwiąż zadanie tekstowe:",
+            "pelna_szerokosc": True,
+            "tresc_linie": [
+                f"\\text{{Do muzeum weszło {dorosli} dorosłych (bilet po {cena_d} zł) oraz {dzieci} dzieci (bilet po {cena_dz} zł).}}",
+                "\\text{Ile łącznie kosztowały bilety wstępu dla całej tej grupy?}",
+            ],
+            "odpowiedz_latex": f"{wynik}\\text{{ zł}}",
+        }
+
+    if w == "zuzycie_kredki":
+        ile_paczek = random.randint(4, 9)
+        w_paczce = random.randint(12, 30)
+        razem = ile_paczek * w_paczce
+        zuzyto = random.randint(5, max(6, (razem * 3) // 4))
+        return {
+            "temat": "Zadania tekstowe",
+            "polecenie": "Rozwiąż zadanie tekstowe:",
+            "pelna_szerokosc": True,
+            "tresc_linie": [
+                f"\\text{{W pracowni było {ile_paczek} pudełek po {w_paczce} sztuk kredek, z których wykorzystano {zuzyto} sztuk.}}",
+                "\\text{Ile sztuk kredek zostało jeszcze w pracowni?}",
+            ],
+            "odpowiedz_latex": f"{razem - zuzyto}",
+        }
+
+    if w == "zuzycie_koperty":
+        ile_paczek = random.randint(3, 8)
+        w_paczce = random.randint(15, 25)
+        razem = ile_paczek * w_paczce
+        zuzyto = random.randint(4, max(5, (razem * 3) // 4))
+        return {
+            "temat": "Zadania tekstowe",
+            "polecenie": "Rozwiąż zadanie tekstowe:",
+            "pelna_szerokosc": True,
+            "tresc_linie": [
+                f"\\text{{W sekretariacie otwarto {ile_paczek} paczek po {w_paczce} kopert, a następnie wysłano {zuzyto} listów w tych kopertach.}}",
+                "\\text{Ile czystych kopert pozostało jeszcze do wykorzystania?}",
+            ],
+            "odpowiedz_latex": f"{razem - zuzyto}",
+        }
+
+    if w == "zuzycie_naklejki":
+        ile_paczek = random.randint(4, 7)
+        w_paczce = random.randint(10, 20)
+        razem = ile_paczek * w_paczce
+        zuzyto = random.randint(3, max(4, (razem * 3) // 4))
+        return {
+            "temat": "Zadania tekstowe",
+            "polecenie": "Rozwiąż zadanie tekstowe:",
+            "pelna_szerokosc": True,
+            "tresc_linie": [
+                f"\\text{{Zosia miała {ile_paczek} opakowań po {w_paczce} naklejek, a na dekorację zeszytów zużyła {zuzyto} naklejek.}}",
+                "\\text{Ile naklejek ma jeszcze Zosia?}",
+            ],
+            "odpowiedz_latex": f"{razem - zuzyto}",
+        }
+
+    ile_paczek = random.randint(3, 6)
+    w_paczce = random.randint(12, 24)
+    razem = ile_paczek * w_paczce
+    zuzyto = random.randint(4, max(5, (razem * 3) // 4))
     return {
         "temat": "Zadania tekstowe",
         "polecenie": "Rozwiąż zadanie tekstowe:",
         "pelna_szerokosc": True,
         "tresc_linie": [
-            f"\\text{{Do jednego pudełka można zapakować dokładnie {w_pudelku} piłki tenisowe.}}",
-            f"\\text{{Ile takich pudełek potrzeba, aby zapakować {ile_pilek} piłek?}}",
+            f"\\text{{Na półce stało {ile_paczek} pudełek po {w_paczce} mazaków, a uczniowie zabrali {zuzyto} sztuk.}}",
+            "\\text{Ile mazaków pozostało jeszcze w pudełkach?}",
         ],
-        "odpowiedz_latex": f"{potrzeba}",
+        "odpowiedz_latex": f"{razem - zuzyto}",
     }
 
 
@@ -883,11 +892,10 @@ zadania_tekstowe._uzyte = set()
 
 
 def analiza_informacji():
-    wariant = _losuj_unikalny(
-        ["wiek", "kroki", "sztucce", "kolejki", "skarpetki"],
-        analiza_informacji._uzyte,
-    )
-    if wariant == "wiek":
+    warianty = ["wiek", "kroki", "sztucce", "kolejki", "skarpetki"]
+    w = _losuj_unikalny(warianty, analiza_informacji._uzyte)
+
+    if w == "wiek":
         roznica = random.randint(4, 15)
         za_lat = random.randint(5, 15)
         return {
@@ -900,7 +908,8 @@ def analiza_informacji():
             ],
             "odpowiedz_latex": f"\\text{{o {roznica} lat}}",
         }
-    if wariant == "kroki":
+
+    if w == "kroki":
         kroki_a = random.randint(10, 15)
         kroki_j = kroki_a + random.randint(2, 5)
         return {
@@ -913,7 +922,8 @@ def analiza_informacji():
             ],
             "odpowiedz_latex": "\\text{Ania}",
         }
-    if wariant == "sztucce":
+
+    if w == "sztucce":
         lyzki = random.randint(14, 22)
         lyzeczki = random.randint(15, 24)
         widelce = random.randint(16, 25)
@@ -929,7 +939,8 @@ def analiza_informacji():
             ],
             "odpowiedz_latex": f"{komplety}",
         }
-    if wariant == "kolejki":
+
+    if w == "kolejki":
         w_a = random.randint(1, 3)
         w_b = w_a + random.randint(1, 2)
         return {
@@ -942,6 +953,7 @@ def analiza_informacji():
             ],
             "odpowiedz_latex": "\\text{w kasie A}",
         }
+
     wiecej = random.randint(4, 10)
     przelozono = random.randint(1, wiecej - 1)
     nowa_roznica = wiecej - 2 * przelozono
@@ -971,9 +983,6 @@ GENERATORY = {
     "Dzielenie z resztą": dzielenie_z_reszta,
     "Kolejność wykonywania działań": kolejnosc_dzialan,
     "Oś liczbowa": os_liczbowa,
-    "Rzędy i reszta": rzedy_i_reszta,
-    "Koszt biletów": koszt_biletow,
-    "Pudełka i zużycie": pudelka_i_zuzycie,
     "Zadania tekstowe": zadania_tekstowe,
     "Analiza informacji": analiza_informacji,
 }
