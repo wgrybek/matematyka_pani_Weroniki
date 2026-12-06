@@ -1,7 +1,6 @@
 from itertools import groupby
 import json
 import streamlit as st
-import streamlit.components.v1 as components
 import klasa_4
 from klasa_5 import ulamki_zwykle
 
@@ -375,4 +374,4 @@ else:
 </body>
 </html>"""
 
-    components.html(html_doc, height=height_px, scrolling=True)
+    st.iframe(html_doc, height=height_px)
