@@ -3,9 +3,9 @@ from itertools import groupby
 import html
 import inspect
 import json
+import os
 import re
 import streamlit as st
-import weasyprint
 import klasa_4
 from klasa_5 import ulamki_zwykle
 
@@ -49,6 +49,12 @@ TEMATY_Z_TRESCIA = {
     "Zapis liczb cyframi i słowami",
 }
 
+_POLSKIE_ZNAKI_MAP = str.maketrans({
+    "ą": "a", "ć": "c", "ę": "e", "ł": "l", "ń": "n", "ó": "o", "ś": "s", "ź": "z", "ż": "z",
+    "Ą": "A", "Ć": "C", "Ę": "E", "Ł": "L", "Ń": "N", "Ó": "O", "Ś": "S", "Ź": "Z", "Ż": "Z",
+    "→": "->", "…": "...", "·": "*", "×": "x", "÷": "/", "≤": "<=", "≥": ">=", "≠": "!=",
+})
+
 
 def _pobierz_tematy(klasa_nazwa: str, dzial_nazwa: str) -> list[str]:
     return list(DZIALY_PO_KLASACH.get(klasa_nazwa, {}).get(dzial_nazwa, {}).keys())
@@ -78,7 +84,6 @@ def _generuj_dla_klasy(klasa_nazwa: str, dzial_nazwa: str, tematy: list[str], il
 
 
 def _rozwin_klamry(tekst: str, start_idx: int) -> tuple[str, int]:
-    """Zwraca zawartość wewnątrz {...} zaczynającego się na start_idx oraz indeks za zamykającym '}'."""
     glebokosc = 0
     i = start_idx
     while i < len(tekst):
@@ -93,7 +98,6 @@ def _rozwin_klamry(tekst: str, start_idx: int) -> tuple[str, int]:
 
 
 def _zamien_frac_na_html(tekst: str) -> str:
-    """Zamienia \\frac{licznik}{mianownik} (także zagnieżdżone) na ułamek HTML."""
     wynik: list[str] = []
     i = 0
     while i < len(tekst):
@@ -123,8 +127,56 @@ def _zamien_frac_na_html(tekst: str) -> str:
     return "".join(wynik)
 
 
+def _latex_do_czystego_tekstu(expr: str) -> str:
+    s = expr.strip()
+    while "\\frac" in s:
+        idx = s.find("\\frac")
+        j = idx + len("\\frac")
+        while j < len(s) and s[j].isspace():
+            j += 1
+        if j < len(s) and s[j] == "{":
+            licznik, po_liczniku = _rozwin_klamry(s, j)
+            k = po_liczniku
+            while k < len(s) and s[k].isspace():
+                k += 1
+            if k < len(s) and s[k] == "{":
+                mianownik, po_mianowniku = _rozwin_klamry(s, k)
+                s = s[:idx] + f"({licznik})/({mianownik})" + s[po_mianowniku:]
+                continue
+        break
+
+    while "\\text{" in s:
+        idx = s.find("\\text{")
+        zawartosc, koniec = _rozwin_klamry(s, idx + len("\\text"))
+        s = s[:idx] + zawartosc + s[koniec:]
+
+    podmiany = [
+        (r"\\rightarrow", " -> "),
+        (r"\\to", " -> "),
+        (r"\\dots", "..."),
+        (r"\\ldots", "..."),
+        (r"\\quad", " "),
+        (r"\\qquad", "  "),
+        (r"\\cdot", "*"),
+        (r"\\times", "x"),
+        (r"\\div", "/"),
+        (r"\\le", "<="),
+        (r"\\ge", ">="),
+        (r"\\ne", "!="),
+        (r"\\,", " "),
+        (r"\\;", " "),
+        (r"\\!", ""),
+    ]
+    for wzorzec, zamiennik in podmiany:
+        s = re.sub(wzorzec, zamiennik, s)
+
+    s = re.sub(r"\\([a-zA-Z]+)", r"\1", s)
+    s = s.replace("{", "").replace("}", "")
+    s = re.sub(r"[ \t]{2,}", " ", s).strip()
+    return s
+
+
 def _latex_do_pdf_html(expr: str) -> str:
-    """Konwertuje proste wyrażenia LaTeX na czytelny HTML do PDF."""
     s = expr.strip()
     s = _zamien_frac_na_html(s)
 
@@ -546,9 +598,88 @@ def _zbuduj_html_karty_pracy(
 </html>"""
 
 
-def _html_do_pdf_bytes(html_str: str) -> bytes:
+def _znajdz_czcionke_ttf() -> str | None:
+    kandydaci = [
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+        "C:/Windows/Fonts/arial.ttf",
+    ]
+    for sciezka in kandydaci:
+        if os.path.exists(sciezka):
+            return sciezka
+    return None
+
+
+def _zbuduj_pdf_karty_pracy(
+    klasa: str,
+    dzial: str,
+    grupy: list[dict],
+    pokaz_odpowiedzi: bool,
+) -> bytes:
+    from fpdf import FPDF
+
+    pdf = FPDF(orientation="P", unit="mm", format="A4")
+    pdf.set_auto_page_break(auto=True, margin=14)
+    pdf.add_page()
+
+    ttf_path = _znajdz_czcionke_ttf()
+    if ttf_path:
+        pdf.add_font("PolskaCzcionka", "", ttf_path)
+        font_family = "PolskaCzcionka"
+        fmt = lambda txt: txt
+    else:
+        font_family = "Helvetica"
+        fmt = lambda txt: txt.translate(_POLSKIE_ZNAKI_MAP)
+
+    pdf.set_font(font_family, size=16)
+    pdf.cell(0, 9, fmt(f"Karta pracy - {dzial} ({klasa})"), new_x="LMARGIN", new_y="NEXT")
+
+    pdf.set_font(font_family, size=10)
+    pdf.cell(
+        0,
+        7,
+        fmt("Imie i nazwisko: ..........................................    Data: ............................"),
+        new_x="LMARGIN",
+        new_y="NEXT",
+    )
+    pdf.ln(3)
+
+    odpowiedzi: list[tuple[int, str]] = []
+
+    for grupa in grupy:
+        pdf.set_font(font_family, size=11)
+        pdf.multi_cell(0, 6, fmt(grupa["polecenie"]))
+        pdf.ln(1)
+
+        pdf.set_font(font_family, size=10)
+        for zad in grupa["pozycje"]:
+            if zad.get("tresc_linie"):
+                tresc = " | ".join(_latex_do_czystego_tekstu(l) for l in zad["tresc_linie"])
+            elif "[KROK]" in zad["tresc_latex"]:
+                lewa, prawa = zad["tresc_latex"].split("[KROK]", 1)
+                tresc = f"{_latex_do_czystego_tekstu(lewa)} [   ] {_latex_do_czystego_tekstu(prawa)}"
+            else:
+                tresc = _latex_do_czystego_tekstu(zad["tresc_latex"])
+
+            pdf.multi_cell(0, 5.5, fmt(f"{zad['nr']}.  {tresc}"))
+            odpowiedzi.append((zad["nr"], _latex_do_czystego_tekstu(zad["odpowiedz_latex"])))
+
+        pdf.ln(3)
+
+    if pokaz_odpowiedzi and odpowiedzi:
+        pdf.add_page()
+        pdf.set_font(font_family, size=14)
+        pdf.cell(0, 8, fmt("Klucz odpowiedzi"), new_x="LMARGIN", new_y="NEXT")
+        pdf.ln(2)
+        pdf.set_font(font_family, size=10)
+        for nr, odp in odpowiedzi:
+            pdf.multi_cell(0, 5.5, fmt(f"{nr}. {odp}"))
+
+    out = pdf.output()
+    if isinstance(out, (bytes, bytearray)):
+        return bytes(out)
     buf = BytesIO()
-    weasyprint.HTML(string=html_str).write_pdf(buf)
+    buf.write(out.encode("latin-1", errors="replace"))
     return buf.getvalue()
 
 
@@ -642,14 +773,12 @@ else:
 
     pdf_kontekst = f"{kontekst_klucz}::odp={pokaz_odpowiedzi}"
     if st.button("Przygotuj PDF karty pracy", use_container_width=True):
-        html_pdf = _zbuduj_html_karty_pracy(
+        st.session_state["pdf_bytes"] = _zbuduj_pdf_karty_pracy(
             klasa=klasa,
             dzial=dzial,
             grupy=grupy,
             pokaz_odpowiedzi=pokaz_odpowiedzi,
-            dla_pdf=True,
         )
-        st.session_state["pdf_bytes"] = _html_do_pdf_bytes(html_pdf)
         st.session_state["pdf_kontekst"] = pdf_kontekst
 
     if st.session_state.get("pdf_bytes") and st.session_state.get("pdf_kontekst") == pdf_kontekst:
