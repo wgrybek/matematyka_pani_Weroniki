@@ -5,8 +5,8 @@ import streamlit.components.v1 as components
 from klasa_5 import ulamki_zwykle
 
 st.set_page_config(
-    page_title="Karta pracy",
-    page_icon="🧑‍🎓",
+    page_title="Karta pracy — Matematyka",
+    page_icon="📐",
     layout="wide",
 )
 
@@ -23,16 +23,16 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-st.title("🧑‍🎓 Generator kart pracy")
+st.title("📐 Generator kart pracy")
 st.caption("Jedna kartka w składzie LaTeX • Klasa 5 — Ułamki zwykłe")
 
 col1, col2, col3 = st.columns([1, 1, 1])
 with col1:
     klasa = st.selectbox("Klasa", ["Klasa 5"], index=0)
 with col2:
-    dzial = st.selectbox("Dział", ["Ułamki zwykłe","Liczby i działania"], index=0)
+    dzial = st.selectbox("Dział", ["Ułamki zwykłe"], index=0)
 with col3:
-    liczba_zadan = st.slider("Liczba zadań", min_value=4, max_value=24, value=10, step=2)
+    liczba_zadan = st.slider("Liczba zadań na temat", min_value=2, max_value=20, value=10, step=1)
 
 dostepne_tematy = list(ulamki_zwykle.GENERATORY.keys())
 wybrane_tematy = st.multiselect(
@@ -46,7 +46,7 @@ with col_a:
     if st.button("Generuj nową kartę", type="primary", use_container_width=True):
         st.session_state["zestaw"] = ulamki_zwykle.generuj_zestaw(wybrane_tematy, liczba_zadan)
 with col_b:
-    pokaz_odpowiedzi = st.toggle("Pokaż odpowiedzi na karcie", value=False)
+    pokaz_odpowiedzi = st.toggle("Pokaż klucz odpowiedzi na końcu", value=False)
 
 zestaw = st.session_state.get("zestaw")
 if not zestaw or not isinstance(zestaw, list) or "tresc_latex" not in zestaw[0]:
@@ -76,18 +76,12 @@ else:
     for grupa in grupy:
         items_html = []
         for zad in grupa["pozycje"]:
-            ans_html = (
-                f'<div class="answer-inline">Odp.: \\({zad["odpowiedz_latex"]}\\)</div>'
-                if pokaz_odpowiedzi
-                else ""
-            )
             items_html.append(
                 f'<div class="example-item">'
                 f'<div class="example-row">'
                 f'<span class="example-num">{zad["nr"]}.</span>'
                 f'<span class="example-math">\\({zad["tresc_latex"]}\\)</span>'
                 f'</div>'
-                f'{ans_html}'
                 f'</div>'
             )
             key_parts.append(
@@ -97,8 +91,7 @@ else:
         groups_parts.append(
             f'<div class="group-block">'
             f'<div class="group-header">'
-            f'<span class="group-command">{grupa["polecenie"]}</span> '
-            f'<span class="group-topic">({grupa["temat"]})</span>'
+            f'<span class="group-command">{grupa["polecenie"]}</span>'
             f'</div>'
             f'<div class="examples-grid">{"".join(items_html)}</div>'
             f'</div>'
@@ -114,10 +107,10 @@ else:
         )
 
     height_px = (
-        330
+        340
         + len(grupy) * 75
-        + ((len(posortowane) + 1) // 2) * 76
-        + (210 if pokaz_odpowiedzi else 0)
+        + ((len(posortowane) + 1) // 2) * 68
+        + (240 if pokaz_odpowiedzi else 0)
     )
 
     html_doc = f"""<!DOCTYPE html>
@@ -212,12 +205,6 @@ else:
     font-weight: 600;
   }}
 
-  .group-topic {{
-    font-size: 14px;
-    font-style: italic;
-    color: #6b7280;
-  }}
-
   .examples-grid {{
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -226,7 +213,7 @@ else:
   }}
 
   .example-item {{
-    padding: 3px 0;
+    padding: 2px 0;
   }}
 
   .example-row {{
@@ -245,14 +232,6 @@ else:
 
   .example-math {{
     font-size: 18px;
-  }}
-
-  .answer-inline {{
-    margin-top: 3px;
-    padding-left: 32px;
-    font-size: 14px;
-    color: #065f46;
-    font-weight: 600;
   }}
 
   .key-section {{
