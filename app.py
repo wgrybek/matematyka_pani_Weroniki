@@ -6,7 +6,7 @@ import klasa_4
 from klasa_5 import ulamki_zwykle
 
 st.set_page_config(
-    page_title="Karta pracy — Matematyka",
+    page_title="Karta pracy",
     layout="wide",
 )
 
@@ -24,10 +24,9 @@ st.markdown(
 )
 
 st.title("Generator kart pracy")
-st.caption("Jedna kartka w składzie LaTeX • Szkoła Podstawowa")
 st.write(
     "Wybierz klasę, dział oraz interesujące Cię tematy, aby szybko wygenerować "
-    "czytelną kartę pracy z losowymi przykładami i opcjonalnym kluczem odpowiedzi."
+    "czytelną kartę pracy z losowymi przykładami."
 )
 
 DZIALY_PO_KLASACH = {
