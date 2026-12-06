@@ -1,4 +1,5 @@
 from itertools import groupby
+import inspect
 import json
 import streamlit as st
 import klasa_4
@@ -50,11 +51,22 @@ def _generuj_dla_klasy(klasa_nazwa: str, dzial_nazwa: str, tematy: list[str], il
     if klasa_nazwa != "Klasa 4":
         return ulamki_zwykle.generuj_zestaw(tematy, ile)
 
+    generatory_dzialu = DZIALY_PO_KLASACH["Klasa 4"].get(dzial_nazwa, {})
     zadania = []
+
     for temat in tematy:
-        # Gdy temat zawiera zadania z treścią, dajemy ich mniej (maks. połowę, min. 2)
+        gen = generatory_dzialu.get(temat)
+        if gen is None:
+            continue
+
         ile_dla_tematu = max(2, (ile + 1) // 2) if temat in TEMATY_Z_TRESCIA else ile
-        zadania.extend(klasa_4.generuj_zestaw(dzial_nazwa, [temat], ile_dla_tematu))
+        przyjumje_uzyte = "uzyte" in inspect.signature(gen).parameters
+        uzyte_warianty: set[str] = set()
+
+        for _ in range(ile_dla_tematu):
+            zad = gen(uzyte_warianty) if przyjumje_uzyte else gen()
+            zadania.append(zad)
+
     return zadania
 
 
