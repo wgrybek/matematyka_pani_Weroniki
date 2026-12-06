@@ -272,9 +272,10 @@ def rzedy_i_reszta():
     return {
         "temat": "Rzędy i reszta",
         "polecenie": "Ile pełnych rzędów można ułożyć i ile sztuk zostanie?",
+        "pelna_szerokosc": True,
         "tresc_linie": [
-            f"\\text{{{sztuki} krzeseł, po {w_rzadzie} w rzędzie}}",
-            "\\dots \\text{ rzędów, reszty } \\dots",
+            f"\\text{{Na sali przygotowano {sztuki} krzeseł, a w każdym pełnym rzędzie mieści się po {w_rzadzie} krzeseł.}}",
+            "\\text{Ile pełnych rzędów uda się ułożyć i ile krzeseł zostanie?}",
         ],
         "odpowiedz_latex": f"{pelne} \\text{{ rzędy, reszty }} {reszta}",
     }
@@ -289,9 +290,10 @@ def koszt_biletow():
     return {
         "temat": "Koszt biletów",
         "polecenie": "Oblicz łączny koszt biletów:",
+        "pelna_szerokosc": True,
         "tresc_linie": [
-            f"\\text{{{dorosli} dorosłych po {cena_d} zł oraz {dzieci} dzieci po {cena_dz} zł}}",
-            "\\text{razem: } \\dots\\text{ zł}",
+            f"\\text{{Rodzina kupiła {dorosli} bilety normalne po {cena_d} zł oraz {dzieci} bilety ulgowe po {cena_dz} zł.}}",
+            "\\text{Ile złotych zapłacono łącznie za wszystkie bilety?}",
         ],
         "odpowiedz_latex": f"{wynik}\\text{{ zł}}",
     }
@@ -305,9 +307,10 @@ def pudelka_i_zuzycie():
     return {
         "temat": "Pudełka i zużycie",
         "polecenie": "Rozwiąż zadanie:",
+        "pelna_szerokosc": True,
         "tresc_linie": [
-            f"\\text{{{ile_paczek} pudełek po {w_paczce} szt., zużyto {zuzyto} szt.}}",
-            "\\text{zostało: } \\dots\\text{ szt.}",
+            f"\\text{{W pracowni było {ile_paczek} pudełek po {w_paczce} sztuk kredek, z których wykorzystano {zuzyto} sztuk.}}",
+            "\\text{Ile sztuk kredek zostało jeszcze w pracowni?}",
         ],
         "odpowiedz_latex": f"{wynik}",
     }
@@ -321,9 +324,10 @@ def zadania_tekstowe():
         return {
             "temat": "Zadania tekstowe",
             "polecenie": "Rozwiąż zadanie tekstowe:",
+            "pelna_szerokosc": True,
             "tresc_linie": [
-                f"\\text{{Z {razem} odcinków serialu powstało już {gotowe}.}}",
-                "\\text{Ile odcinków ma jeszcze powstać?}",
+                f"\\text{{Zaplanowano {razem} odcinków serialu przyrodniczego, a dotąd nakręcono już {gotowe} odcinków.}}",
+                "\\text{Ile jeszcze odcinków tego serialu musi powstać?}",
             ],
             "odpowiedz_latex": f"{razem - gotowe}",
         }
@@ -334,9 +338,10 @@ def zadania_tekstowe():
         return {
             "temat": "Zadania tekstowe",
             "polecenie": "Rozwiąż zadanie tekstowe:",
+            "pelna_szerokosc": True,
             "tresc_linie": [
-                f"\\text{{Los kosztuje {cena_losu} zł, a zebrano {zebrano} zł.}}",
-                "\\text{Ile sprzedano losów?}",
+                f"\\text{{Podczas szkolnej loterii jeden los kosztował {cena_losu} zł, a razem zebrano {zebrano} zł.}}",
+                "\\text{Ile losów sprzedano podczas całej loterii?}",
             ],
             "odpowiedz_latex": f"{ile_losow}",
         }
@@ -346,9 +351,10 @@ def zadania_tekstowe():
         return {
             "temat": "Zadania tekstowe",
             "polecenie": "Rozwiąż zadanie tekstowe:",
+            "pelna_szerokosc": True,
             "tresc_linie": [
-                f"\\text{{Plik duży ma {duzy} MB, a mały jest o {roznica} MB mniejszy.}}",
-                "\\text{Ile megabajtów zajmuje mały plik?}",
+                f"\\text{{W pamięci komputera zapisano dwa pliki: duży zajmuje {duzy} MB, a mały o {roznica} MB mniej.}}",
+                "\\text{Ile megabajtów pamięci zajmuje mniejszy plik?}",
             ],
             "odpowiedz_latex": f"{duzy - roznica}\\text{{ MB}}",
         }
@@ -358,9 +364,10 @@ def zadania_tekstowe():
         return {
             "temat": "Zadania tekstowe",
             "polecenie": "Rozwiąż zadanie tekstowe:",
+            "pelna_szerokosc": True,
             "tresc_linie": [
-                f"\\text{{Przed obniżką rzecz kosztowała {cena} zł, a teraz {cena - obnizka} zł.}}",
-                "\\text{O ile złotych obniżono cenę?}",
+                f"\\text{{Przed przeceną plecak kosztował {cena} zł, a po obniżce jego cena wynosi {cena - obnizka} zł.}}",
+                "\\text{O ile złotych obniżono cenę tego plecaka?}",
             ],
             "odpowiedz_latex": f"{obnizka}\\text{{ zł}}",
         }
@@ -370,9 +377,10 @@ def zadania_tekstowe():
     return {
         "temat": "Zadania tekstowe",
         "polecenie": "Rozwiąż zadanie tekstowe:",
+        "pelna_szerokosc": True,
         "tresc_linie": [
-            f"\\text{{W pudełku mieści się {w_pudelku} piłek.}}",
-            f"\\text{{Ile pudełek potrzeba na {ile_pilek} piłek?}}",
+            f"\\text{{Do jednego pudełka można zapakować dokładnie {w_pudelku} piłki tenisowe.}}",
+            f"\\text{{Ile takich pudełek potrzeba, aby zapakować {ile_pilek} piłek?}}",
         ],
         "odpowiedz_latex": f"{potrzeba}",
     }
@@ -386,9 +394,10 @@ def analiza_informacji():
         return {
             "temat": "Analiza informacji",
             "polecenie": "Przeanalizuj informacje i odpowiedz:",
+            "pelna_szerokosc": True,
             "tresc_linie": [
-                f"\\text{{Krzysztof jest o {roznica} lat starszy od Moniki.}}",
-                f"\\text{{O ile lat będzie od niej starszy za {za_lat} lat?}}",
+                f"\\text{{Krzysztof jest dzisiaj o {roznica} lat starszy od swojej młodszej siostry Moniki.}}",
+                f"\\text{{O ile lat Krzysztof będzie od niej starszy za {za_lat} lat?}}",
             ],
             "odpowiedz_latex": f"\\text{{o {roznica} lat}}",
         }
@@ -398,9 +407,10 @@ def analiza_informacji():
         return {
             "temat": "Analiza informacji",
             "polecenie": "Przeanalizuj informacje i odpowiedz:",
+            "pelna_szerokosc": True,
             "tresc_linie": [
-                f"\\text{{Ania przeszła korytarz w {kroki_a} krokach, a Jurek w {kroki_j}.}}",
-                "\\text{Kto stawiał dłuższe kroki?}",
+                f"\\text{{Ania i Jurek mierzyli ten sam korytarz krokami: Ania zrobiła {kroki_a} kroków, a Jurek {kroki_j}.}}",
+                "\\text{Które z dzieci stawiało dłuższe kroki — Ania czy Jurek?}",
             ],
             "odpowiedz_latex": "\\text{Ania}",
         }
@@ -413,9 +423,10 @@ def analiza_informacji():
         return {
             "temat": "Analiza informacji",
             "polecenie": "Przeanalizuj informacje i odpowiedz:",
+            "pelna_szerokosc": True,
             "tresc_linie": [
-                f"\\text{{{lyzki} łyżek, {lyzeczki} łyżeczek, {widelce} widelców, {noze} noży.}}",
-                "\\text{Ilu osobom można podać pełny komplet?}",
+                f"\\text{{W szufladzie przygotowano {lyzki} łyżek, {lyzeczki} łyżeczek, {widelce} widelców oraz {noze} noży.}}",
+                "\\text{Ilu osobom można podać pełny komplet składający się z tych czterech sztućców?}",
             ],
             "odpowiedz_latex": f"{komplety}",
         }
@@ -425,9 +436,10 @@ def analiza_informacji():
         return {
             "temat": "Analiza informacji",
             "polecenie": "Przeanalizuj informacje i odpowiedz:",
+            "pelna_szerokosc": True,
             "tresc_linie": [
-                f"\\text{{W kasach A i B stało po tyle samo osób. Z A wyszło {w_a}, a z B — {w_b}.}}",
-                "\\text{W której kolejce jest teraz więcej osób?}",
+                f"\\text{{Na początku w kolejce do kasy A i do kasy B stało po tyle samo osób.}}",
+                f"\\text{{Z kasy A odeszło {w_a} osób, a z kasy B odeszło {w_b} osób. W której kolejce jest teraz więcej osób?}}",
             ],
             "odpowiedz_latex": "\\text{w kasie A}",
         }
@@ -437,9 +449,10 @@ def analiza_informacji():
     return {
         "temat": "Analiza informacji",
         "polecenie": "Przeanalizuj informacje i odpowiedz:",
+        "pelna_szerokosc": True,
         "tresc_linie": [
-            f"\\text{{W szufladzie I było o {wiecej} par więcej niż w II; przełożono {przelozono} par.}}",
-            "\\text{O ile więcej par jest teraz w szufladzie I?}",
+            f"\\text{{W pierwszej szufladzie było o {wiecej} par skarpetek więcej niż w drugiej.}}",
+            f"\\text{{Przełożono {przelozono} par z pierwszej do drugiej. O ile więcej par jest teraz w pierwszej szufladzie?}}",
         ],
         "odpowiedz_latex": f"\\text{{o {nowa_roznica} par}}",
     }
