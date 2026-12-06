@@ -33,15 +33,29 @@ DZIALY_PO_KLASACH = {
     },
 }
 
+TEMATY_Z_TRESCIA = {
+    "Rzędy i reszta",
+    "Koszt biletów",
+    "Pudełka i zużycie",
+    "Zadania tekstowe",
+    "Analiza informacji",
+}
+
 
 def _pobierz_tematy(klasa_nazwa: str, dzial_nazwa: str) -> list[str]:
     return list(DZIALY_PO_KLASACH.get(klasa_nazwa, {}).get(dzial_nazwa, {}).keys())
 
 
 def _generuj_dla_klasy(klasa_nazwa: str, dzial_nazwa: str, tematy: list[str], ile: int) -> list[dict]:
-    if klasa_nazwa == "Klasa 4":
-        return klasa_4.generuj_zestaw(dzial_nazwa, tematy, ile)
-    return ulamki_zwykle.generuj_zestaw(tematy, ile)
+    if klasa_nazwa != "Klasa 4":
+        return ulamki_zwykle.generuj_zestaw(tematy, ile)
+
+    zadania = []
+    for temat in tematy:
+        # Gdy temat zawiera zadania z treścią, dajemy ich mniej (maks. połowę, min. 2)
+        ile_dla_tematu = max(2, (ile + 1) // 2) if temat in TEMATY_Z_TRESCIA else ile
+        zadania.extend(klasa_4.generuj_zestaw(dzial_nazwa, [temat], ile_dla_tematu))
+    return zadania
 
 
 col1, col2, col3 = st.columns([1, 1.3, 1])
@@ -118,8 +132,9 @@ else:
             else:
                 math_html = f'<span class="example-math">\\({zad["tresc_latex"]}\\)</span>'
 
+            pelna_klasa = " example-full" if zad.get("pelna_szerokosc") or zad.get("tresc_linie") else ""
             items_html.append(
-                f'<div class="example-item">'
+                f'<div class="example-item{pelna_klasa}">'
                 f'<div class="example-row">'
                 f'<span class="example-num">{zad["nr"]}.</span>'
                 f'<div class="example-body">'
@@ -158,7 +173,7 @@ else:
         + len(grupy) * 75
         + ((len(posortowane) + 1) // 2) * 68
         + ((ma_os + 1) // 2) * 72
-        + ((ma_wielolinijkowe + 1) // 2) * 34
+        + ma_wielolinijkowe * 44
         + (240 if pokaz_odpowiedzi else 0)
     )
 
@@ -266,6 +281,11 @@ else:
     min-width: 0;
   }}
 
+  .example-item.example-full {{
+    grid-column: 1 / -1;
+    padding: 4px 0;
+  }}
+
   .example-row {{
     display: flex;
     align-items: flex-start;
@@ -302,12 +322,12 @@ else:
   .example-multiline {{
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 3px;
   }}
 
   .example-line {{
-    font-size: 16px;
-    line-height: 1.35;
+    font-size: 16.5px;
+    line-height: 1.4;
   }}
 
   .key-section {{
