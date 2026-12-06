@@ -155,50 +155,48 @@ def _kandydat_liczby(wariant: str) -> int:
     if wariant == "tysiace":
         t = random.randint(2, 999)
         j = random.choice([
+            random.randint(11, 99),
+            random.randint(111, 999),
             random.randint(1, 9),
-            random.randint(10, 99),
-            random.choice([100, 200, 300, 400, 500, 600, 700, 800, 900]),
-            random.randint(101, 299),
         ])
         return t * 1000 + j
     if wariant == "zera_w_srodku":
         tys = random.choice([
-            random.randint(10, 99) * 10,
             random.randint(1, 9) * 100 + random.randint(1, 9),
+            random.randint(1, 9) * 10 + random.randint(1, 9),
         ])
         j = random.choice([
             random.randint(1, 9),
-            random.randint(10, 99),
-            random.randint(100, 299),
+            random.randint(11, 99),
+            random.randint(101, 299),
         ])
         return tys * 1000 + j
 
+    # miliony z zachowaniem maksymalnie 3 zer w zapisie dziesiętnym
     m = random.choice([
-        random.randint(1, 20),
-        random.randint(1, 9) * 100,
-        random.randint(2, 99),
+        random.randint(1, 19),
+        random.randint(21, 99),
+        random.randint(111, 899),
     ])
-    tryb_m = random.choice(["miliony_i_tysiace", "miliony_i_jednosci", "same_miliony"])
-    if tryb_m == "same_miliony":
-        return m * 1_000_000
+    tryb_m = random.choice(["miliony_i_tysiace", "miliony_i_jednosci"])
     if tryb_m == "miliony_i_tysiace":
-        t = random.choice([random.randint(1, 99), random.randint(1, 9) * 100])
+        t = random.choice([random.randint(11, 99), random.randint(101, 899)])
         return m * 1_000_000 + t * 1000
-    j = random.choice([random.randint(1, 99), random.randint(1, 9) * 100])
+    j = random.choice([random.randint(11, 99), random.randint(101, 899)])
     return m * 1_000_000 + j
 
 
 def _losuj_liczbe_dziesietna(wariant: str) -> int:
-    for _ in range(50):
+    for _ in range(80):
         n = _kandydat_liczby(wariant)
-        if str(n).count("0") <= 3:
+        if 1000 <= n <= 999_999_999 and str(n).count("0") <= 3:
             return n
-    return 12_340
+    return random.randint(12_341, 89_765)
 
 
 def _losuj_niepowtarzalna_liczbe(wariant: str, uzyte: set[str]) -> tuple[int, str]:
     liczba = _losuj_liczbe_dziesietna(wariant)
-    for _ in range(40):
+    for _ in range(60):
         if f"num:{liczba}" not in uzyte:
             break
         liczba = _losuj_liczbe_dziesietna(wariant)
@@ -222,7 +220,7 @@ def _losuj_niepowtarzalna_rzymska(uzyte: set[str]) -> tuple[int, str]:
         uzyte,
     )
     liczba = _losuj_liczbe_rzymska(wariant)
-    for _ in range(40):
+    for _ in range(60):
         if f"rz:{liczba}" not in uzyte:
             break
         liczba = _losuj_liczbe_rzymska(wariant)
@@ -417,7 +415,7 @@ def generuj_zestaw(tematy: list[str], liczba_zadan: int) -> list[dict]:
         gen = GENERATORY[temat]
         for _ in range(liczba_zadan):
             zad = gen(uzyte_sesji)
-            for _ in range(10):
+            for _ in range(25):
                 if zad["tresc_latex"] not in uzyte_sesji:
                     break
                 zad = gen(uzyte_sesji)
