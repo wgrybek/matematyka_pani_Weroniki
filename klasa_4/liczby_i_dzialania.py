@@ -317,4 +317,145 @@ def zadania_tekstowe():
     wariant = random.choice(["odcinki", "loteria", "pliki", "obnizka", "pudelka_pilek"])
     if wariant == "odcinki":
         razem = random.randint(120, 240)
-        powstalo
+        powstalo = random.randint(50, razem - 20)
+        return {
+            "temat": "Zadania tekstowe",
+            "polecenie": "Rozwiąż zadanie tekstowe:",
+            "tresc_linie": [
+                f"\\text{{Z {razem} odcinków serialu powstało już {powstalo}.}}",
+                "\\text{Ile odcinków ma jeszcze powstać?}",
+            ],
+            "odpowiedz_latex": f"{razem - powstało}",
+        }
+    if wariant == "loteria":
+        cena_losu = random.choice([2, 3, 4, 5])
+        ile_losow = random.randint(25, 80)
+        zebrano = cena_losu * ile_losow
+        return {
+            "temat": "Zadania tekstowe",
+            "polecenie": "Rozwiąż zadanie tekstowe:",
+            "tresc_linie": [
+                f"\\text{{Los kosztuje {cena_losu} zł, a zebrano {zebrano} zł.}}",
+                "\\text{Ile sprzedano losów?}",
+            ],
+            "odpowiedz_latex": f"{ile_losow}",
+        }
+    if wariant == "pliki":
+        duzy = random.randint(60, 140)
+        roznica = random.randint(12, 35)
+        return {
+            "temat": "Zadania tekstowe",
+            "polecenie": "Rozwiąż zadanie tekstowe:",
+            "tresc_linie": [
+                f"\\text{{Plik duży ma {duzy} MB, a mały jest o {roznica} MB mniejszy.}}",
+                "\\text{Ile megabajtów zajmuje mały plik?}",
+            ],
+            "odpowiedz_latex": f"{duzy - roznica}\\text{{ MB}}",
+        }
+    if wariant == "obnizka":
+        cena = random.randint(80, 160)
+        obnizka = random.randint(15, 45)
+        return {
+            "temat": "Zadania tekstowe",
+            "polecenie": "Rozwiąż zadanie tekstowe:",
+            "tresc_linie": [
+                f"\\text{{Przed obniżką rzecz kosztowała {cena} zł, a teraz {cena - obnizka} zł.}}",
+                "\\text{O ile złotych obniżono cenę?}",
+            ],
+            "odpowiedz_latex": f"{obnizka}\\text{{ zł}}",
+        }
+    w_pudelku = random.choice([3, 4, 5, 6])
+    ile_pilek = w_pudelku * random.randint(6, 12) + random.randint(1, w_pudelku - 1)
+    potrzeba = (ile_pilek + w_pudelku - 1) // w_pudelku
+    return {
+        "temat": "Zadania tekstowe",
+        "polecenie": "Rozwiąż zadanie tekstowe:",
+        "tresc_linie": [
+            f"\\text{{W pudełku mieści się {w_pudelku} piłek.}}",
+            f"\\text{{Ile pudełek potrzeba na {ile_pilek} piłek?}}",
+        ],
+        "odpowiedz_latex": f"{potrzeba}",
+    }
+
+
+def analiza_informacji():
+    wariant = random.choice(["wiek", "kroki", "sztucce", "kolejki", "kredki"])
+    if wariant == "wiek":
+        roznica = random.randint(4, 15)
+        za_lat = random.randint(5, 15)
+        return {
+            "temat": "Analiza informacji",
+            "polecenie": "Przeanalizuj informacje i odpowiedz:",
+            "tresc_linie": [
+                f"\\text{{Krzysztof jest o {roznica} lat starszy od Moniki.}}",
+                f"\\text{{O ile lat będzie od niej starszy za {za_lat} lat?}}",
+            ],
+            "odpowiedz_latex": f"\\text{{o {roznica} lat}}",
+        }
+    if wariant == "kroki":
+        kroki_a = random.randint(10, 15)
+        kroki_j = kroki_a + random.randint(2, 5)
+        return {
+            "temat": "Analiza informacji",
+            "polecenie": "Przeanalizuj informacje i odpowiedz:",
+            "tresc_linie": [
+                f"\\text{{Ania przeszła korytarz w {kroki_a} krokach, a Jurek w {kroki_j}.}}",
+                "\\text{Kto stawiał dłuższe kroki?}",
+            ],
+            "odpowiedz_latex": "\\text{Ania}",
+        }
+    if wariant == "sztucce":
+        lyzki = random.randint(14, 22)
+        lyzeczki = random.randint(15, 24)
+        widelce = random.randint(16, 25)
+        noze = random.randint(12, 20)
+        komplety = min(lyzki, lyzeczki, widelce, noze)
+        return {
+            "temat": "Analiza informacji",
+            "polecenie": "Przeanalizuj informacje i odpowiedz:",
+            "tresc_linie": [
+                f"\\text{{{lyzki} łyżek, {lyzeczki} łyżeczek, {widelce} widelców, {noze} noży.}}",
+                "\\text{Ilu osobom można podać pełny komplet?}",
+            ],
+            "odpowiedz_latex": f"{komplety}",
+        }
+    if wariant == "kolejki":
+        w_a = random.randint(1, 3)
+        w_b = w_a + random.randint(1, 2)
+        return {
+            "temat": "Analiza informacji",
+            "polecenie": "Przeanalizuj informacje i odpowiedz:",
+            "tresc_linie": [
+                f"\\text{{W kasach A i B stało po tyle samo osób. Z A wyszło {w_a}, a z B — {w_b}.}}",
+                "\\text{W której kolejce jest teraz więcej osób?}",
+            ],
+            "odpowiedz_latex": "\\text{w kasie A}",
+        }
+    wiecej = random.randint(4, 10)
+    przelozono = random.randint(1, wiecej - 1)
+    nowa_roznica = wiecej - 2 * przelozono
+    return {
+        "temat": "Analiza informacji",
+        "polecenie": "Przeanalizuj informacje i odpowiedz:",
+        "tresc_linie": [
+            f"\\text{{W szufladzie I było o {wiecej} par więcej niż w II; przełożono {przelozono} par.}}",
+            "\\text{O ile więcej par jest teraz w szufladzie I?}",
+        ],
+        "odpowiedz_latex": f"\\text{{o {nowa_roznica} par}}",
+    }
+
+
+GENERATORY = {
+    "Rachunki pamięciowe": rachunki_pamieciowe,
+    "Mnożenie i dzielenie przez 10, 100, 1000": mnozenie_i_dzielenie_przez_10_100_1000,
+    "O ile i ile razy więcej lub mniej": o_ile_i_ile_razy_wiecej_mniej,
+    "Kwadraty i sześciany liczb": kwadraty_i_szesciany,
+    "Dzielenie z resztą": dzielenie_z_reszta,
+    "Kolejność wykonywania działań": kolejnosc_dzialan,
+    "Oś liczbowa": os_liczbowa,
+    "Rzędy i reszta": rzedy_i_reszta,
+    "Koszt biletów": koszt_biletow,
+    "Pudełka i zużycie": pudelka_i_zuzycie,
+    "Zadania tekstowe": zadania_tekstowe,
+    "Analiza informacji": analiza_informacji,
+}
