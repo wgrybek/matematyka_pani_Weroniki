@@ -246,7 +246,8 @@ GENERATORY = {
 
 def generuj_zestaw(tematy: list[str], liczba_zadan: int) -> list[dict]:
     """Generuje listę zadań z wybranych tematów."""
-    if not tematyczne := [t for t in tematy if t in GENERATORY]:
+    tematyczne = [t for t in tematy if t in GENERATORY]
+    if not tematyczne:
         return []
 
     zadania = []
