@@ -1,11 +1,23 @@
 from . import dzialania_pisemne
+from . import figury_geometryczne
 from . import liczby_i_dzialania
+from . import pola_figur
+from . import prostopadlosciany_i_szesciany
 from . import systemy_zapisywania_liczb
+from . import ulamki_dziesietne
+from . import ulamki_zwykle
 
 DZIALY = {
     "Liczby i działania": liczby_i_dzialania.GENERATORY,
     "Systemy zapisywania liczb": systemy_zapisywania_liczb.GENERATORY,
     "Działania pisemne": dzialania_pisemne.GENERATORY,
+    "Ułamki zwykłe": ulamki_zwykle.GENERATORY,
+    "Ułamki dziesiętne": ulamki_dziesietne.GENERATORY,
+    "Figury i ich pola": {
+        **figury_geometryczne.GENERATORY,
+        **pola_figur.GENERATORY,
+    },
+    "Prostopadłościany i sześciany": prostopadlosciany_i_szesciany.GENERATORY,
 }
 
 
