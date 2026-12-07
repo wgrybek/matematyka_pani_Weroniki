@@ -248,25 +248,25 @@ def _zbuduj_html_arkusza(
         idx_safe = max(0, min(aktywny_krok_idx, max(0, len(wszystkie_kroki) - 1)))
         krok_biezacy = wszystkie_kroki[idx_safe] if wszystkie_kroki else None
 
-        historia_items = []
-        for i in range(idx_safe + 1):
-            k_item = wszystkie_kroki[i]
-            biez_cls = " aktywny-opis" if i == idx_safe else ""
-            zapis_html = _render_chmurke_zapisu(k_item.get("zapis_czastkowy"))
-            opis_html = _formatuj_opis_kroku(k_item["opis"], k_item.get("zapis_czastkowy"))
-            historia_items.append(
-                f"<div class='krok-opis-karta{biez_cls}'>"
-                f"<div class='krok-naglowek'>Krok {i + 1}</div>"
+        if krok_biezacy:
+            zapis_html = _render_chmurke_zapisu(krok_biezacy.get("zapis_czastkowy"))
+            opis_html = _formatuj_opis_kroku(krok_biezacy["opis"], krok_biezacy.get("zapis_czastkowy"))
+            aktualny_opis_html = (
+                f"<div class='krok-opis-karta aktywny-opis'>"
+                f"<div class='krok-naglowek'>Krok {idx_safe + 1}</div>"
                 f"<div class='chmurka'>{opis_html}</div>"
                 f"{zapis_html}"
                 f"</div>"
             )
+            slupek_html = _render_pojedynczy_slupek(krok_biezacy, podswietl_aktywne=True)
+        else:
+            aktualny_opis_html = ""
+            slupek_html = ""
 
-        slupek_html = _render_pojedynczy_slupek(krok_biezacy, podswietl_aktywne=True) if krok_biezacy else ""
         sekcja_glowna_html = f"""
         <div class="interaktywny-uklad">
             <div class="opisy-kolumna">
-                {"".join(historia_items)}
+                {aktualny_opis_html}
             </div>
             <div class="dzialanie-kolumna">
                 <div class="dzialanie-tytul">Dzielenie pisemne (krok {idx_safe + 1} z {len(wszystkie_kroki)})</div>
@@ -345,10 +345,8 @@ def _zbuduj_html_arkusza(
     .krok-opis-karta {{
         border-radius: 14px;
         padding: 4px 6px;
-        opacity: 0.82;
     }}
     .krok-opis-karta.aktywny-opis {{
-        opacity: 1;
         background: #f6fbf3;
         box-shadow: inset 0 0 0 1px #c6dfc0;
     }}
