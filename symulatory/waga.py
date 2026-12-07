@@ -178,7 +178,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             transition: transform 0.55s cubic-bezier(0.34, 1.2, 0.64, 1);
         }
 
-        /* Obrotowa belka z szalkami (maks. przechył ±3°) */
+        /* Obrotowa belka z szalkami (maks. przechył ±4°) */
         .beam-assembly {
             position: relative;
             width: 100%;
@@ -611,7 +611,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
         const MAX_SCALE_GRAMS = 1000; // 1 kg na pełne wychylenie podziałki i wagi
         const STEP_GRAMS = 100;       // kreska co 100 g
         const MAX_DIAL_ANGLE = 90;    // ±90° dla podziałki i wskazówki
-        const MAX_BEAM_ANGLE = 3;     // ±3° maksymalnego przechyłu wagi
+        const MAX_BEAM_ANGLE = 4;     // ±4° maksymalnego przechyłu wagi
 
         let activeTab = 'weights_small';
         let appMode = 'free';
