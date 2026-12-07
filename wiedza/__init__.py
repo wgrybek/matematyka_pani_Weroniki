@@ -29,6 +29,8 @@ MODULY_DZIALOW = [
     os_liczbowa.DZIAL,
 ]
 
+COL_WIDTHS = ["1.1em", "1.1em", "1.1em", "1.45em", "1.1em"]
+
 
 def _pobierz_wszystkie_tematy() -> list[dict]:
     tematy = []
@@ -42,79 +44,77 @@ def _pobierz_wszystkie_tematy() -> list[dict]:
     return tematy
 
 
-def _render_siatke_wiersza(
+def _render_wiersz_siatki(
     komorki: list[str],
     minus: str = "",
     podkreslony: bool = False,
-    extra_html: str = "",
+    ma_cyfre_wyniku: bool = False,
 ) -> str:
-    widths = ["1.25em", "1.25em", "1.25em", "1.55em", "1.25em"]
     minus_html = (
         f"<span class='siatka-minus'>{html.escape(minus)}</span>"
         if minus
         else "<span class='siatka-minus pusty'></span>"
     )
-    cells_html = []
+    cells = []
     for idx, val in enumerate(komorki):
-        w = widths[idx] if idx < len(widths) else "1.25em"
-        cells_html.append(
-            f"<span class='siatka-kom' style='width:{w};'>{html.escape(val)}</span>"
+        w = COL_WIDTHS[idx] if idx < len(COL_WIDTHS) else "1.1em"
+        extra_cls = " ma-cyfre" if (ma_cyfre_wyniku and val.strip()) else ""
+        cells.append(
+            f"<span class='siatka-kom{extra_cls}' style='width:{w};'>{html.escape(val)}</span>"
         )
     cls = "siatka-wiersz podkreslona" if podkreslony else "siatka-wiersz"
-    return f"<div class='{cls}'>{minus_html}{''.join(cells_html)}{extra_html}</div>"
+    return f"<div class='{cls}'>{minus_html}{''.join(cells)}</div>"
 
 
 def _render_krok_html(krok: dict) -> str:
     wynik_kom = krok.get("wynik_komorki", [])
-    widths = ["1.25em", "1.25em", "1.25em", "1.55em", "1.25em"]
+    minus_html = "<span class='siatka-minus pusty'></span>"
     wynik_cells = []
     for idx, val in enumerate(wynik_kom):
-        w = widths[idx] if idx < len(widths) else "1.25em"
-        has_val_cls = " ma-cyfre" if val.strip() else ""
+        w = COL_WIDTHS[idx] if idx < len(COL_WIDTHS) else "1.1em"
+        has_val = " ma-cyfre" if val.strip() else ""
         wynik_cells.append(
-            f"<span class='siatka-kom wynik-kom{has_val_cls}' style='width:{w};'>{html.escape(val)}</span>"
+            f"<span class='siatka-kom{has_val}' style='width:{w};'>{html.escape(val)}</span>"
         )
+    wynik_row_html = f"<div class='siatka-wiersz'>{minus_html}{''.join(wynik_cells)}</div>"
 
-    etykieta_wynik = ""
     if krok.get("etykieta_wyniku"):
-        etykieta_wynik = (
-            f"<span class='etykieta-wynik'>{html.escape(krok['etykieta_wyniku'])} ➜</span>"
+        wynik_row_html = (
+            f"<div class='wiersz-z-etykieta'>"
+            f"<span class='etykieta-boczna'>{html.escape(krok['etykieta_wyniku'])} ➜</span>"
+            f"{wynik_row_html}"
+            f"</div>"
         )
 
     wiersze_html = []
     for w_obj in krok.get("wiersze", []):
-        reszta_html = ""
-        if w_obj.get("etykieta_reszty"):
-            reszta_html = (
-                f"<span class='etykieta-reszty'>{html.escape(w_obj['etykieta_reszty'])} ➜</span>"
-            )
-        wiersze_html.append(
-            _render_siatke_wiersza(
-                w_obj.get("komorki", []),
-                minus=w_obj.get("minus", ""),
-                podkreslony=bool(w_obj.get("podkreslony")),
-                extra_html=reszta_html,
-            )
+        row_html = _render_wiersz_siatki(
+            w_obj.get("komorki", []),
+            minus=w_obj.get("minus", ""),
+            podkreslony=bool(w_obj.get("podkreslony")),
         )
+        if w_obj.get("etykieta_reszty"):
+            row_html = (
+                f"<div class='wiersz-z-etykieta'>"
+                f"<span class='etykieta-boczna'>{html.escape(w_obj['etykieta_reszty'])} ➜</span>"
+                f"{row_html}"
+                f"</div>"
+            )
+        wiersze_html.append(row_html)
 
     return f"""
     <div class="krok-kolumna">
         <div class="chmurka">{html.escape(krok["opis"])}</div>
         <div class="slupek-blok">
-            <div class="slupek-wynik-wiersz">
-                {etykieta_wynik}
-                <div class="siatka-wiersz"><span class="siatka-minus pusty"></span>{"".join(wynik_cells)}</div>
-            </div>
-            <div class="slupek-cialo">
-                {"".join(wiersze_html)}
-            </div>
+            {wynik_row_html}
+            {"".join(wiersze_html)}
         </div>
     </div>
     """
 
 
 def _render_sprawdzenie_mnozenie(wiersze: list[dict]) -> str:
-    widths = ["1.25em", "1.25em", "1.25em"]
+    widths = ["1.15em", "1.15em", "1.15em"]
     html_rows = []
     for w_obj in wiersze:
         komorki = w_obj.get("komorki", [])
@@ -124,9 +124,10 @@ def _render_sprawdzenie_mnozenie(wiersze: list[dict]) -> str:
             if minus
             else "<span class='siatka-minus pusty'></span>"
         )
+        widoczne = komorki[1:] if len(komorki) > 3 else komorki
         cells = []
-        for idx, val in enumerate(komorki[1:] if len(komorki) > 3 else komorki):
-            w = widths[idx] if idx < len(widths) else "1.25em"
+        for idx, val in enumerate(widoczne):
+            w = widths[idx] if idx < len(widths) else "1.15em"
             cells.append(
                 f"<span class='siatka-kom' style='width:{w};'>{html.escape(val)}</span>"
             )
@@ -190,7 +191,7 @@ def _zbuduj_html_arkusza(dane: dict, dla_pdf: bool = False) -> str:
         flex-wrap: nowrap;
         align-items: flex-start;
         justify-content: space-between;
-        gap: 8px;
+        gap: 6px;
         margin-bottom: 22px;
         width: 100%;
     }}
@@ -203,7 +204,7 @@ def _zbuduj_html_arkusza(dane: dict, dla_pdf: bool = False) -> str:
         border: 1px solid #c6dfc0;
         border-radius: 18px;
         padding: 11px 12px;
-        font-size: 14.5px;
+        font-size: 14px;
         line-height: 1.32;
         margin-bottom: 16px;
         word-wrap: break-word;
@@ -211,38 +212,36 @@ def _zbuduj_html_arkusza(dane: dict, dla_pdf: bool = False) -> str:
     }}
     .strzalka-krok {{
         align-self: flex-start;
-        margin-top: 155px;
-        font-size: 20px;
+        margin-top: 158px;
+        font-size: 17px;
         color: #9ca3af;
         flex: 0 0 auto;
-        padding: 0 2px;
+        padding: 0 1px;
     }}
     .slupek-blok {{
         display: flex;
         flex-direction: column;
         align-items: center;
-        font-size: 21px;
-        line-height: 1.3;
+        font-size: 20px;
+        line-height: 1.28;
         font-variant-numeric: tabular-nums;
-        padding-left: 36px;
-    }}
-    .slupek-wynik-wiersz {{
-        position: relative;
         width: 100%;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        padding-bottom: 2px;
     }}
-    .slupek-cialo {{
-        position: relative;
-        width: 100%;
-        display: flex;
-        flex-direction: column;
+    .wiersz-z-etykieta {{
+        display: inline-flex;
         align-items: center;
+        justify-content: flex-end;
+        gap: 6px;
+    }}
+    .etykieta-boczna {{
+        font-size: 12px;
+        line-height: 1.1;
+        color: #0284c7;
+        font-weight: 600;
+        text-align: right;
+        white-space: nowrap;
     }}
     .siatka-wiersz {{
-        position: relative;
         display: inline-flex;
         align-items: center;
         justify-content: flex-start;
@@ -251,7 +250,6 @@ def _zbuduj_html_arkusza(dane: dict, dla_pdf: bool = False) -> str:
         border-bottom: 1.5px solid #111827;
     }}
     .siatka-minus {{
-        position: relative;
         display: inline-block;
         width: 0.75em;
         margin-left: -0.75em;
@@ -267,28 +265,8 @@ def _zbuduj_html_arkusza(dane: dict, dla_pdf: bool = False) -> str:
         display: inline-block;
         text-align: center;
     }}
-    .wynik-kom.ma-cyfre {{
+    .siatka-kom.ma-cyfre {{
         border-bottom: 1.5px solid #111827;
-    }}
-    .etykieta-wynik {{
-        position: absolute;
-        right: calc(100% + 8px);
-        font-size: 13px;
-        line-height: 1.15;
-        color: #0284c7;
-        font-weight: 600;
-        text-align: right;
-        white-space: nowrap;
-    }}
-    .etykieta-reszty {{
-        position: absolute;
-        right: calc(100% + 8px);
-        font-size: 13px;
-        line-height: 1.15;
-        color: #0284c7;
-        font-weight: 600;
-        text-align: right;
-        white-space: nowrap;
     }}
     .wynik-tekst {{
         font-size: 19px;
