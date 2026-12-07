@@ -119,10 +119,30 @@ def _render_pojedynczy_slupek(krok: dict) -> str:
     """
 
 
+def _render_chmurke_zapisu(zapis: dict | None) -> str:
+    if not zapis:
+        return ""
+    dzielna = html.escape(str(zapis.get("dzielna", "")))
+    dzielnik = html.escape(str(zapis.get("dzielnik", "")))
+    wynik = html.escape(str(zapis.get("wynik", "")))
+    reszta = html.escape(str(zapis.get("reszta", "")))
+
+    return (
+        f"<div class='chmurka-zapis'>"
+        f"{dzielna} : {dzielnik} = "
+        f"<span class='kolor-zielony'>{wynik}</span> "
+        f"<span class='kolor-niebieski'>reszta</span> "
+        f"<span class='kolor-czerwony'>{reszta}</span>"
+        f"</div>"
+    )
+
+
 def _render_krok_kolumna_pdf(krok: dict, nr_kroku: int) -> str:
+    zapis_html = _render_chmurke_zapisu(krok.get("zapis_czastkowy"))
     return f"""
     <div class="krok-kolumna">
         <div class="chmurka"><strong>Krok {nr_kroku}.</strong> {html.escape(krok["opis"])}</div>
+        {zapis_html}
         {_render_pojedynczy_slupek(krok)}
     </div>
     """
@@ -180,10 +200,12 @@ def _zbuduj_html_arkusza(
         for i in range(idx_safe + 1):
             k_item = wszystkie_kroki[i]
             biez_cls = " aktywny-opis" if i == idx_safe else ""
+            zapis_html = _render_chmurke_zapisu(k_item.get("zapis_czastkowy"))
             historia_items.append(
                 f"<div class='krok-opis-karta{biez_cls}'>"
                 f"<div class='krok-naglowek'>Krok {i + 1}</div>"
                 f"<div class='chmurka'>{html.escape(k_item['opis'])}</div>"
+                f"{zapis_html}"
                 f"</div>"
             )
 
@@ -293,6 +315,30 @@ def _zbuduj_html_arkusza(
         padding: 10px 14px;
         font-size: 15.5px;
         line-height: 1.35;
+    }}
+    .chmurka-zapis {{
+        display: inline-block;
+        margin-top: 6px;
+        margin-left: 4px;
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-radius: 14px;
+        padding: 5px 12px;
+        font-size: 16px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }}
+    .kolor-zielony {{
+        color: #15803d;
+        font-weight: 700;
+    }}
+    .kolor-czerwony {{
+        color: #dc2626;
+        font-weight: 700;
+    }}
+    .kolor-niebieski {{
+        color: #0284c7;
+        font-weight: 700;
     }}
     .dzialanie-kolumna {{
         flex: 1 1 0;
