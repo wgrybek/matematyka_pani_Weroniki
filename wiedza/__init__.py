@@ -227,14 +227,14 @@ def _render_sprawdzenie_mnozenie(wiersze: list[dict]) -> str:
 
 
 def _render_blok_podsumowania(dane: dict, wynik_tekst: str, mnozenie_html: str) -> str:
+    sprawdzenie_napis = dane.get("sprawdzenie_wstep", "Sprawdzenie wyniku")
     return f"""
     <div class="podsumowanie-karta">
         <div class="wynik-tekst">{html.escape(wynik_tekst)}</div>
         <div class="wynik-rownanie">{html.escape(dane["wynik_koncowy"])}</div>
 
-        <div class="sprawdzenie-wstep">{html.escape(dane["sprawdzenie_wstep"])}</div>
+        <div class="sprawdzenie-wstep">{html.escape(sprawdzenie_napis)}</div>
         <div class="sprawdzenie-blok">
-            <div class="sprawdzenie-etykieta">Sprawdzenie:</div>
             <div>{mnozenie_html}</div>
         </div>
         <div class="sprawdzenie-suma">{html.escape(dane["sprawdzenie_suma"])}</div>
@@ -315,6 +315,7 @@ def _zbuduj_html_arkusza(
     }}
     * {{
         box-sizing: border-box;
+        font-family: 'EB Garamond', Georgia, serif;
     }}
     body {{
         margin: 0;
@@ -500,7 +501,7 @@ def _zbuduj_html_arkusza(
         border-bottom: 1.5px solid #111827;
     }}
     .podsumowanie-karta {{
-        padding: 8px 12px;
+        padding: 10px 14px;
         border: 1px solid #e5e7eb;
         border-radius: 12px;
         background: #fcfcfd;
@@ -513,25 +514,22 @@ def _zbuduj_html_arkusza(
         text-align: center;
         font-size: 19px;
         font-weight: 600;
-        margin: 4px 0 10px 0;
+        margin: 4px 0 12px 0;
     }}
     .sprawdzenie-wstep {{
-        font-size: 16.5px;
-        margin: 6px 0 4px 0;
+        font-size: 17.5px;
+        font-weight: 700;
+        text-align: center;
+        margin: 6px 0 6px 0;
     }}
     .sprawdzenie-blok {{
         display: flex;
         justify-content: center;
         align-items: flex-start;
-        gap: 14px;
         font-size: 18px;
         line-height: 1.22;
         margin: 4px 0 6px 0;
         font-variant-numeric: tabular-nums;
-    }}
-    .sprawdzenie-etykieta {{
-        font-size: 17px;
-        padding-top: 2px;
     }}
     .spr-slupek {{
         display: flex;
@@ -626,7 +624,7 @@ def _wygeneruj_pdf_bytes(dane: dict) -> bytes | None:
             story.append(Spacer(1, 4))
 
         story.append(Paragraph(f"<b>Wynik:</b> {html.escape(dane['wynik_koncowy'])}", tekst_style))
-        story.append(Paragraph(html.escape(dane["sprawdzenie_wstep"]), tekst_style))
+        story.append(Paragraph(html.escape(dane.get("sprawdzenie_wstep", "Sprawdzenie wyniku")), tekst_style))
         story.append(Paragraph(html.escape(dane["sprawdzenie_suma"]), tekst_style))
 
         doc.build(story)
@@ -669,11 +667,25 @@ def pokaz_wiedze(wybrany_dzial: str | None = None) -> None:
 
     st.markdown(
         """
+        <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
         <style>
+        div[data-testid="stHorizontalBlock"] .stButton > button,
+        div[data-testid="stHorizontalBlock"] .stButton > button *,
+        div[data-testid="stHorizontalBlock"] .stSelectbox,
+        div[data-testid="stHorizontalBlock"] .stSelectbox * {
+            font-family: 'EB Garamond', Georgia, serif !important;
+        }
         div[data-testid="stHorizontalBlock"] .stButton > button {
             padding-top: 0.35rem;
             padding-bottom: 0.35rem;
             line-height: 1.25;
+            font-size: 1.05rem;
+        }
+        .wiedza-status-tekst {
+            font-family: 'EB Garamond', Georgia, serif;
+            font-size: 1.1rem;
+            padding-top: 6px;
+            font-weight: 600;
         }
         </style>
         """,
@@ -735,7 +747,7 @@ def pokaz_wiedze(wybrany_dzial: str | None = None) -> None:
             opis_etapu = f"Krok {etap} z {liczba_krokow}"
         else:
             opis_etapu = "Pełny wynik i sprawdzenie"
-        st.markdown(f"<div style='padding-top: 6px; font-weight: 600;'>{opis_etapu}</div>", unsafe_allow_html=True)
+        st.markdown(f"<div class='wiedza-status-tekst'>{opis_etapu}</div>", unsafe_allow_html=True)
 
     aktywny_krok_idx = min(etap - 1, max(0, liczba_krokow - 1))
     pokaz_podsumowanie = etap > liczba_krokow
