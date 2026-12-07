@@ -597,7 +597,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
 
         .bag-row {
             display: grid;
-            grid-template-columns: repeat(5, 1fr);
+            grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
             gap: 8px;
             margin-top: 12px;
         }
@@ -685,9 +685,6 @@ _WAGA_HTML = r"""<!DOCTYPE html>
         @media (max-width: 860px) {
             .layout-grid {
                 grid-template-columns: 1fr;
-            }
-            .bag-row {
-                grid-template-columns: repeat(3, 1fr);
             }
             .items-grid {
                 grid-template-columns: repeat(2, 1fr);
@@ -851,7 +848,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
                     </div>
 
                     <div id="shop-bag-row" class="bag-row"></div>
-                    <p class="shop-hint">Przeciągnij torebkę na wagę albo kliknij „+ na wagę”. Kliknięcie torebki na szalce zdejmuje ją.</p>
+                    <p class="shop-hint">Przeciągnij torebkę lub paczkę na wagę albo kliknij „+ na wagę”. Kliknięcie torebki na szalce zdejmuje ją.</p>
 
                     <div class="actions-row">
                         <button class="btn" onclick="clearShopScale()">↺ Zdejmij wszystko</button>
@@ -1244,22 +1241,32 @@ _WAGA_HTML = r"""<!DOCTYPE html>
         // częściach kg, a ceny w groszach (liczby całkowite), żeby nie było
         // błędów zaokrągleń.
         // ===================================================================
+        // packs: gotowe paczki przedmiotów (nazwa + masa w 0,1 kg), wszystkie lżejsze niż 1 kg
         const SHOP_PRODUCTS = [
-            { id: 'cukierki',  name: 'Zielone cukierki', icon: '🍬', minZl: 12, maxZl: 28 },
-            { id: 'jablka',    name: 'Jabłka',           icon: '🍎', minZl: 3,  maxZl: 9 },
-            { id: 'truskawki', name: 'Truskawki',        icon: '🍓', minZl: 10, maxZl: 24 },
-            { id: 'winogrona', name: 'Winogrona',        icon: '🍇', minZl: 9,  maxZl: 20 },
-            { id: 'orzechy',   name: 'Orzechy',          icon: '🥜', minZl: 24, maxZl: 38 },
-            { id: 'ser',       name: 'Ser',              icon: '🧀', minZl: 18, maxZl: 32 },
+            { id: 'cukierki',   name: 'Zielone cukierki', icon: '🍬', minZl: 12, maxZl: 28,
+              packs: [{ name: '30 cukierków', tenths: 3 }, { name: '40 cukierków', tenths: 4 }, { name: '60 cukierków', tenths: 6 }] },
+            { id: 'jablka',     name: 'Jabłka',           icon: '🍎', minZl: 3,  maxZl: 9,
+              packs: [{ name: '2 jabłka', tenths: 4 }, { name: '3 jabłka', tenths: 6 }, { name: '4 jabłka', tenths: 8 }] },
+            { id: 'pomarancze', name: 'Pomarańcze',       icon: '🍊', minZl: 4,  maxZl: 10,
+              packs: [{ name: '2 pomarańcze', tenths: 4 }, { name: '3 pomarańcze', tenths: 6 }, { name: '4 pomarańcze', tenths: 8 }] },
+            { id: 'truskawki',  name: 'Truskawki',        icon: '🍓', minZl: 10, maxZl: 24,
+              packs: [{ name: '10 truskawek', tenths: 2 }, { name: '20 truskawek', tenths: 4 }, { name: '30 truskawek', tenths: 6 }] },
+            { id: 'winogrona',  name: 'Winogrona',        icon: '🍇', minZl: 9,  maxZl: 20,
+              packs: [{ name: 'mała kiść', tenths: 3 }, { name: 'średnia kiść', tenths: 5 }, { name: 'duża kiść', tenths: 7 }] },
+            { id: 'orzechy',    name: 'Orzechy',          icon: '🥜', minZl: 24, maxZl: 38,
+              packs: [{ name: '20 orzechów', tenths: 2 }, { name: '40 orzechów', tenths: 4 }, { name: '60 orzechów', tenths: 6 }] },
+            { id: 'ser',        name: 'Ser',              icon: '🧀', minZl: 18, maxZl: 32,
+              packs: [{ name: 'mały kawałek', tenths: 3 }, { name: 'kawałek', tenths: 4 }, { name: 'duży kawałek', tenths: 7 }] },
         ];
-        const SHOP_BAG_TENTHS = [1, 2, 3, 5, 10];   // torebki: 0,1 · 0,2 · 0,3 · 0,5 · 1 kg
+        const SHOP_BAG_TENTHS = [1, 2, 3, 5];       // zwykłe torebki: 0,1 · 0,2 · 0,3 · 0,5 kg (bez pełnego kilograma)
         const SHOP_MAX_TENTHS = 30;                 // waga do 3 kg (i oś liczbowa do 3 kg)
         const SHOP_MAX_BAGS = 10;
 
         const shop = {
             product: SHOP_PRODUCTS[0],
             unitCents: 0,        // cena za 1 kg w groszach
-            bags: [],            // torebki na wadze: { id, tenths }
+            bags: [],            // torebki i paczki na wadze: { id, tenths, label }
+            cards: [],           // karty do wyboru pod wagą: { tenths, name, sub }
             marks: [],           // masy zapisane w tabelce (w 0,1 kg)
             questions: [],
             unitKnown: false,    // cena za 1 kg odgadnięta albo pokazana → w tabelce pojawia się kolumna 1 kg
@@ -1333,25 +1340,33 @@ _WAGA_HTML = r"""<!DOCTYPE html>
         function renderShopBagRow() {
             const row = document.getElementById('shop-bag-row');
             row.innerHTML = '';
-            SHOP_BAG_TENTHS.forEach(t => {
+            shop.cards = SHOP_BAG_TENTHS.map(t => ({ tenths: t, name: `${fmtTenths(t)} kg`, sub: '' }))
+                .concat((shop.product.packs || []).map(p => ({ tenths: p.tenths, name: p.name, sub: `${fmtTenths(p.tenths)} kg` })));
+            shop.cards.forEach((c, idx) => {
                 const card = document.createElement('div');
                 card.className = 'item-card';
                 card.draggable = true;
-                card.ondragstart = (e) => e.dataTransfer.setData('text/plain', `bag:${t}`);
+                card.ondragstart = (e) => e.dataTransfer.setData('text/plain', `card:${idx}`);
                 card.innerHTML = `
                     <div>
                         <div class="item-icon">${shop.product.icon}</div>
-                        <div class="item-name">${fmtTenths(t)} kg</div>
+                        <div class="item-name">${c.name}</div>
+                        ${c.sub ? `<div class="item-sub">${c.sub}</div>` : ''}
                     </div>
                     <div class="item-btns">
-                        <button class="add-btn" onclick="addShopBag(${t})">+ na wagę</button>
+                        <button class="add-btn" onclick="addShopCard(${idx})">+ na wagę</button>
                     </div>
                 `;
                 row.appendChild(card);
             });
         }
 
-        function addShopBag(tenths) {
+        function addShopCard(idx) {
+            const c = shop.cards[idx];
+            if (c) addShopBag(c.tenths, c.name);
+        }
+
+        function addShopBag(tenths, label) {
             if (shop.bags.length >= SHOP_MAX_BAGS) {
                 showShopToast(`Na wadze mieści się najwyżej ${SHOP_MAX_BAGS} torebek.`);
                 return;
@@ -1360,7 +1375,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
                 showShopToast(`Waga udźwignie najwyżej ${fmtTenths(SHOP_MAX_TENTHS)} kg.`);
                 return;
             }
-            shop.bags.push({ id: Date.now() + Math.random(), tenths });
+            shop.bags.push({ id: Date.now() + Math.random(), tenths, label: label || `${fmtTenths(tenths)} kg` });
             updateShopUI();
         }
 
@@ -1378,7 +1393,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             e.preventDefault();
             e.currentTarget.classList.remove('drag-over');
             const data = e.dataTransfer.getData('text/plain') || '';
-            if (data.startsWith('bag:')) addShopBag(parseInt(data.slice(4), 10));
+            if (data.startsWith('card:')) addShopCard(parseInt(data.slice(5), 10));
         }
 
         function drawShopBags() {
@@ -1392,7 +1407,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             function place(bag, idx, count, dx, sc) {
                 const x = 240 + dx + (idx - (count - 1) / 2) * 72;
                 const bagG = svgEl('g', { class: 'shop-bag', transform: `translate(${x.toFixed(1)} 134) scale(${sc})` });
-                bagG.appendChild(svgEl('title', {}, `${fmtTenths(bag.tenths)} kg — kliknij, aby zdjąć`));
+                bagG.appendChild(svgEl('title', {}, `${bag.label} (${fmtTenths(bag.tenths)} kg) — kliknij, aby zdjąć`));
                 bagG.appendChild(svgEl('path', {
                     d: 'M -17 0 C -23 -9 -22 -24 -9 -31 L -11 -39 L 11 -39 L 9 -31 C 22 -24 23 -9 17 0 Z',
                     fill: '#ffffff', stroke: '#4b5563', 'stroke-width': '1.4'
@@ -1407,8 +1422,8 @@ _WAGA_HTML = r"""<!DOCTYPE html>
                 g.appendChild(bagG);
             }
 
-            // szalka jest płaska: tylny rząd (powyżej 5 torebek) stoi za przednim, przesunięty o pół odstępu i rysowany pierwszy
-            shop.bags.slice(5).forEach((bag, i) => place(bag, i, backCount, 36, scale * 0.9));
+            // szalka jest płaska: tylny rząd (powyżej 5 torebek) stoi w prześwitach między przednimi (dla nieparzystej liczby przesunięty o pół odstępu) i jest rysowany pierwszy
+            shop.bags.slice(5).forEach((bag, i) => place(bag, i, backCount, backCount % 2 === 1 ? 36 : 0, scale * 0.9));
             shop.bags.slice(0, 5).forEach((bag, i) => place(bag, i, frontCount, 0, scale));
         }
 
