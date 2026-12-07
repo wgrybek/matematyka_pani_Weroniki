@@ -68,6 +68,21 @@ def _losuj_unikalny(warianty: list[str], uzyte: set[str]) -> str:
     return wybrany
 
 
+def _forma(n: int, jedna: str, kilka: str, wiele: str) -> str:
+    """Poprawna polska forma po liczebniku: 1 piłka, 2 piłki, 5 piłek, 12 piłek, 22 piłki, 101 piłek."""
+    n = abs(n)
+    if n == 1:
+        return jedna
+    if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14:
+        return kilka
+    return wiele
+
+
+def _o(n: int, jedna: str, kilka: str, wiele: str) -> str:
+    """Liczba razem z poprawnie odmienionym rzeczownikiem, np. _o(22, 'piłka', 'piłki', 'piłek') -> '22 piłki'."""
+    return f"{n} {_forma(n, jedna, kilka, wiele)}"
+
+
 def rachunki_pamieciowe():
     tryb = random.choice(["dodawanie", "odejmowanie", "mnozenie", "dzielenie"])
     if tryb == "dodawanie":
@@ -661,7 +676,7 @@ def zadania_tekstowe():
             "polecenie": "Rozwiąż zadanie tekstowe:",
             "pelna_szerokosc": True,
             "tresc_linie": [
-                f"\\text{{Zaplanowano {razem} odcinków serialu przyrodniczego, a dotąd nakręcono już {gotowe} odcinków.}}",
+                f"\\text{{Zaplanowano {_o(razem, 'odcinek', 'odcinki', 'odcinków')} serialu przyrodniczego, a dotąd nakręcono już {_o(gotowe, 'odcinek', 'odcinki', 'odcinków')}.}}",
                 "\\text{Ile jeszcze odcinków tego serialu musi powstać?}",
             ],
             "odpowiedz_latex": f"{razem - gotowe}",
@@ -719,8 +734,8 @@ def zadania_tekstowe():
             "polecenie": "Rozwiąż zadanie tekstowe:",
             "pelna_szerokosc": True,
             "tresc_linie": [
-                f"\\text{{Do jednego pudełka można zapakować dokładnie {w_pudelku} piłki tenisowe.}}",
-                f"\\text{{Ile takich pudełek potrzeba, aby zapakować {ile_pilek} piłek?}}",
+                f"\\text{{Do jednego pudełka można zapakować dokładnie {w_pudelku} {_forma(w_pudelku, 'piłkę tenisową', 'piłki tenisowe', 'piłek tenisowych')}.}}",
+                f"\\text{{Ile takich pudełek potrzeba, aby zapakować {_o(ile_pilek, 'piłkę', 'piłki', 'piłek')}?}}",
             ],
             "odpowiedz_latex": f"{potrzeba}",
         }
@@ -735,10 +750,10 @@ def zadania_tekstowe():
             "polecenie": "Rozwiąż zadanie tekstowe:",
             "pelna_szerokosc": True,
             "tresc_linie": [
-                f"\\text{{Na sali przygotowano {sztuki} krzeseł, a w każdym pełnym rzędzie mieści się po {w_rzadzie} krzeseł.}}",
+                f"\\text{{Na sali przygotowano {_o(sztuki, 'krzesło', 'krzesła', 'krzeseł')}, a w każdym pełnym rzędzie mieści się po {_o(w_rzadzie, 'krześle', 'krzesła', 'krzeseł')}.}}",
                 "\\text{Ile pełnych rzędów uda się ułożyć i ile krzeseł zostanie?}",
             ],
-            "odpowiedz_latex": f"{pelne} \\text{{ rzędy, reszty }} {reszta}",
+            "odpowiedz_latex": f"{pelne}\\text{{ {_forma(pelne, 'rząd', 'rzędy', 'rzędów')}, reszta }}{reszta}",
         }
 
     if w == "rzedy_lawki":
@@ -751,10 +766,10 @@ def zadania_tekstowe():
             "polecenie": "Rozwiąż zadanie tekstowe:",
             "pelna_szerokosc": True,
             "tresc_linie": [
-                f"\\text{{W parku ustawiono {sztuki} ławek w równych rzędach po {w_rzadzie} ławek w każdym.}}",
-                "\\text{Ile powstało pełnych rzędów i ile ławek zostało poza nimi?}",
+                f"\\text{{W parku trzeba ustawić {_o(sztuki, 'ławkę', 'ławki', 'ławek')}. W każdym rzędzie mają stać po {w_rzadzie} ławek.}}",
+                "\\text{Ile pełnych rzędów powstanie i ile ławek zostanie poza nimi?}",
             ],
-            "odpowiedz_latex": f"{pelne} \\text{{ rzędy, reszty }} {reszta}",
+            "odpowiedz_latex": f"{pelne}\\text{{ {_forma(pelne, 'rząd', 'rzędy', 'rzędów')}, reszta }}{reszta}",
         }
 
     if w == "rzedy_sadzonki":
@@ -767,10 +782,10 @@ def zadania_tekstowe():
             "polecenie": "Rozwiąż zadanie tekstowe:",
             "pelna_szerokosc": True,
             "tresc_linie": [
-                f"\\text{{Ogrodnik ma do posadzenia {sztuki} sadzonek, a w jednym rzędzie chce posadzić po {w_rzadzie} sadzonek.}}",
+                f"\\text{{Ogrodnik ma do posadzenia {_o(sztuki, 'sadzonkę', 'sadzonki', 'sadzonek')}, a w jednym rzędzie chce posadzić po {_o(w_rzadzie, 'sadzonkę', 'sadzonki', 'sadzonek')}.}}",
                 "\\text{Ile pełnych rzędów posadzi i ile sadzonek mu zostanie?}",
             ],
-            "odpowiedz_latex": f"{pelne} \\text{{ rzędy, reszty }} {reszta}",
+            "odpowiedz_latex": f"{pelne}\\text{{ {_forma(pelne, 'rząd', 'rzędy', 'rzędów')}, reszta }}{reszta}",
         }
 
     if w == "bilety_rodzina":
@@ -784,7 +799,7 @@ def zadania_tekstowe():
             "polecenie": "Rozwiąż zadanie tekstowe:",
             "pelna_szerokosc": True,
             "tresc_linie": [
-                f"\\text{{Rodzina kupiła {dorosli} bilety normalne po {cena_d} zł oraz {dzieci} bilety ulgowe po {cena_dz} zł.}}",
+                f"\\text{{Rodzina kupiła {dorosli} {_forma(dorosli, 'bilet normalny', 'bilety normalne', 'biletów normalnych')} po {cena_d} zł oraz {dzieci} {_forma(dzieci, 'bilet ulgowy', 'bilety ulgowe', 'biletów ulgowych')} po {cena_dz} zł.}}",
                 "\\text{Ile złotych zapłacono łącznie za wszystkie bilety?}",
             ],
             "odpowiedz_latex": f"{wynik}\\text{{ zł}}",
@@ -801,7 +816,7 @@ def zadania_tekstowe():
             "polecenie": "Rozwiąż zadanie tekstowe:",
             "pelna_szerokosc": True,
             "tresc_linie": [
-                f"\\text{{Na wyjazd kupiono {dorosli} bilety dla opiekunów po {cena_d} zł oraz {dzieci} biletów dla uczniów po {cena_dz} zł.}}",
+                f"\\text{{Na wyjazd kupiono {_o(dorosli, 'bilet', 'bilety', 'biletów')} dla opiekunów po {cena_d} zł oraz {_o(dzieci, 'bilet', 'bilety', 'biletów')} dla uczniów po {cena_dz} zł.}}",
                 "\\text{Jaki jest łączny koszt zakupu wszystkich tych biletów?}",
             ],
             "odpowiedz_latex": f"{wynik}\\text{{ zł}}",
@@ -818,7 +833,7 @@ def zadania_tekstowe():
             "polecenie": "Rozwiąż zadanie tekstowe:",
             "pelna_szerokosc": True,
             "tresc_linie": [
-                f"\\text{{Do muzeum weszło {dorosli} dorosłych (bilet po {cena_d} zł) oraz {dzieci} dzieci (bilet po {cena_dz} zł).}}",
+                f"\\text{{Do muzeum weszła grupa: {_o(dorosli, 'osoba dorosła', 'osoby dorosłe', 'osób dorosłych')} (bilet po {cena_d} zł) oraz {_o(dzieci, 'dziecko', 'dzieci', 'dzieci')} (bilet po {cena_dz} zł).}}",
                 "\\text{Ile łącznie kosztowały bilety wstępu dla całej tej grupy?}",
             ],
             "odpowiedz_latex": f"{wynik}\\text{{ zł}}",
@@ -834,7 +849,7 @@ def zadania_tekstowe():
             "polecenie": "Rozwiąż zadanie tekstowe:",
             "pelna_szerokosc": True,
             "tresc_linie": [
-                f"\\text{{W pracowni było {ile_paczek} pudełek po {w_paczce} sztuk kredek, z których wykorzystano {zuzyto} sztuk.}}",
+                f"\\text{{W pracowni było {_o(ile_paczek, 'pudełko', 'pudełka', 'pudełek')} po {_o(w_paczce, 'kredkę', 'kredki', 'kredek')}, z których wykorzystano {_o(zuzyto, 'kredkę', 'kredki', 'kredek')}.}}",
                 "\\text{Ile sztuk kredek zostało jeszcze w pracowni?}",
             ],
             "odpowiedz_latex": f"{razem - zuzyto}",
@@ -850,7 +865,7 @@ def zadania_tekstowe():
             "polecenie": "Rozwiąż zadanie tekstowe:",
             "pelna_szerokosc": True,
             "tresc_linie": [
-                f"\\text{{W sekretariacie otwarto {ile_paczek} paczek po {w_paczce} kopert, a następnie wysłano {zuzyto} listów w tych kopertach.}}",
+                f"\\text{{W sekretariacie otwarto {_o(ile_paczek, 'paczkę', 'paczki', 'paczek')} po {_o(w_paczce, 'kopertę', 'koperty', 'kopert')}, a następnie wysłano {_o(zuzyto, 'list', 'listy', 'listów')} w tych kopertach.}}",
                 "\\text{Ile czystych kopert pozostało jeszcze do wykorzystania?}",
             ],
             "odpowiedz_latex": f"{razem - zuzyto}",
@@ -866,7 +881,7 @@ def zadania_tekstowe():
             "polecenie": "Rozwiąż zadanie tekstowe:",
             "pelna_szerokosc": True,
             "tresc_linie": [
-                f"\\text{{Zosia miała {ile_paczek} opakowań po {w_paczce} naklejek, a na dekorację zeszytów zużyła {zuzyto} naklejek.}}",
+                f"\\text{{Zosia miała {_o(ile_paczek, 'opakowanie', 'opakowania', 'opakowań')} po {_o(w_paczce, 'naklejkę', 'naklejki', 'naklejek')}, a na dekorację zeszytów zużyła {_o(zuzyto, 'naklejkę', 'naklejki', 'naklejek')}.}}",
                 "\\text{Ile naklejek ma jeszcze Zosia?}",
             ],
             "odpowiedz_latex": f"{razem - zuzyto}",
@@ -881,7 +896,7 @@ def zadania_tekstowe():
         "polecenie": "Rozwiąż zadanie tekstowe:",
         "pelna_szerokosc": True,
         "tresc_linie": [
-            f"\\text{{Na półce stało {ile_paczek} pudełek po {w_paczce} mazaków, a uczniowie zabrali {zuzyto} sztuk.}}",
+            f"\\text{{Na półce stało {_o(ile_paczek, 'pudełko', 'pudełka', 'pudełek')} po {_o(w_paczce, 'mazak', 'mazaki', 'mazaków')}, a uczniowie zabrali {_o(zuzyto, 'sztukę', 'sztuki', 'sztuk')}.}}",
             "\\text{Ile mazaków pozostało jeszcze w pudełkach?}",
         ],
         "odpowiedz_latex": f"{razem - zuzyto}",
@@ -897,10 +912,10 @@ def _analiza_wzor(w: str) -> dict:
         za_lat = random.randint(5, 15)
         return {
             "tresc_linie": [
-                f"\\text{{Krzysztof jest dzisiaj o {roznica} lat starszy od swojej młodszej siostry Moniki.}}",
-                f"\\text{{O ile lat Krzysztof będzie od niej starszy za {za_lat} lat?}}",
+                f"\\text{{Krzysztof jest dzisiaj o {_o(roznica, 'rok', 'lata', 'lat')} starszy od swojej młodszej siostry Moniki.}}",
+                f"\\text{{O ile lat Krzysztof będzie od niej starszy za {_o(za_lat, 'rok', 'lata', 'lat')}?}}",
             ],
-            "odpowiedz_latex": f"\\text{{o {roznica} lat}}",
+            "odpowiedz_latex": f"\\text{{o {_o(roznica, 'rok', 'lata', 'lat')}}}",
         }
 
     if w == "kroki":
@@ -934,7 +949,7 @@ def _analiza_wzor(w: str) -> dict:
         komplety = min(lyzki, lyzeczki, widelce, noze)
         return {
             "tresc_linie": [
-                f"\\text{{W szufladzie przygotowano {lyzki} łyżek, {lyzeczki} łyżeczek, {widelce} widelców oraz {noze} noży.}}",
+                f"\\text{{W szufladzie przygotowano {_o(lyzki, 'łyżkę', 'łyżki', 'łyżek')}, {_o(lyzeczki, 'łyżeczkę', 'łyżeczki', 'łyżeczek')}, {_o(widelce, 'widelec', 'widelce', 'widelców')} oraz {_o(noze, 'nóż', 'noże', 'noży')}.}}",
                 "\\text{Ilu osobom można podać pełny komplet składający się z tych czterech sztućców?}",
             ],
             "odpowiedz_latex": f"{komplety}",
@@ -946,7 +961,7 @@ def _analiza_wzor(w: str) -> dict:
         return {
             "tresc_linie": [
                 "\\text{Na początku w kolejce do kasy A i do kasy B stało po tyle samo osób.}",
-                f"\\text{{Z kasy A odeszło {w_a} osób, a z kasy B odeszło {w_b} osób. W której kolejce jest teraz więcej osób?}}",
+                f"\\text{{Z kasy A {_forma(w_a, 'odeszła', 'odeszły', 'odeszło')} {_o(w_a, 'osoba', 'osoby', 'osób')}, a z kasy B {_forma(w_b, 'odeszła', 'odeszły', 'odeszło')} {_o(w_b, 'osoba', 'osoby', 'osób')}. W której kolejce jest teraz więcej osób?}}",
             ],
             "odpowiedz_latex": "\\text{w kasie A}",
         }
@@ -957,10 +972,10 @@ def _analiza_wzor(w: str) -> dict:
         nowa_roznica = wiecej + 2 * przelozono
         return {
             "tresc_linie": [
-                f"\\text{{W pierwszej szufladzie było o {wiecej} par skarpetek więcej niż w drugiej.}}",
-                f"\\text{{Przełożono {przelozono} par z pierwszej do drugiej. O ile więcej par jest teraz w pierwszej szufladzie?}}",
+                f"\\text{{W pierwszej szufladzie było o {_o(wiecej, 'parę', 'pary', 'par')} skarpetek więcej niż w drugiej.}}",
+                f"\\text{{Przełożono {_o(przelozono, 'parę', 'pary', 'par')} z drugiej do pierwszej. O ile więcej par jest teraz w pierwszej szufladzie?}}",
             ],
-            "odpowiedz_latex": f"\\text{{o {nowa_roznica} par}}",
+            "odpowiedz_latex": f"\\text{{o {_o(nowa_roznica, 'parę', 'pary', 'par')}}}",
         }
 
     if w == "plansze":
@@ -970,10 +985,10 @@ def _analiza_wzor(w: str) -> dict:
         dzieci = max_os * plansze + random.randint(1, 3)
         return {
             "tresc_linie": [
-                f"\\text{{W grę planszową Klamra można grać w {min_os} do {max_os} osób.}}",
-                f"\\text{{Czy {dzieci} dzieci może zagrać na {plansze} planszach w tę grę?}}",
+                f"\\text{{W grę planszową Klamra mogą grać od {min_os} do {max_os} osób.}}",
+                f"\\text{{Czy grupa {dzieci} dzieci może zagrać na {plansze} planszach w tę grę?}}",
             ],
-            "odpowiedz_latex": f"\\text{{nie (maks. {max_os * plansze} osób)}}",
+            "odpowiedz_latex": f"\\text{{nie (maks. {_o(max_os * plansze, 'osoba', 'osoby', 'osób')})}}",
         }
 
     if w == "pieniadze":
@@ -992,9 +1007,9 @@ def _analiza_wzor(w: str) -> dict:
         return {
             "tresc_linie": [
                 "\\text{Podczas spaceru w parku Julek zebrał tyle samo kasztanów co jego siostra Nela.}",
-                f"\\text{{Gdy wracali, oddał siostrze {odda} kasztanów. O ile więcej kasztanów niż Julek ma teraz Nela?}}",
+                f"\\text{{Gdy wracali, oddał siostrze {_o(odda, 'kasztan', 'kasztany', 'kasztanów')}. O ile więcej kasztanów niż Julek ma teraz Nela?}}",
             ],
-            "odpowiedz_latex": f"\\text{{o {2 * odda} kasztanów}}",
+            "odpowiedz_latex": f"\\text{{o {_o(2 * odda, 'kasztan', 'kasztany', 'kasztanów')}}}",
         }
 
     if w == "wycieczka":
@@ -1015,10 +1030,10 @@ def _analiza_wzor(w: str) -> dict:
         od_janka = random.randint(2, 5)
         return {
             "tresc_linie": [
-                f"\\text{{Michał miał {start} kart, w tym {podwojnych} podwójnych; po jednej z każdej pary oddał Jankowi.}}",
-                f"\\text{{W zamian dostał od Janka {od_janka} karty. Ile kart ma teraz Michał?}}",
+                f"\\text{{Michał miał {_o(start, 'kartę', 'karty', 'kart')}, w tym {_o(podwojnych, 'parę', 'pary', 'par')} takich samych kart; po jednej karcie z każdej pary oddał Jankowi.}}",
+                f"\\text{{W zamian dostał od Janka {_o(od_janka, 'kartę', 'karty', 'kart')}. Ile kart ma teraz Michał?}}",
             ],
-            "odpowiedz_latex": f"\\text{{{start - podwojnych + od_janka} kart}}",
+            "odpowiedz_latex": f"\\text{{{_o(start - podwojnych + od_janka, 'karta', 'karty', 'kart')}}}",
         }
 
     if w == "kredki":
@@ -1027,17 +1042,17 @@ def _analiza_wzor(w: str) -> dict:
         przel_2 = random.randint(2, 6)
         return {
             "tresc_linie": [
-                f"\\text{{W trzech pudełkach (czerwonym, zielonym i niebieskim) było po {w_pudelku} kredek.}}",
-                f"\\text{{Przełożono {przel_1} kredek do zielonego i {przel_2} do niebieskiego. Ile jest razem kredek?}}",
+                f"\\text{{W trzech pudełkach (czerwonym, zielonym i niebieskim) było po {_o(w_pudelku, 'kredce', 'kredki', 'kredek')}.}}",
+                f"\\text{{Przełożono {_o(przel_1, 'kredkę', 'kredki', 'kredek')} do zielonego i {przel_2} do niebieskiego. Ile jest razem kredek?}}",
             ],
-            "odpowiedz_latex": f"\\text{{{3 * w_pudelku} kredek}}",
+            "odpowiedz_latex": f"\\text{{{_o(3 * w_pudelku, 'kredka', 'kredki', 'kredek')}}}",
         }
 
     if w == "pytanie_wiek":
         roznica = random.randint(4, 10)
         return {
             "tresc_linie": [
-                f"\\text{{Krzysztof ma o {roznica} lat więcej niż Monika.}}",
+                f"\\text{{Krzysztof ma o {_o(roznica, 'rok', 'lata', 'lat')} więcej niż Monika.}}",
                 "\\text{Na które pytanie można odpowiedzieć: A) Kto jest starszy? B) Ile lat ma Krzysztof?}",
             ],
             "odpowiedz_latex": "\\text{tylko na pytanie A}",
@@ -1051,7 +1066,7 @@ def _analiza_wzor(w: str) -> dict:
                 f"\\text{{Pociąg ma {wagony} wagonów, a w każdym jest {miejsca} miejsc siedzących.}}",
                 "\\text{Ile wolnych miejsc jest teraz w pociągu?}",
             ],
-            "odpowiedz_latex": "\\text{Brak informacji o zajęctych miejscach. Nie ma możliwości odpowiedzi}",
+            "odpowiedz_latex": "\\text{Brak informacji o zajętych miejscach. Nie ma możliwości odpowiedzi}",
         }
 
     if w == "ksiazki":
@@ -1060,10 +1075,10 @@ def _analiza_wzor(w: str) -> dict:
         przeczytane = random.randint(5, na_polce)
         return {
             "tresc_linie": [
-                f"\\text{{Na regale jest {polki} półek po {na_polce} książek; Zosia przeczytała już {przeczytane} z nich.}}",
+                f"\\text{{Na regale {_forma(polki, 'znajduje się', 'znajdują się', 'znajduje się')} {_o(polki, 'półka', 'półki', 'półek')} po {_o(na_polce, 'książkę', 'książki', 'książek')}; Zosia przeczytała już {przeczytane} z nich.}}",
                 "\\text{Ile książek stoi łącznie na całym regale?}",
             ],
-            "odpowiedz_latex": f"\\text{{{polki * na_polce} książek}}",
+            "odpowiedz_latex": f"\\text{{{_o(polki * na_polce, 'książka', 'książki', 'książek')}}}",
         }
 
     if w == "bieg":
@@ -1083,10 +1098,10 @@ def _analiza_wzor(w: str) -> dict:
         zepsute = random.randint(2, 6)
         return {
             "tresc_linie": [
-                f"\\text{{W koszu było {jablka} jabłek i {gruszki} gruszek; {zepsute} jabłka uległy uszkodzeniu.}}",
+                f"\\text{{W koszu było {_o(jablka, 'jabłko', 'jabłka', 'jabłek')} i {_o(gruszki, 'gruszka', 'gruszki', 'gruszek')}; uszkodzono {_o(zepsute, 'jabłko', 'jabłka', 'jabłek')}.}}",
                 "\\text{Ile wszystkich owoców było na początku w koszu?}",
             ],
-            "odpowiedz_latex": f"\\text{{{jablka + gruszki} owoców}}",
+            "odpowiedz_latex": f"\\text{{{_o(jablka + gruszki, 'owoc', 'owoce', 'owoców')}}}",
         }
 
     if w == "autobus":
@@ -1095,10 +1110,10 @@ def _analiza_wzor(w: str) -> dict:
         wysiadlo = random.randint(2, start - 2)
         return {
             "tresc_linie": [
-                f"\\text{{Autobus ruszył z {start} pasażerami; wsiadło {wsiadlo} osób, a wysiadło {wysiadlo}.}}",
+                f"\\text{{Autobus ruszył z {start} pasażerami; na przystanku {_forma(wsiadlo, 'wsiadła', 'wsiadły', 'wsiadło')} {_o(wsiadlo, 'osoba', 'osoby', 'osób')}, a {_forma(wysiadlo, 'wysiadła', 'wysiadły', 'wysiadło')} {_o(wysiadlo, 'osoba', 'osoby', 'osób')}.}}",
                 "\\text{Ile osób jedzie teraz autobusem?}",
             ],
-            "odpowiedz_latex": f"\\text{{{start + wsiadlo - wysiadlo} osób}}",
+            "odpowiedz_latex": f"\\text{{{_o(start + wsiadlo - wysiadlo, 'osoba', 'osoby', 'osób')}}}",
         }
 
     if w == "naklejki":
@@ -1107,10 +1122,10 @@ def _analiza_wzor(w: str) -> dict:
         luzem = random.randint(3, 12)
         return {
             "tresc_linie": [
-                f"\\text{{W albumie na {strony} stronach naklejono po {na_stronie} naklejek, a luzem leży jeszcze {luzem}.}}",
+                f"\\text{{W albumie na {strony} stronach naklejono po {_o(na_stronie, 'naklejkę', 'naklejki', 'naklejek')}, a luzem {_forma(luzem, 'leży', 'leżą', 'leży')} jeszcze {_o(luzem, 'naklejka', 'naklejki', 'naklejek')}.}}",
                 "\\text{Ile jest wszystkich naklejek?}",
             ],
-            "odpowiedz_latex": f"\\text{{{strony * na_stronie + luzem} naklejek}}",
+            "odpowiedz_latex": f"\\text{{{_o(strony * na_stronie + luzem, 'naklejka', 'naklejki', 'naklejek')}}}",
         }
 
     if w == "skarbonki":
@@ -1214,10 +1229,10 @@ def zadanie_tekstowe_dla_tematu(temat: str, uzyte: set[str] | None = None) -> di
                 "polecenie": "Rozwiąż zadanie tekstowe:",
                 "pelna_szerokosc": True,
                 "tresc_linie": [
-                    f"\\text{{Do pudełek pakujemy po {w_pudelku} sztuk jabłek. Mamy {sztuki} jabłek.}}",
+                    f"\\text{{Do pudełek pakujemy po {_o(w_pudelku, 'jabłko', 'jabłka', 'jabłek')}. Mamy {_o(sztuki, 'jabłko', 'jabłka', 'jabłek')}.}}",
                     "\\text{Ile pełnych pudełek uda się zapakować i ile jabłek zostanie?}",
                 ],
-                "odpowiedz_latex": f"{sztuki // w_pudelku} \\text{{ pudełek, reszty }} {sztuki % w_pudelku}",
+                "odpowiedz_latex": f"{sztuki // w_pudelku}\\text{{ {_forma(sztuki // w_pudelku, 'pudełko', 'pudełka', 'pudełek')}, reszta }}{sztuki % w_pudelku}",
             }
         if w == "ksiazki_polki":
             ksiazki = random.randint(35, 95)
@@ -1227,10 +1242,10 @@ def zadanie_tekstowe_dla_tematu(temat: str, uzyte: set[str] | None = None) -> di
                 "polecenie": "Rozwiąż zadanie tekstowe:",
                 "pelna_szerokosc": True,
                 "tresc_linie": [
-                    f"\\text{{Na jednej półce mieści się dokładnie {na_polce} książek. Do ustawienia jest {ksiazki} książek.}}",
+                    f"\\text{{Na jednej półce mieści się dokładnie {na_polce} książek. Do ustawienia mamy {_o(ksiazki, 'książkę', 'książki', 'książek')}.}}",
                     "\\text{Ile pełnych półek uda się zapełnić i ile książek zostanie?}",
                 ],
-                "odpowiedz_latex": f"{ksiazki // na_polce} \\text{{ półek, reszty }} {ksiazki % na_polce}",
+                "odpowiedz_latex": f"{ksiazki // na_polce}\\text{{ {_forma(ksiazki // na_polce, 'półka', 'półki', 'półek')}, reszta }}{ksiazki % na_polce}",
             }
         if w == "uczniowie_druzyny":
             uczniowie = random.randint(26, 68)
@@ -1243,7 +1258,7 @@ def zadanie_tekstowe_dla_tematu(temat: str, uzyte: set[str] | None = None) -> di
                     f"\\text{{Na zawody przyszło {uczniowie} uczniów. Tworzymy drużyny po {w_druzynie} osób.}}",
                     "\\text{Ile powstanie pełnych drużyn i ile osób będzie rezerwowych?}",
                 ],
-                "odpowiedz_latex": f"{uczniowie // w_druzynie} \\text{{ drużyn, reszty }} {uczniowie % w_druzynie}",
+                "odpowiedz_latex": f"{uczniowie // w_druzynie}\\text{{ {_forma(uczniowie // w_druzynie, 'drużyna', 'drużyny', 'drużyn')}, reszta }}{uczniowie % w_druzynie}",
             }
         if w == "sadzonki_rzedy":
             sztuki = random.randint(32, 84)
@@ -1253,10 +1268,10 @@ def zadanie_tekstowe_dla_tematu(temat: str, uzyte: set[str] | None = None) -> di
                 "polecenie": "Rozwiąż zadanie tekstowe:",
                 "pelna_szerokosc": True,
                 "tresc_linie": [
-                    f"\\text{{W ogródku szkolnym posadzono {sztuki} krzewów w rzędach po {w_rzedzie} sztuk.}}",
+                    f"\\text{{W ogródku szkolnym posadzono {_o(sztuki, 'krzew', 'krzewy', 'krzewów')} w rzędach po {w_rzedzie} sztuk.}}",
                     "\\text{Ile powstało pełnych rzędów i ile krzewów zostało poza nimi?}",
                 ],
-                "odpowiedz_latex": f"{sztuki // w_rzedzie} \\text{{ rzędów, reszty }} {sztuki % w_rzedzie}",
+                "odpowiedz_latex": f"{sztuki // w_rzedzie}\\text{{ {_forma(sztuki // w_rzedzie, 'rząd', 'rzędy', 'rzędów')}, reszta }}{sztuki % w_rzedzie}",
             }
         if w == "koperty_paczki":
             sztuki = random.randint(40, 110)
@@ -1266,10 +1281,10 @@ def zadanie_tekstowe_dla_tematu(temat: str, uzyte: set[str] | None = None) -> di
                 "polecenie": "Rozwiąż zadanie tekstowe:",
                 "pelna_szerokosc": True,
                 "tresc_linie": [
-                    f"\\text{{Do wysłania przygotowano {sztuki} zaproszeń, a w jednej paczce mieści się {w_paczce} sztuk.}}",
+                    f"\\text{{Do wysłania przygotowano {_o(sztuki, 'zaproszenie', 'zaproszenia', 'zaproszeń')}, a w jednej paczce mieści się {w_paczce} sztuk.}}",
                     "\\text{Ile pełnych paczek można ułożyć i ile zaproszeń zostanie?}",
                 ],
-                "odpowiedz_latex": f"{sztuki // w_paczce} \\text{{ paczek, reszty }} {sztuki % w_paczce}",
+                "odpowiedz_latex": f"{sztuki // w_paczce}\\text{{ {_forma(sztuki // w_paczce, 'paczka', 'paczki', 'paczek')}, reszta }}{sztuki % w_paczce}",
             }
         sztuki = random.randint(30, 80)
         w_torbie = random.randint(4, 9)
@@ -1278,10 +1293,10 @@ def zadanie_tekstowe_dla_tematu(temat: str, uzyte: set[str] | None = None) -> di
             "polecenie": "Rozwiąż zadanie tekstowe:",
             "pelna_szerokosc": True,
             "tresc_linie": [
-                f"\\text{{Rozdzielamy {sztuki} bułeczek do torebek po {w_torbie} sztuk w każdej.}}",
+                f"\\text{{Rozdzielamy {_o(sztuki, 'bułeczkę', 'bułeczki', 'bułeczek')} do torebek po {_o(w_torbie, 'sztukę', 'sztuki', 'sztuk')} w każdej.}}",
                 "\\text{Ile pełnych torebek będzie i ile bułeczek zostanie?}",
             ],
-            "odpowiedz_latex": f"{sztuki // w_torbie} \\text{{ torebek, reszty }} {sztuki % w_torbie}",
+            "odpowiedz_latex": f"{sztuki // w_torbie}\\text{{ {_forma(sztuki // w_torbie, 'torebka', 'torebki', 'torebek')}, reszta }}{sztuki % w_torbie}",
         }
 
     if temat == "Kolejność wykonywania działań":
@@ -1309,7 +1324,7 @@ def zadanie_tekstowe_dla_tematu(temat: str, uzyte: set[str] | None = None) -> di
                 "polecenie": "Rozwiąż zadanie tekstowe:",
                 "pelna_szerokosc": True,
                 "tresc_linie": [
-                    f"\\text{{Kupiono {ile_zeszytow} zeszyty po {cena_zeszytu} zł oraz długopis za {cena_dlugopisu} zł.}}",
+                    f"\\text{{Kupiono {_o(ile_zeszytow, 'zeszyt', 'zeszyty', 'zeszytów')} po {cena_zeszytu} zł oraz długopis za {cena_dlugopisu} zł.}}",
                     f"\\text{{Zapłacono banknotem {banknot} zł. Ile złotych reszty należy się kupującemu?}}",
                 ],
                 "odpowiedz_latex": f"{banknot - koszt}\\text{{ zł}}",
@@ -1323,7 +1338,7 @@ def zadanie_tekstowe_dla_tematu(temat: str, uzyte: set[str] | None = None) -> di
                 "polecenie": "Rozwiąż zadanie tekstowe:",
                 "pelna_szerokosc": True,
                 "tresc_linie": [
-                    f"\\text{{Na stole leży {paczki} paczek po {w_paczce} bułek oraz {luzem} bułek luzem.}}",
+                    f"\\text{{Na stole {_forma(paczki, 'leży', 'leżą', 'leży')} {_o(paczki, 'paczka', 'paczki', 'paczek')} po {_o(w_paczce, 'bułkę', 'bułki', 'bułek')} oraz {_o(luzem, 'bułka', 'bułki', 'bułek')} luzem.}}",
                     "\\text{Ile łącznie bułek znajduje się na stole?}",
                 ],
                 "odpowiedz_latex": f"{paczki * w_paczce + luzem}",
@@ -1353,7 +1368,7 @@ def zadanie_tekstowe_dla_tematu(temat: str, uzyte: set[str] | None = None) -> di
                 "polecenie": "Rozwiąż zadanie tekstowe:",
                 "pelna_szerokosc": True,
                 "tresc_linie": [
-                    f"\\text{{Kupiono {szt_1} bilety po {cena_1} zł oraz {szt_2} bilety po {cena_2} zł.}}",
+                    f"\\text{{Kupiono {_o(szt_1, 'bilet', 'bilety', 'biletów')} po {cena_1} zł oraz {_o(szt_2, 'bilet', 'bilety', 'biletów')} po {cena_2} zł.}}",
                     "\\text{Ile złotych zapłacono łącznie za wszystkie te bilety?}",
                 ],
                 "odpowiedz_latex": f"{szt_1 * cena_1 + szt_2 * cena_2}\\text{{ zł}}",
@@ -1367,7 +1382,7 @@ def zadanie_tekstowe_dla_tematu(temat: str, uzyte: set[str] | None = None) -> di
                 "polecenie": "Rozwiąż zadanie tekstowe:",
                 "pelna_szerokosc": True,
                 "tresc_linie": [
-                    f"\\text{{W magazynie było {kartonow} kartonów po {w_kartonie} butelek wody, a wydano {zuzyto} butelek.}}",
+                    f"\\text{{W magazynie było {_o(kartonow, 'karton', 'kartony', 'kartonów')} po {_o(w_kartonie, 'butelkę', 'butelki', 'butelek')} wody, a wydano {_o(zuzyto, 'butelkę', 'butelki', 'butelek')}.}}",
                     "\\text{Ile butelek wody zostało w magazynie?}",
                 ],
                 "odpowiedz_latex": f"{kartonow * w_kartonie - zuzyto}",
@@ -1380,7 +1395,7 @@ def zadanie_tekstowe_dla_tematu(temat: str, uzyte: set[str] | None = None) -> di
             "polecenie": "Rozwiąż zadanie tekstowe:",
             "pelna_szerokosc": True,
             "tresc_linie": [
-                f"\\text{{W sali ustawiono {wazonow} wazonów po {w_wazonie} kwiatów w każdym oraz {dodatkowo} kwiatów w dzbanku.}}",
+                f"\\text{{W sali ustawiono {_o(wazonow, 'wazon', 'wazony', 'wazonów')} po {_o(w_wazonie, 'kwiat', 'kwiaty', 'kwiatów')} w każdym oraz {_o(dodatkowo, 'kwiat', 'kwiaty', 'kwiatów')} w dzbanku.}}",
                 "\\text{Ile jest wszystkich kwiatów?}",
             ],
             "odpowiedz_latex": f"{wazonow * w_wazonie + dodatkowo}",
@@ -1490,7 +1505,7 @@ def zadanie_tekstowe_dla_tematu(temat: str, uzyte: set[str] | None = None) -> di
                 "polecenie": "Rozwiąż zadanie tekstowe:",
                 "pelna_szerokosc": True,
                 "tresc_linie": [
-                    f"\\text{{Pierwsza książka ma {mniejsza + roznica} stron, a druga {mniejsza} stron.}}",
+                    f"\\text{{Pierwsza książka ma {_o(mniejsza + roznica, 'stronę', 'strony', 'stron')}, a druga {_o(mniejsza, 'stronę', 'strony', 'stron')}.}}",
                     "\\text{O ile więcej stron ma pierwsza książka od drugiej?}",
                 ],
                 "odpowiedz_latex": f"{roznica}",
@@ -1516,7 +1531,7 @@ def zadanie_tekstowe_dla_tematu(temat: str, uzyte: set[str] | None = None) -> di
                 "polecenie": "Rozwiąż zadanie tekstowe:",
                 "pelna_szerokosc": True,
                 "tresc_linie": [
-                    f"\\text{{Drużyna niebieskich zdobyła {mniejsza + roznica} punktów, a drużyna czerwonych {mniejsza} punktów.}}",
+                    f"\\text{{Drużyna niebieskich zdobyła {_o(mniejsza + roznica, 'punkt', 'punkty', 'punktów')}, a drużyna czerwonych {_o(mniejsza, 'punkt', 'punkty', 'punktów')}.}}",
                     "\\text{O ile więcej punktów zdobyła drużyna niebieskich?}",
                 ],
                 "odpowiedz_latex": f"{roznica}",
@@ -1606,7 +1621,7 @@ def zadanie_tekstowe_dla_tematu(temat: str, uzyte: set[str] | None = None) -> di
                 "polecenie": "Rozwiąż zadanie tekstowe:",
                 "pelna_szerokosc": True,
                 "tresc_linie": [
-                    f"\\text{{Przejazd autobusem trwa {mniejsza + roznica} minut, a pociągiem o {roznica} minut krócej.}}",
+                    f"\\text{{Przejazd autobusem trwa {_o(mniejsza + roznica, 'minutę', 'minuty', 'minut')}, a pociągiem o {_o(roznica, 'minutę', 'minuty', 'minut')} krócej.}}",
                     "\\text{Ile minut trwa przejazd pociągiem?}",
                 ],
                 "odpowiedz_latex": f"{mniejsza}\\text{{ min}}",
@@ -1696,7 +1711,7 @@ def zadanie_tekstowe_dla_tematu(temat: str, uzyte: set[str] | None = None) -> di
                 "polecenie": "Rozwiąż zadanie tekstowe:",
                 "pelna_szerokosc": True,
                 "tresc_linie": [
-                    f"\\text{{W tym tygodniu przeczytano {mniejsza * krot} stron książki, a w poprzednim {mniejsza} stron.}}",
+                    f"\\text{{W tym tygodniu przeczytano {_o(mniejsza * krot, 'stronę', 'strony', 'stron')} książki, a w poprzednim {_o(mniejsza, 'stronę', 'strony', 'stron')}.}}",
                     "\\text{Ile razy więcej stron przeczytano w tym tygodniu niż w poprzednim?}",
                 ],
                 "odpowiedz_latex": f"{krot}",
@@ -1759,7 +1774,7 @@ def zadanie_tekstowe_dla_tematu(temat: str, uzyte: set[str] | None = None) -> di
             "polecenie": "Rozwiąż zadanie tekstowe:",
             "pelna_szerokosc": True,
             "tresc_linie": [
-                f"\\text{{Starszy brat ma {mniejsza * krot} naklejek, a młodszy {krot} razy mniej.}}",
+                f"\\text{{Starszy brat ma {_o(mniejsza * krot, 'naklejkę', 'naklejki', 'naklejek')}, a młodszy {krot} razy mniej.}}",
                 "\\text{Ile naklejek ma młodszy brat?}",
             ],
             "odpowiedz_latex": f"{mniejsza}",
@@ -1785,7 +1800,7 @@ def zadanie_tekstowe_dla_tematu(temat: str, uzyte: set[str] | None = None) -> di
             "polecenie": "Rozwiąż zadanie tekstowe:",
             "pelna_szerokosc": True,
             "tresc_linie": [
-                f"\\text{{Na dłuższym sznurku nawleczono {mniejsza * krot} koralików, a na krótszym {krot} razy mniej.}}",
+                f"\\text{{Na dłuższym sznurku nawleczono {_o(mniejsza * krot, 'koralik', 'koraliki', 'koralików')}, a na krótszym {krot} razy mniej.}}",
                 "\\text{Ile koralików nawleczono na krótszy sznurek?}",
             ],
             "odpowiedz_latex": f"{mniejsza}",
@@ -1798,7 +1813,7 @@ def zadanie_tekstowe_dla_tematu(temat: str, uzyte: set[str] | None = None) -> di
             "polecenie": "Rozwiąż zadanie tekstowe:",
             "pelna_szerokosc": True,
             "tresc_linie": [
-                f"\\text{{W dużym koszu zebrano {mniejsza * krot} szyszek, a w małym {krot} razy mniej.}}",
+                f"\\text{{W dużym koszu zebrano {_o(mniejsza * krot, 'szyszkę', 'szyszki', 'szyszek')}, a w małym {krot} razy mniej.}}",
                 "\\text{Ile szyszek zebrano w małym koszu?}",
             ],
             "odpowiedz_latex": f"{mniejsza}",
@@ -1823,7 +1838,7 @@ def zadanie_tekstowe_dla_tematu(temat: str, uzyte: set[str] | None = None) -> di
         "polecenie": "Rozwiąż zadanie tekstowe:",
         "pelna_szerokosc": True,
         "tresc_linie": [
-            f"\\text{{Cała książka ma {mniejsza * krot} stron, a krótsza książeczka {krot} razy mniej.}}",
+            f"\\text{{Cała książka ma {_o(mniejsza * krot, 'stronę', 'strony', 'stron')}, a krótsza książeczka {krot} razy mniej.}}",
             "\\text{Ile stron ma krótsza książeczka?}",
         ],
         "odpowiedz_latex": f"{mniejsza}",
