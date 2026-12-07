@@ -14,11 +14,25 @@ DZIAL = {
             # Kolumny cyfr: [0]=setki (9), [1]=dziesiątki (5), [2]=jedności (8), [3]=" : ", [4]=dzielnik (4)
             "kroki": [
                 {
+                    "opis": "Zapisujemy dzielenie pisemne 958 : 4.",
+                    "zapis_czastkowy": None,
+                    "wynik_komorki": ["", "", "", "", ""],
+                    "wiersze": [
+                        {"minus": "", "komorki": ["9", "5", "8", " : ", "4"], "podkreslony": False},
+                    ],
+                },
+                {
                     "opis": (
                         "Pierwsza cyfra to 9. W liczbie 9 liczba 4 mieści się 2 razy, "
                         "więc zapisujemy 2 nad pierwszą cyfrą dzielnej. Od 9 odejmujemy "
                         "wynik mnożenia 2·4."
                     ),
+                    "zapis_czastkowy": {
+                        "dzielna": "9",
+                        "dzielnik": "4",
+                        "wynik": "2",
+                        "reszta": "1",
+                    },
                     "wynik_komorki": ["2", "", "", "", ""],
                     "wiersze": [
                         {"minus": "", "komorki": ["9", "5", "8", " : ", "4"], "podkreslony": False},
@@ -33,6 +47,12 @@ DZIAL = {
                         "Zapisujemy 3 jako kolejną cyfrę wyniku. Od 15 odejmujemy "
                         "wynik mnożenia 3·4."
                     ),
+                    "zapis_czastkowy": {
+                        "dzielna": "15",
+                        "dzielnik": "4",
+                        "wynik": "3",
+                        "reszta": "3",
+                    },
                     "wynik_komorki": ["2", "3", "", "", ""],
                     "wiersze": [
                         {"minus": "", "komorki": ["9", "5", "8", " : ", "4"], "podkreslony": False},
@@ -49,6 +69,12 @@ DZIAL = {
                         "Zapisujemy 9 jako kolejną cyfrę wyniku. Od 38 odejmujemy "
                         "wynik mnożenia 9·4."
                     ),
+                    "zapis_czastkowy": {
+                        "dzielna": "38",
+                        "dzielnik": "4",
+                        "wynik": "9",
+                        "reszta": "2",
+                    },
                     "wynik_komorki": ["2", "3", "9", "", ""],
                     "etykieta_wyniku": "wynik dzielenia",
                     "wiersze": [
