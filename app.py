@@ -41,12 +41,34 @@ TEMATY_Z_TRESCIA = {
     "Zapis liczb cyframi i słowami",
 }
 
+DZIALY_MENU_WIEDZY = [
+    "Liczby i działania",
+    "Ułamki zwykłe",
+    "Jednostki masy",
+    "Oś liczbowa",
+]
+
 if "strona" not in st.session_state:
     st.session_state["strona"] = "generator"
+if "wiedza_menu_otwarte" not in st.session_state:
+    st.session_state["wiedza_menu_otwarte"] = False
+if "wiedza_dzial" not in st.session_state:
+    st.session_state["wiedza_dzial"] = DZIALY_MENU_WIEDZY[0]
 
 
 def _przelacz_strone(nazwa_strony: str) -> None:
     st.session_state["strona"] = nazwa_strony
+
+
+def _klik_wiedza() -> None:
+    _przelacz_strone("wiedza")
+    st.session_state["wiedza_menu_otwarte"] = not st.session_state["wiedza_menu_otwarte"]
+
+
+def _wybierz_dzial_wiedzy(nazwa_dzialu: str) -> None:
+    _przelacz_strone("wiedza")
+    st.session_state["wiedza_menu_otwarte"] = True
+    st.session_state["wiedza_dzial"] = nazwa_dzialu
 
 
 def _pobierz_tematy(klasa_nazwa: str, dzial_nazwa: str) -> list[str]:
@@ -240,13 +262,29 @@ with st.sidebar:
         on_click=_przelacz_strone,
         args=("os_domki",),
     )
+
+    strzalka = "▾" if st.session_state["wiedza_menu_otwarte"] else "▸"
     st.button(
-        "📚 Wiedza",
+        f"📚 Wiedza {strzalka}",
         use_container_width=True,
         type="primary" if st.session_state["strona"] == "wiedza" else "secondary",
-        on_click=_przelacz_strone,
-        args=("wiedza",),
+        on_click=_klik_wiedza,
     )
+
+    if st.session_state["wiedza_menu_otwarte"]:
+        for nazwa_dzialu in DZIALY_MENU_WIEDZY:
+            aktywny_dzial = (
+                st.session_state["strona"] == "wiedza"
+                and st.session_state["wiedza_dzial"] == nazwa_dzialu
+            )
+            st.button(
+                f"↳ {nazwa_dzialu}",
+                key=f"wiedza_dzial_{nazwa_dzialu}",
+                use_container_width=True,
+                type="primary" if aktywny_dzial else "secondary",
+                on_click=_wybierz_dzial_wiedzy,
+                args=(nazwa_dzialu,),
+            )
 
 strona = st.session_state["strona"]
 
@@ -272,7 +310,7 @@ elif strona == "os_domki":
 elif strona == "wiedza":
     try:
         import wiedza
-        wiedza.pokaz_wiedze()
+        wiedza.pokaz_wiedze(st.session_state.get("wiedza_dzial"))
     except ImportError:
         st.title("📚 Wiedza")
         st.info("Utwórz plik `wiedza.py` z funkcją `pokaz_wiedze()`, aby uruchomić tę zakładkę.")
