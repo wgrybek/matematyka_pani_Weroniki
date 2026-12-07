@@ -788,16 +788,25 @@ def pokaz_wiedze(wybrany_dzial: str | None = None) -> None:
     c_prev, c_next, c_all, c_reset, c_status = st.columns([1.1, 1.3, 1.1, 1, 1.4])
     with c_prev:
         if st.button("← Poprzedni", disabled=(etap <= 1 and not pokaz_wszystkie_kroki), use_container_width=True):
-            st.session_state.wiedza_pokaz_calosc = False
-            st.session_state.wiedza_krok_postep = max(1, etap - 1)
+            if pokaz_wszystkie_kroki:
+                st.session_state.wiedza_pokaz_calosc = False
+                st.session_state.wiedza_krok_postep = liczba_krokow
+            else:
+                st.session_state.wiedza_krok_postep = max(1, etap - 1)
             st.rerun()
     with c_next:
-        etap_po_klik = min(maks_etap, etap + 1)
-        etykieta_next = "Wynik i sprawdzenie →" if etap == liczba_krokow else "Następny krok →"
-        if st.button(etykieta_next, type="primary", disabled=(etap >= maks_etap and not pokaz_wszystkie_kroki), use_container_width=True):
-            st.session_state.wiedza_pokaz_calosc = False
-            st.session_state.wiedza_krok_postep = etap_po_klik
-            st.rerun()
+        if pokaz_wszystkie_kroki:
+            if st.button("Następny krok →", type="primary", use_container_width=True):
+                st.session_state.wiedza_pokaz_calosc = False
+                st.session_state.wiedza_krok_postep = 1
+                st.rerun()
+        else:
+            etap_po_klik = min(maks_etap, etap + 1)
+            etykieta_next = "Wynik i sprawdzenie →" if etap == liczba_krokow else "Następny krok →"
+            if st.button(etykieta_next, type="primary", disabled=(etap >= maks_etap), use_container_width=True):
+                st.session_state.wiedza_pokaz_calosc = False
+                st.session_state.wiedza_krok_postep = etap_po_klik
+                st.rerun()
     with c_all:
         if st.button("Pokaż całość", disabled=pokaz_wszystkie_kroki, use_container_width=True):
             st.session_state.wiedza_pokaz_calosc = True
