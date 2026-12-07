@@ -444,17 +444,17 @@ _WAGA_HTML = r"""<!DOCTYPE html>
                 <div class="scale-stage">
                     <div id="toast-notification" class="toast">Limit 10 obiektów na szalce.</div>
 
-                    <!-- Podstawa stojaka, nieruchoma podziałka (co 100 g do 1 kg, ±90°) oraz czerwona wskazówka -->
+                    <!-- Podstawa stojaka z prostym słupkiem, nieruchoma podziałka (co 100 g do 1 kg, ±90°) oraz czerwona wskazówka -->
                     <svg class="stand-svg" viewBox="0 0 520 255">
                         <!-- Nieruchoma skala wachlarzowa co 100 g (od -1000 g do +1000 g, ±90°, co 9 deg) -->
                         <g id="dial-ticks" stroke="#111827" stroke-width="1.3"></g>
                         <path d="M 222 114 A 38 38 0 0 1 298 114" fill="none" stroke="#111827" stroke-width="2" />
 
-                        <!-- Podstawa i korpus stojaka -->
+                        <!-- Podstawa i prosty słupek stojaka -->
                         <g fill="#111827">
                             <rect x="204" y="236" width="112" height="8" rx="3" />
                             <rect x="216" y="228" width="88" height="7" rx="2" />
-                            <path d="M 232 228 Q 244 214 244 182 L 276 182 Q 276 214 288 228 Z" />
+                            <path d="M 232 228 Q 244 214 244 164 L 276 164 Q 276 214 288 228 Z" />
                         </g>
 
                         <!-- Prosta czerwona wskazówka od środka półkola (260, 114) do krawędzi łuku (260, 76) -->
@@ -462,11 +462,6 @@ _WAGA_HTML = r"""<!DOCTYPE html>
                             <line x1="260" y1="114" x2="260" y2="76" stroke="#b91c1c" stroke-width="2.5" stroke-linecap="round" />
                             <circle cx="260" cy="114" r="3.5" fill="#b91c1c" />
                         </g>
-
-                        <!-- Środkowy przegub na stojaku -->
-                        <circle cx="260" cy="164" r="24" fill="#111827" />
-                        <circle cx="260" cy="164" r="8" fill="#ffffff" />
-                        <circle cx="260" cy="164" r="4" fill="#111827" />
                     </svg>
 
                     <!-- Ruchoma belka z dwiema szalkami -->
