@@ -90,7 +90,7 @@ def _render_wiersz_siatki(
     return f"<div class='wiersz-caly'>{etykieta_html}{siatka_html}</div>"
 
 
-def _render_krok_html(krok: dict) -> str:
+def _render_krok_html(krok: dict, nr_kroku: int, aktywny: bool = False) -> str:
     wynik_html = _render_wiersz_siatki(
         krok.get("wynik_komorki", []),
         minus="",
@@ -111,8 +111,10 @@ def _render_krok_html(krok: dict) -> str:
             )
         )
 
+    aktywny_cls = " aktywny-krok" if aktywny else ""
     return f"""
-    <div class="krok-kolumna">
+    <div class="krok-kolumna{aktywny_cls}">
+        <div class="krok-etykieta">Krok {nr_kroku}</div>
         <div class="chmurka">{html.escape(krok["opis"])}</div>
         <div class="slupek-blok">
             {wynik_html}
@@ -145,16 +147,52 @@ def _render_sprawdzenie_mnozenie(wiersze: list[dict]) -> str:
     return "".join(html_rows)
 
 
-def _zbuduj_html_arkusza(dane: dict, dla_pdf: bool = False) -> str:
+def _zbuduj_html_arkusza(
+    dane: dict,
+    dla_pdf: bool = False,
+    widoczne_kroki: int | None = None,
+    pokaz_podsumowanie: bool = True,
+) -> str:
+    wszystkie_kroki = dane.get("kroki", [])
+    if dla_pdf or widoczne_kroki is None:
+        limit_krokow = len(wszystkie_kroki)
+    else:
+        limit_krokow = max(0, min(widoczne_kroki, len(wszystkie_kroki)))
+
     kroki_html = []
-    for idx, krok in enumerate(dane.get("kroki", [])):
-        kroki_html.append(_render_krok_html(krok))
-        if idx < len(dane.get("kroki", [])) - 1:
+    for idx in range(limit_krokow):
+        krok = wszystkie_kroki[idx]
+        jest_ostatni_widoczny = (not dla_pdf) and (idx == limit_krokow - 1)
+        kroki_html.append(_render_krok_html(krok, nr_kroku=idx + 1, aktywny=jest_ostatni_widoczny))
+        if idx < limit_krokow - 1:
             kroki_html.append("<div class='strzalka-krok'>➜</div>")
+
+    if not kroki_html:
+        kroki_sekcja_html = (
+            "<div class='pusty-start'>Kliknij <strong>„Następny krok”</strong>, "
+            "aby odsłonić pierwszy krok dzielenia pisemnego.</div>"
+        )
+    else:
+        kroki_sekcja_html = f"<div class='kroki-rzad'>{''.join(kroki_html)}</div>"
 
     mnozenie_html = _render_sprawdzenie_mnozenie(dane.get("sprawdzenie_mnozenie", []))
     margines_strony = "14mm 14mm 14mm 14mm" if dla_pdf else "0"
     wynik_tekst = dane.get("wynik_tekst", "Po wykonaniu dzielenia możemy zapisać wynik:")
+
+    if dla_pdf or pokaz_podsumowanie:
+        podsumowanie_html = f"""
+        <div class="wynik-tekst">{html.escape(wynik_tekst)}</div>
+        <div class="wynik-rownanie">{html.escape(dane["wynik_koncowy"])}</div>
+
+        <div class="sprawdzenie-wstep">{html.escape(dane["sprawdzenie_wstep"])}</div>
+        <div class="sprawdzenie-blok">
+            <div class="sprawdzenie-etykieta">Sprawdzenie:</div>
+            <div>{mnozenie_html}</div>
+        </div>
+        <div class="sprawdzenie-suma">{html.escape(dane["sprawdzenie_suma"])}</div>
+        """
+    else:
+        podsumowanie_html = ""
 
     return f"""<!DOCTYPE html>
 <html lang="pl">
@@ -194,6 +232,16 @@ def _zbuduj_html_arkusza(dane: dict, dla_pdf: bool = False) -> str:
         line-height: 1.4;
         margin: 0 0 18px 0;
     }}
+    .pusty-start {{
+        border: 1px dashed #9ca3af;
+        border-radius: 8px;
+        padding: 18px;
+        text-align: center;
+        font-size: 18px;
+        color: #4b5563;
+        background: #fafafa;
+        margin-bottom: 16px;
+    }}
     .kroki-rzad {{
         display: flex;
         flex-direction: row;
@@ -207,6 +255,22 @@ def _zbuduj_html_arkusza(dane: dict, dla_pdf: bool = False) -> str:
     .krok-kolumna {{
         flex: 1 1 0;
         min-width: 0;
+        border-radius: 10px;
+        padding: 4px;
+        transition: background-color 0.2s ease;
+    }}
+    .krok-kolumna.aktywny-krok {{
+        background: #f6fbf3;
+        box-shadow: inset 0 0 0 1px #c6dfc0;
+    }}
+    .krok-etykieta {{
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #4b5563;
+        margin-bottom: 6px;
+        padding-left: 4px;
     }}
     .chmurka {{
         background: #eef6e9;
@@ -221,7 +285,7 @@ def _zbuduj_html_arkusza(dane: dict, dla_pdf: bool = False) -> str:
     }}
     .strzalka-krok {{
         align-self: flex-start;
-        margin-top: 160px;
+        margin-top: 176px;
         font-size: 16px;
         color: #9ca3af;
         flex: 0 0 auto;
@@ -319,19 +383,8 @@ def _zbuduj_html_arkusza(dane: dict, dla_pdf: bool = False) -> str:
     <h1 class="tytul-strony">{html.escape(dane["tytul"])}</h1>
     <p class="wstep">{html.escape(dane["wstep"])}</p>
 
-    <div class="kroki-rzad">
-        {"".join(kroki_html)}
-    </div>
-
-    <div class="wynik-tekst">{html.escape(wynik_tekst)}</div>
-    <div class="wynik-rownanie">{html.escape(dane["wynik_koncowy"])}</div>
-
-    <div class="sprawdzenie-wstep">{html.escape(dane["sprawdzenie_wstep"])}</div>
-    <div class="sprawdzenie-blok">
-        <div class="sprawdzenie-etykieta">Sprawdzenie:</div>
-        <div>{mnozenie_html}</div>
-    </div>
-    <div class="sprawdzenie-suma">{html.escape(dane["sprawdzenie_suma"])}</div>
+    {kroki_sekcja_html}
+    {podsumowanie_html}
 </div>
 </body>
 </html>"""
@@ -400,12 +453,15 @@ def pokaz_wiedze(wybrany_dzial: str | None = None) -> None:
         st.session_state.wiedza_aktywny_temat = "dzielenie-pisemne"
     if "wiedza_ostatni_dzial_z_menu" not in st.session_state:
         st.session_state.wiedza_ostatni_dzial_z_menu = None
+    if "wiedza_krok_postep" not in st.session_state:
+        st.session_state.wiedza_krok_postep = 1
 
     if wybrany_dzial and wybrany_dzial != st.session_state.wiedza_ostatni_dzial_z_menu:
         st.session_state.wiedza_ostatni_dzial_z_menu = wybrany_dzial
         dopasowane = [t for t in wszystkie_tematy if t["dzial_nazwa"] == wybrany_dzial]
         if dopasowane:
             st.session_state.wiedza_aktywny_temat = dopasowane[0]["id"]
+            st.session_state.wiedza_krok_postep = 1
 
     tematy_w_dziale = (
         [t for t in wszystkie_tematy if t["dzial_nazwa"] == wybrany_dzial]
@@ -419,6 +475,7 @@ def pokaz_wiedze(wybrany_dzial: str | None = None) -> None:
     if aktywne_id not in {t["id"] for t in tematy_w_dziale}:
         aktywne_id = tematy_w_dziale[0]["id"]
         st.session_state.wiedza_aktywny_temat = aktywne_id
+        st.session_state.wiedza_krok_postep = 1
 
     col_wybor, col_pdf = st.columns([3, 1.1])
     with col_wybor:
@@ -429,10 +486,17 @@ def pokaz_wiedze(wybrany_dzial: str | None = None) -> None:
                 index=[t["id"] for t in tematy_w_dziale].index(aktywne_id),
                 format_func=lambda tid: mapa_tematow[tid]["tytul"],
             )
-            st.session_state.wiedza_aktywny_temat = wybrane_id
-            aktywne_id = wybrane_id
+            if wybrane_id != aktywne_id:
+                st.session_state.wiedza_aktywny_temat = wybrane_id
+                st.session_state.wiedza_krok_postep = 1
+                aktywne_id = wybrane_id
 
     dane = mapa_tematow[aktywne_id]
+    liczba_krokow = len(dane.get("kroki", []))
+    # Kroki 1..liczba_krokow to kolejne kroki algorytmu, a liczba_krokow + 1 to podsumowanie (wynik + sprawdzenie)
+    maks_etap = liczba_krokow + 1
+    etap = max(1, min(st.session_state.wiedza_krok_postep, maks_etap))
+    st.session_state.wiedza_krok_postep = etap
 
     with col_pdf:
         pdf_bytes = _wygeneruj_pdf_bytes(dane)
@@ -445,5 +509,39 @@ def pokaz_wiedze(wybrany_dzial: str | None = None) -> None:
                 use_container_width=True,
             )
 
-    html_arkusza = _zbuduj_html_arkusza(dane, dla_pdf=False)
-    st.components.v1.html(html_arkusza, height=820, scrolling=True)
+    c_prev, c_next, c_all, c_reset, c_status = st.columns([1.1, 1.3, 1.1, 1, 1.4])
+    with c_prev:
+        if st.button("← Poprzedni", disabled=(etap <= 1), use_container_width=True):
+            st.session_state.wiedza_krok_postep = max(1, etap - 1)
+            st.rerun()
+    with c_next:
+        etap_po_klik = min(maks_etap, etap + 1)
+        etykieta_next = "Wynik i sprawdzenie →" if etap == liczba_krokow else "Następny krok →"
+        if st.button(etykieta_next, type="primary", disabled=(etap >= maks_etap), use_container_width=True):
+            st.session_state.wiedza_krok_postep = etap_po_klik
+            st.rerun()
+    with c_all:
+        if st.button("Pokaż całość", disabled=(etap >= maks_etap), use_container_width=True):
+            st.session_state.wiedza_krok_postep = maks_etap
+            st.rerun()
+    with c_reset:
+        if st.button("Od nowa", use_container_width=True):
+            st.session_state.wiedza_krok_postep = 1
+            st.rerun()
+    with c_status:
+        if etap <= liczba_krokow:
+            opis_etapu = f"Krok {etap} z {liczba_krokow}"
+        else:
+            opis_etapu = "Pełny wynik i sprawdzenie"
+        st.markdown(f"<div style='padding-top: 7px; font-weight: 600;'>{opis_etapu}</div>", unsafe_allow_html=True)
+
+    widoczne_kroki = min(etap, liczba_krokow)
+    pokaz_podsumowanie = etap > liczba_krokow
+
+    html_arkusza = _zbuduj_html_arkusza(
+        dane,
+        dla_pdf=False,
+        widoczne_kroki=widoczne_kroki,
+        pokaz_podsumowanie=pokaz_podsumowanie,
+    )
+    st.components.v1.html(html_arkusza, height=840, scrolling=True)
