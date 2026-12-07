@@ -172,6 +172,9 @@ def _pokaz_generator() -> None:
             help="Dołącza odpowiedzi do zadań na dole karty pracy.",
         )
 
+    # miejsce na przyciski PDF — tuż nad podglądem (wypełniane niżej, gdy karta jest gotowa)
+    miejsce_pdf = st.container()
+
     kontekst_klucz = f"{klasa}::{dzial}::{tuple(wybrane_tematy)}::{liczba_zadan}::txt={dodaj_tekstowe}"
 
     if (
@@ -229,30 +232,37 @@ def _pokaz_generator() -> None:
         + (240 if pokaz_odpowiedzi else 0)
     )
 
-    st.iframe(html_podglad, height=height_px)
-
     pdf_kontekst = f"{kontekst_klucz}::odp={pokaz_odpowiedzi}"
-    if st.button("Przygotuj PDF karty pracy", use_container_width=True):
-        st.session_state["pdf_bytes"] = zbuduj_pdf_karty_pracy(
-            klasa=klasa,
-            dzial=dzial,
-            grupy=grupy,
-            pokaz_odpowiedzi=pokaz_odpowiedzi,
-            tematy_z_trescia=TEMATY_Z_TRESCIA,
-        )
-        st.session_state["pdf_kontekst"] = pdf_kontekst
+    with miejsce_pdf:
+        kol_pdf1, kol_pdf2 = st.columns(2)
+        with kol_pdf1:
+            if st.button("Przygotuj PDF karty pracy", use_container_width=True):
+                st.session_state["pdf_bytes"] = zbuduj_pdf_karty_pracy(
+                    klasa=klasa,
+                    dzial=dzial,
+                    grupy=grupy,
+                    pokaz_odpowiedzi=pokaz_odpowiedzi,
+                    tematy_z_trescia=TEMATY_Z_TRESCIA,
+                )
+                st.session_state["pdf_kontekst"] = pdf_kontekst
+        with kol_pdf2:
+            if (
+                st.session_state.get("pdf_bytes")
+                and st.session_state.get("pdf_kontekst") == pdf_kontekst
+            ):
+                nazwa_pliku = (
+                    f"karta_pracy_{klasa.lower().replace(' ', '_')}_{dzial.lower().replace(' ', '_')}.pdf"
+                )
+                st.download_button(
+                    label="Pobierz PDF karty pracy",
+                    data=st.session_state["pdf_bytes"],
+                    file_name=nazwa_pliku,
+                    mime="application/pdf",
+                    type="primary",
+                    use_container_width=True,
+                )
 
-    if st.session_state.get("pdf_bytes") and st.session_state.get("pdf_kontekst") == pdf_kontekst:
-        nazwa_pliku = (
-            f"karta_pracy_{klasa.lower().replace(' ', '_')}_{dzial.lower().replace(' ', '_')}.pdf"
-        )
-        st.download_button(
-            label="Pobierz PDF karty pracy",
-            data=st.session_state["pdf_bytes"],
-            file_name=nazwa_pliku,
-            mime="application/pdf",
-            use_container_width=True,
-        )
+    st.iframe(html_podglad, height=height_px)
 
 
 with st.sidebar:
@@ -328,5 +338,5 @@ elif strona == "wiedza":
         import wiedza
         wiedza.pokaz_wiedze(st.session_state.get("wiedza_dzial"))
     except ImportError:
-        st.title("📚 Wiedza")
+        st.title("Wiedza")
         st.info("Utwórz plik `wiedza.py` z funkcją `pokaz_wiedze()`, aby uruchomić tę zakładkę.")
