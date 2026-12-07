@@ -305,7 +305,7 @@ def _zbuduj_html_arkusza(
     }}
     body {{
         margin: 0;
-        padding: {"0" if dla_pdf else "6px"};
+        padding: {"0" if dla_pdf else "4px"};
         background: #ffffff;
         font-family: 'EB Garamond', Georgia, serif;
         color: #111827;
@@ -313,35 +313,35 @@ def _zbuduj_html_arkusza(
     .arkusz {{
         border: {"none" if dla_pdf else "1.5px solid #9ca3af"};
         border-radius: {"0" if dla_pdf else "6px"};
-        padding: {"0" if dla_pdf else "26px 24px 22px 24px"};
-        margin-top: {"0" if dla_pdf else "8px"};
+        padding: {"0" if dla_pdf else "14px 20px 12px 20px"};
+        margin-top: {"0" if dla_pdf else "4px"};
         background: #ffffff;
     }}
     .tytul-strony {{
-        font-size: 26px;
+        font-size: 23px;
         font-weight: 700;
-        margin: 0 0 8px 0;
-        padding-bottom: 8px;
-        border-bottom: 2px solid #111827;
+        margin: 0 0 5px 0;
+        padding-bottom: 5px;
+        border-bottom: 1.5px solid #111827;
     }}
     .wstep {{
-        font-size: 19px;
-        line-height: 1.4;
-        margin: 0 0 18px 0;
+        font-size: 17px;
+        line-height: 1.3;
+        margin: 0 0 10px 0;
     }}
     .interaktywny-uklad {{
         display: flex;
         flex-direction: row;
         align-items: flex-start;
         justify-content: space-between;
-        gap: 24px;
-        margin-bottom: 20px;
+        gap: 18px;
+        margin-bottom: 8px;
     }}
     .opisy-kolumna {{
-        flex: 1.25 1 0;
+        flex: 1.2 1 0;
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 6px;
     }}
     .krok-opis-karta {{
         border-radius: 14px;
@@ -352,28 +352,28 @@ def _zbuduj_html_arkusza(
         box-shadow: inset 0 0 0 1px #c6dfc0;
     }}
     .krok-naglowek {{
-        font-size: 13px;
+        font-size: 12px;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.04em;
         color: #4b5563;
-        margin-bottom: 4px;
+        margin-bottom: 3px;
         padding-left: 6px;
     }}
     .chmurka {{
         background: #eef6e9;
         border: 1px solid #c6dfc0;
-        border-radius: 18px;
-        padding: 10px 14px;
-        font-size: 15.5px;
-        line-height: 1.35;
+        border-radius: 16px;
+        padding: 8px 12px;
+        font-size: 14.5px;
+        line-height: 1.3;
     }}
     .chmurka-zapis-rzad {{
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 8px;
-        margin-top: 6px;
+        gap: 6px;
+        margin-top: 5px;
         margin-left: 4px;
     }}
     .chmurka-zapis,
@@ -381,9 +381,9 @@ def _zbuduj_html_arkusza(
         display: inline-block;
         background: #f8fafc;
         border: 1px solid #cbd5e1;
-        border-radius: 14px;
-        padding: 5px 12px;
-        font-size: 16px;
+        border-radius: 12px;
+        padding: 4px 10px;
+        font-size: 15px;
         font-weight: 600;
         font-variant-numeric: tabular-nums;
     }}
@@ -400,16 +400,16 @@ def _zbuduj_html_arkusza(
         display: flex;
         flex-direction: column;
         align-items: center;
-        padding: 14px 12px;
+        padding: 10px 12px;
         border: 1px solid #e5e7eb;
         border-radius: 12px;
         background: #fcfcfd;
     }}
     .dzialanie-tytul {{
-        font-size: 14px;
+        font-size: 13.5px;
         font-weight: 700;
         color: #374151;
-        margin-bottom: 14px;
+        margin-bottom: 8px;
     }}
     .kroki-rzad {{
         display: flex;
@@ -437,8 +437,8 @@ def _zbuduj_html_arkusza(
         display: flex;
         flex-direction: column;
         align-items: center;
-        font-size: 22px;
-        line-height: 1.32;
+        font-size: 19.5px;
+        line-height: 1.18;
         font-variant-numeric: tabular-nums;
         width: 100%;
     }}
@@ -449,11 +449,11 @@ def _zbuduj_html_arkusza(
         width: 100%;
     }}
     .etykieta-slot {{
-        width: 86px;
-        flex: 0 0 86px;
-        padding-right: 8px;
-        font-size: 12px;
-        line-height: 1.1;
+        width: 82px;
+        flex: 0 0 82px;
+        padding-right: 6px;
+        font-size: 11.5px;
+        line-height: 1.05;
         color: #0284c7;
         font-weight: 600;
         text-align: right;
@@ -487,30 +487,30 @@ def _zbuduj_html_arkusza(
         border-bottom: 1.5px solid #111827;
     }}
     .wynik-tekst {{
-        font-size: 19px;
-        margin: 14px 0 8px 0;
+        font-size: 17px;
+        margin: 10px 0 4px 0;
     }}
     .wynik-rownanie {{
         text-align: center;
-        font-size: 21px;
-        margin: 10px 0 18px 0;
+        font-size: 19px;
+        margin: 6px 0 12px 0;
     }}
     .sprawdzenie-wstep {{
-        font-size: 19px;
-        margin: 14px 0 10px 0;
+        font-size: 17px;
+        margin: 8px 0 6px 0;
     }}
     .sprawdzenie-blok {{
         display: flex;
         justify-content: center;
         align-items: flex-start;
         gap: 14px;
-        font-size: 20px;
-        line-height: 1.28;
-        margin: 8px 0 12px 0;
+        font-size: 18px;
+        line-height: 1.22;
+        margin: 6px 0 8px 0;
         font-variant-numeric: tabular-nums;
     }}
     .sprawdzenie-etykieta {{
-        font-size: 19px;
+        font-size: 17px;
         padding-top: 2px;
     }}
     .spr-slupek {{
@@ -543,8 +543,8 @@ def _zbuduj_html_arkusza(
     }}
     .sprawdzenie-suma {{
         text-align: center;
-        font-size: 20px;
-        margin-top: 8px;
+        font-size: 18px;
+        margin-top: 6px;
     }}
 </style>
 </head>
@@ -651,15 +651,14 @@ def pokaz_wiedze(wybrany_dzial: str | None = None) -> None:
         """
         <style>
         div[data-testid="stHorizontalBlock"] .stButton > button {
-            padding-top: 0.45rem;
-            padding-bottom: 0.45rem;
-            line-height: 1.35;
+            padding-top: 0.35rem;
+            padding-bottom: 0.35rem;
+            line-height: 1.25;
         }
         </style>
         """,
         unsafe_allow_html=True,
     )
-    st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
 
     col_wybor, col_pdf = st.columns([3, 1.1])
     with col_wybor:
@@ -716,7 +715,7 @@ def pokaz_wiedze(wybrany_dzial: str | None = None) -> None:
             opis_etapu = f"Krok {etap} z {liczba_krokow}"
         else:
             opis_etapu = "Pełny wynik i sprawdzenie"
-        st.markdown(f"<div style='padding-top: 7px; font-weight: 600;'>{opis_etapu}</div>", unsafe_allow_html=True)
+        st.markdown(f"<div style='padding-top: 6px; font-weight: 600;'>{opis_etapu}</div>", unsafe_allow_html=True)
 
     aktywny_krok_idx = min(etap - 1, max(0, liczba_krokow - 1))
     pokaz_podsumowanie = etap > liczba_krokow
@@ -727,4 +726,4 @@ def pokaz_wiedze(wybrany_dzial: str | None = None) -> None:
         aktywny_krok_idx=aktywny_krok_idx,
         pokaz_podsumowanie=pokaz_podsumowanie,
     )
-    st.components.v1.html(html_arkusza, height=840, scrolling=True)
+    st.components.v1.html(html_arkusza, height=560, scrolling=True)
