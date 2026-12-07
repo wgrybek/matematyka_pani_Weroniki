@@ -1,75 +1,615 @@
-DZIAL = {
-    "nr": "1",
-    "nazwa": "Liczby i działania",
-    "tematy": [
-        {
-            "id": "dzielenie-pisemne",
-            "nr": "1.1",
-            "tytul": "Dzielenie pisemne",
-            "wstep": (
-                "Poniżej pokazano, jak sposobem pisemnym obliczamy wynik dzielenia 958 : 4."
-            ),
-            "nazwa_pliku_pdf": "dzielenie_pisemne_958_przez_4.pdf",
-            # Kolumny cyfr: [0]=setki (9), [1]=dziesiątki (5), [2]=jedności (8), [3]=" : ", [4]=dzielnik (4)
-            "kroki": [
-                {
-                    "opis": (
-                        "Pierwsza cyfra to 9. W liczbie 9 liczba 4 mieści się 2 razy, "
-                        "więc zapisujemy 2 nad pierwszą cyfrą dzielnej. Od 9 odejmujemy "
-                        "wynik mnożenia 2 · 4."
-                    ),
-                    "wynik_komorki": ["2", "", "", "", ""],
-                    "wiersze": [
-                        {"minus": "", "komorki": ["9", "5", "8", " : ", "4"], "podkreslony": False},
-                        {"minus": "−", "komorki": ["8", "", "", "", ""], "podkreslony": True},
-                        {"minus": "", "komorki": ["1", "", "", "", ""], "podkreslony": False},
-                    ],
-                },
-                {
-                    "opis": (
-                        "Do wyniku odejmowania dopisujemy kolejną cyfrę dzielnej. "
-                        "W otrzymanej liczbie 15 liczba 4 mieści się 3 razy. "
-                        "Zapisujemy 3 jako kolejną cyfrę wyniku. Od 15 odejmujemy "
-                        "wynik mnożenia 3 · 4."
-                    ),
-                    "wynik_komorki": ["2", "3", "", "", ""],
-                    "wiersze": [
-                        {"minus": "", "komorki": ["9", "5", "8", " : ", "4"], "podkreslony": False},
-                        {"minus": "−", "komorki": ["8", "", "", "", ""], "podkreslony": True},
-                        {"minus": "", "komorki": ["1", "5", "", "", ""], "podkreslony": False},
-                        {"minus": "−", "komorki": ["1", "2", "", "", ""], "podkreslony": True},
-                        {"minus": "", "komorki": ["", "3", "", "", ""], "podkreslony": False},
-                    ],
-                },
-                {
-                    "opis": (
-                        "Do wyniku odejmowania dopisujemy kolejną cyfrę dzielnej. "
-                        "W otrzymanej liczbie 38 liczba 4 mieści się 9 razy. "
-                        "Zapisujemy 9 jako kolejną cyfrę wyniku. Od 38 odejmujemy "
-                        "wynik mnożenia 9 · 4."
-                    ),
-                    "wynik_komorki": ["2", "3", "9", "", ""],
-                    "etykieta_wyniku": "wynik dzielenia",
-                    "wiersze": [
-                        {"minus": "", "komorki": ["9", "5", "8", " : ", "4"], "podkreslony": False},
-                        {"minus": "−", "komorki": ["8", "", "", "", ""], "podkreslony": True},
-                        {"minus": "", "komorki": ["1", "5", "", "", ""], "podkreslony": False},
-                        {"minus": "−", "komorki": ["1", "2", "", "", ""], "podkreslony": True},
-                        {"minus": "", "komorki": ["", "3", "8", "", ""], "podkreslony": False},
-                        {"minus": "−", "komorki": ["", "3", "6", "", ""], "podkreslony": True},
-                        {"minus": "", "komorki": ["", "", "2", "", ""], "podkreslony": False, "etykieta_reszty": "reszta"},
-                    ],
-                },
-            ],
-            "wynik_tekst": "Po wykonaniu dzielenia możemy zapisać wynik:",
-            "wynik_koncowy": "958 : 4 = 239 r 2",
-            "sprawdzenie_wstep": "Warto na koniec sprawdzić poprawność obliczeń.",
-            "sprawdzenie_mnozenie": [
-                {"minus": "", "komorki": ["", "2", "3", "9"], "podkreslony": False},
-                {"minus": "·", "komorki": ["", "", "", "4"], "podkreslony": True},
-                {"minus": "", "komorki": ["", "9", "5", "6"], "podkreslony": False},
-            ],
-            "sprawdzenie_suma": "956 + 2 = 958",
-        }
-    ],
-}
+from io import BytesIO
+from pathlib import Path
+import html
+import streamlit as st
+
+from . import liczby_i_dzialania, ulamki_zwykle, jednostki_masy, os_liczbowa
+
+try:
+    from weasyprint import HTML
+    _WEASYPRINT_AVAILABLE = True
+except Exception:
+    _WEASYPRINT_AVAILABLE = False
+
+try:
+    from reportlab.lib.pagesizes import A4
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
+    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    _REPORTLAB_AVAILABLE = True
+except Exception:
+    _REPORTLAB_AVAILABLE = False
+
+
+MODULY_DZIALOW = [
+    liczby_i_dzialania.DZIAL,
+    ulamki_zwykle.DZIAL,
+    jednostki_masy.DZIAL,
+    os_liczbowa.DZIAL,
+]
+
+# 5 kolumn: [0]=setki, [1]=dziesiątki, [2]=jedności, [3]=" : ", [4]=dzielnik
+COL_WIDTHS = ["1.1em", "1.1em", "1.1em", "1.45em", "1.1em"]
+
+
+def _pobierz_wszystkie_tematy() -> list[dict]:
+    tematy = []
+    for dzial in MODULY_DZIALOW:
+        for t in dzial.get("tematy", []):
+            tematy.append({
+                **t,
+                "dzial_nr": dzial["nr"],
+                "dzial_nazwa": dzial["nazwa"],
+            })
+    return tematy
+
+
+def _render_wiersz_siatki(
+    komorki: list[str],
+    minus: str = "",
+    podkreslony: bool = False,
+    kreska_pelna: bool = False,
+    etykieta_lewa: str = "",
+) -> str:
+    etykieta_html = (
+        f"<div class='etykieta-slot'>{html.escape(etykieta_lewa)} ➜</div>"
+        if etykieta_lewa
+        else "<div class='etykieta-slot'></div>"
+    )
+
+    minus_html = (
+        f"<span class='siatka-minus'>{html.escape(minus)}</span>"
+        if minus
+        else "<span class='siatka-minus pusty'></span>"
+    )
+
+    pierwsza_niepusta = -1
+    ostatnia_niepusta = -1
+    if podkreslony:
+        for i, val in enumerate(komorki):
+            if val.strip():
+                if pierwsza_niepusta == -1:
+                    pierwsza_niepusta = i
+                ostatnia_niepusta = i
+
+    cells = []
+    for idx in range(len(COL_WIDTHS)):
+        val = komorki[idx] if idx < len(komorki) else ""
+        w = COL_WIDTHS[idx]
+        pod_cls = ""
+        if podkreslony and pierwsza_niepusta <= idx <= ostatnia_niepusta:
+            pod_cls = " kreska-dol"
+        cells.append(
+            f"<span class='siatka-kom{pod_cls}' style='width:{w};'>{html.escape(val)}</span>"
+        )
+
+    pelna_cls = " kreska-pelna" if kreska_pelna else ""
+    siatka_html = f"<div class='siatka-wiersz{pelna_cls}'>{minus_html}{''.join(cells)}</div>"
+
+    return f"<div class='wiersz-caly'>{etykieta_html}{siatka_html}</div>"
+
+
+def _render_pojedynczy_slupek(krok: dict) -> str:
+    wynik_html = _render_wiersz_siatki(
+        krok.get("wynik_komorki", []),
+        minus="",
+        podkreslony=False,
+        kreska_pelna=True,
+        etykieta_lewa=krok.get("etykieta_wyniku", ""),
+    )
+
+    wiersze_html = []
+    for w_obj in krok.get("wiersze", []):
+        wiersze_html.append(
+            _render_wiersz_siatki(
+                w_obj.get("komorki", []),
+                minus=w_obj.get("minus", ""),
+                podkreslony=bool(w_obj.get("podkreslony")),
+                kreska_pelna=False,
+                etykieta_lewa=w_obj.get("etykieta_reszty", ""),
+            )
+        )
+
+    return f"""
+    <div class="slupek-blok">
+        {wynik_html}
+        {"".join(wiersze_html)}
+    </div>
+    """
+
+
+def _render_krok_kolumna_pdf(krok: dict, nr_kroku: int) -> str:
+    return f"""
+    <div class="krok-kolumna">
+        <div class="chmurka"><strong>Krok {nr_kroku}.</strong> {html.escape(krok["opis"])}</div>
+        {_render_pojedynczy_slupek(krok)}
+    </div>
+    """
+
+
+def _render_sprawdzenie_mnozenie(wiersze: list[dict]) -> str:
+    widths = ["1.15em", "1.15em", "1.15em"]
+    html_rows = []
+    for w_obj in wiersze:
+        komorki = w_obj.get("komorki", [])
+        minus = w_obj.get("minus", "")
+        minus_html = (
+            f"<span class='spr-znak'>{html.escape(minus)}</span>"
+            if minus
+            else "<span class='spr-znak pusty'></span>"
+        )
+        widoczne = komorki[1:] if len(komorki) > 3 else komorki
+        pod_cls = " spr-podkreslony" if w_obj.get("podkreslony") else ""
+        cells = []
+        for idx in range(3):
+            val = widoczne[idx] if idx < len(widoczne) else ""
+            w = widths[idx]
+            cells.append(
+                f"<span class='spr-cyfra' style='width:{w};'>{html.escape(val)}</span>"
+            )
+        html_rows.append(
+            f"<div class='spr-wiersz{pod_cls}'>{minus_html}{''.join(cells)}</div>"
+        )
+    return f"<div class='spr-slupek'>{''.join(html_rows)}</div>"
+
+
+def _zbuduj_html_arkusza(
+    dane: dict,
+    dla_pdf: bool = False,
+    aktywny_krok_idx: int = 0,
+    pokaz_podsumowanie: bool = True,
+) -> str:
+    wszystkie_kroki = dane.get("kroki", [])
+    mnozenie_html = _render_sprawdzenie_mnozenie(dane.get("sprawdzenie_mnozenie", []))
+    margines_strony = "14mm 14mm 14mm 14mm" if dla_pdf else "0"
+    wynik_tekst = dane.get("wynik_tekst", "Po wykonaniu dzielenia możemy zapisać wynik:")
+
+    if dla_pdf:
+        kroki_pdf_html = []
+        for idx, krok in enumerate(wszystkie_kroki):
+            kroki_pdf_html.append(_render_krok_kolumna_pdf(krok, nr_kroku=idx + 1))
+            if idx < len(wszystkie_kroki) - 1:
+                kroki_pdf_html.append("<div class='strzalka-krok'>➜</div>")
+        sekcja_glowna_html = f"<div class='kroki-rzad'>{''.join(kroki_pdf_html)}</div>"
+    else:
+        idx_safe = max(0, min(aktywny_krok_idx, max(0, len(wszystkie_kroki) - 1)))
+        krok_biezacy = wszystkie_kroki[idx_safe] if wszystkie_kroki else None
+
+        historia_items = []
+        for i in range(idx_safe + 1):
+            k_item = wszystkie_kroki[i]
+            biez_cls = " aktywny-opis" if i == idx_safe else ""
+            historia_items.append(
+                f"<div class='krok-opis-karta{biez_cls}'>"
+                f"<div class='krok-naglowek'>Krok {i + 1}</div>"
+                f"<div class='chmurka'>{html.escape(k_item['opis'])}</div>"
+                f"</div>"
+            )
+
+        slupek_html = _render_pojedynczy_slupek(krok_biezacy) if krok_biezacy else ""
+        sekcja_glowna_html = f"""
+        <div class="interaktywny-uklad">
+            <div class="opisy-kolumna">
+                {"".join(historia_items)}
+            </div>
+            <div class="dzialanie-kolumna">
+                <div class="dzialanie-tytul">Dzielenie pisemne (krok {idx_safe + 1} z {len(wszystkie_kroki)})</div>
+                {slupek_html}
+            </div>
+        </div>
+        """
+
+    if dla_pdf or pokaz_podsumowanie:
+        podsumowanie_html = f"""
+        <div class="wynik-tekst">{html.escape(wynik_tekst)}</div>
+        <div class="wynik-rownanie">{html.escape(dane["wynik_koncowy"])}</div>
+
+        <div class="sprawdzenie-wstep">{html.escape(dane["sprawdzenie_wstep"])}</div>
+        <div class="sprawdzenie-blok">
+            <div class="sprawdzenie-etykieta">Sprawdzenie:</div>
+            <div>{mnozenie_html}</div>
+        </div>
+        <div class="sprawdzenie-suma">{html.escape(dane["sprawdzenie_suma"])}</div>
+        """
+    else:
+        podsumowanie_html = ""
+
+    return f"""<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+    @page {{
+        size: A4;
+        margin: {margines_strony};
+    }}
+    * {{
+        box-sizing: border-box;
+    }}
+    body {{
+        margin: 0;
+        padding: {"0" if dla_pdf else "4px"};
+        background: #ffffff;
+        font-family: 'EB Garamond', Georgia, serif;
+        color: #111827;
+    }}
+    .arkusz {{
+        border: {"none" if dla_pdf else "1.5px solid #9ca3af"};
+        border-radius: {"0" if dla_pdf else "6px"};
+        padding: {"0" if dla_pdf else "20px 24px"};
+        background: #ffffff;
+    }}
+    .tytul-strony {{
+        font-size: 26px;
+        font-weight: 700;
+        margin: 0 0 8px 0;
+        padding-bottom: 8px;
+        border-bottom: 2px solid #111827;
+    }}
+    .wstep {{
+        font-size: 19px;
+        line-height: 1.4;
+        margin: 0 0 18px 0;
+    }}
+    .interaktywny-uklad {{
+        display: flex;
+        flex-direction: row;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 20px;
+    }}
+    .opisy-kolumna {{
+        flex: 1.25 1 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }}
+    .krok-opis-karta {{
+        border-radius: 14px;
+        padding: 4px 6px;
+        opacity: 0.78;
+    }}
+    .krok-opis-karta.aktywny-opis {{
+        opacity: 1;
+        background: #f6fbf3;
+        box-shadow: inset 0 0 0 1px #c6dfc0;
+    }}
+    .krok-naglowek {{
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #4b5563;
+        margin-bottom: 4px;
+        padding-left: 6px;
+    }}
+    .chmurka {{
+        background: #eef6e9;
+        border: 1px solid #c6dfc0;
+        border-radius: 18px;
+        padding: 10px 14px;
+        font-size: 15.5px;
+        line-height: 1.35;
+    }}
+    .dzialanie-kolumna {{
+        flex: 1 1 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 14px 12px;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        background: #fcfcfd;
+    }}
+    .dzialanie-tytul {{
+        font-size: 14px;
+        font-weight: 700;
+        color: #374151;
+        margin-bottom: 14px;
+    }}
+    .kroki-rzad {{
+        display: flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 6px;
+        margin-bottom: 22px;
+        width: 100%;
+    }}
+    .krok-kolumna {{
+        flex: 1 1 0;
+        min-width: 0;
+    }}
+    .strzalka-krok {{
+        align-self: flex-start;
+        margin-top: 90px;
+        font-size: 16px;
+        color: #9ca3af;
+        flex: 0 0 auto;
+        padding: 0 2px;
+    }}
+    .slupek-blok {{
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        font-size: 22px;
+        line-height: 1.32;
+        font-variant-numeric: tabular-nums;
+        width: 100%;
+    }}
+    .wiersz-caly {{
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+    }}
+    .etykieta-slot {{
+        width: 86px;
+        flex: 0 0 86px;
+        padding-right: 8px;
+        font-size: 12px;
+        line-height: 1.1;
+        color: #0284c7;
+        font-weight: 600;
+        text-align: right;
+        white-space: nowrap;
+    }}
+    .siatka-wiersz {{
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-start;
+    }}
+    .siatka-wiersz.kreska-pelna {{
+        border-bottom: 1.5px solid #111827;
+    }}
+    .siatka-minus {{
+        display: inline-block;
+        width: 0.72em;
+        margin-left: -0.72em;
+        text-align: right;
+        padding-right: 2px;
+    }}
+    .siatka-minus.pusty {{
+        width: 0;
+        margin-left: 0;
+        padding-right: 0;
+    }}
+    .siatka-kom {{
+        display: inline-block;
+        text-align: center;
+    }}
+    .siatka-kom.kreska-dol {{
+        border-bottom: 1.5px solid #111827;
+    }}
+    .wynik-tekst {{
+        font-size: 19px;
+        margin: 14px 0 8px 0;
+    }}
+    .wynik-rownanie {{
+        text-align: center;
+        font-size: 21px;
+        margin: 10px 0 18px 0;
+    }}
+    .sprawdzenie-wstep {{
+        font-size: 19px;
+        margin: 14px 0 10px 0;
+    }}
+    .sprawdzenie-blok {{
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        gap: 14px;
+        font-size: 20px;
+        line-height: 1.28;
+        margin: 8px 0 12px 0;
+        font-variant-numeric: tabular-nums;
+    }}
+    .sprawdzenie-etykieta {{
+        font-size: 19px;
+        padding-top: 2px;
+    }}
+    .spr-slupek {{
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+    }}
+    .spr-wiersz {{
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+    }}
+    .spr-wiersz.spr-podkreslony {{
+        border-bottom: 1.5px solid #111827;
+        padding-bottom: 1px;
+        margin-bottom: 2px;
+    }}
+    .spr-znak {{
+        display: inline-block;
+        width: 0.8em;
+        text-align: center;
+        margin-right: 2px;
+    }}
+    .spr-znak.pusty {{
+        visibility: hidden;
+    }}
+    .spr-cyfra {{
+        display: inline-block;
+        text-align: center;
+    }}
+    .sprawdzenie-suma {{
+        text-align: center;
+        font-size: 20px;
+        margin-top: 8px;
+    }}
+</style>
+</head>
+<body>
+<div class="arkusz">
+    <h1 class="tytul-strony">{html.escape(dane["tytul"])}</h1>
+    <p class="wstep">{html.escape(dane["wstep"])}</p>
+
+    {sekcja_glowna_html}
+    {podsumowanie_html}
+</div>
+</body>
+</html>"""
+
+
+def _znajdz_czcionke_ttf() -> str | None:
+    kandydaci = [
+        "/usr/share/fonts/truetype/ebgaramond/EBGaramond-Regular.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf",
+    ]
+    for sciezka in kandydaci:
+        if Path(sciezka).exists():
+            return sciezka
+    return None
+
+
+def _wygeneruj_pdf_bytes(dane: dict) -> bytes | None:
+    if _WEASYPRINT_AVAILABLE:
+        try:
+            return HTML(string=_zbuduj_html_arkusza(dane, dla_pdf=True)).write_pdf()
+        except Exception:
+            pass
+
+    if _REPORTLAB_AVAILABLE:
+        buffer = BytesIO()
+        doc = SimpleDocTemplate(buffer, pagesize=A4, leftMargin=45, rightMargin=45, topMargin=45, bottomMargin=45)
+        styles = getSampleStyleSheet()
+
+        font_path = _znajdz_czcionke_ttf()
+        font_name = "Times-Roman"
+        if font_path:
+            try:
+                pdfmetrics.registerFont(TTFont("CustomSerif", font_path))
+                font_name = "CustomSerif"
+            except Exception:
+                font_name = "Times-Roman"
+
+        tytul_style = ParagraphStyle("Tytul", parent=styles["Heading1"], fontName=font_name, fontSize=18, leading=22, spaceAfter=8)
+        tekst_style = ParagraphStyle("Tekst", parent=styles["Normal"], fontName=font_name, fontSize=12, leading=16, spaceAfter=6)
+
+        story = [
+            Paragraph(html.escape(dane["tytul"]), tytul_style),
+            Paragraph(html.escape(dane["wstep"]), tekst_style),
+            Spacer(1, 6),
+        ]
+        for idx, krok in enumerate(dane.get("kroki", []), start=1):
+            story.append(Paragraph(f"<b>Krok {idx}:</b> {html.escape(krok['opis'])}", tekst_style))
+            story.append(Spacer(1, 4))
+
+        story.append(Paragraph(f"<b>Wynik:</b> {html.escape(dane['wynik_koncowy'])}", tekst_style))
+        story.append(Paragraph(html.escape(dane["sprawdzenie_wstep"]), tekst_style))
+        story.append(Paragraph(html.escape(dane["sprawdzenie_suma"]), tekst_style))
+
+        doc.build(story)
+        return buffer.getvalue()
+
+    return None
+
+
+def pokaz_wiedze(wybrany_dzial: str | None = None) -> None:
+    wszystkie_tematy = _pobierz_wszystkie_tematy()
+    mapa_tematow = {t["id"]: t for t in wszystkie_tematy}
+
+    if "wiedza_aktywny_temat" not in st.session_state:
+        st.session_state.wiedza_aktywny_temat = "dzielenie-pisemne"
+    if "wiedza_ostatni_dzial_z_menu" not in st.session_state:
+        st.session_state.wiedza_ostatni_dzial_z_menu = None
+    if "wiedza_krok_postep" not in st.session_state:
+        st.session_state.wiedza_krok_postep = 1
+
+    if wybrany_dzial and wybrany_dzial != st.session_state.wiedza_ostatni_dzial_z_menu:
+        st.session_state.wiedza_ostatni_dzial_z_menu = wybrany_dzial
+        dopasowane = [t for t in wszystkie_tematy if t["dzial_nazwa"] == wybrany_dzial]
+        if dopasowane:
+            st.session_state.wiedza_aktywny_temat = dopasowane[0]["id"]
+            st.session_state.wiedza_krok_postep = 1
+
+    tematy_w_dziale = (
+        [t for t in wszystkie_tematy if t["dzial_nazwa"] == wybrany_dzial]
+        if wybrany_dzial
+        else wszystkie_tematy
+    )
+    if not tematy_w_dziale:
+        tematy_w_dziale = wszystkie_tematy
+
+    aktywne_id = st.session_state.wiedza_aktywny_temat
+    if aktywne_id not in {t["id"] for t in tematy_w_dziale}:
+        aktywne_id = tematy_w_dziale[0]["id"]
+        st.session_state.wiedza_aktywny_temat = aktywne_id
+        st.session_state.wiedza_krok_postep = 1
+
+    col_wybor, col_pdf = st.columns([3, 1.1])
+    with col_wybor:
+        if len(tematy_w_dziale) > 1:
+            wybrane_id = st.selectbox(
+                "Temat",
+                options=[t["id"] for t in tematy_w_dziale],
+                index=[t["id"] for t in tematy_w_dziale].index(aktywne_id),
+                format_func=lambda tid: mapa_tematow[tid]["tytul"],
+            )
+            if wybrane_id != aktywne_id:
+                st.session_state.wiedza_aktywny_temat = wybrane_id
+                st.session_state.wiedza_krok_postep = 1
+                aktywne_id = wybrane_id
+
+    dane = mapa_tematow[aktywne_id]
+    liczba_krokow = len(dane.get("kroki", []))
+    maks_etap = liczba_krokow + 1
+    etap = max(1, min(st.session_state.wiedza_krok_postep, maks_etap))
+    st.session_state.wiedza_krok_postep = etap
+
+    with col_pdf:
+        pdf_bytes = _wygeneruj_pdf_bytes(dane)
+        if pdf_bytes:
+            st.download_button(
+                label="Pobierz PDF",
+                data=pdf_bytes,
+                file_name=dane["nazwa_pliku_pdf"],
+                mime="application/pdf",
+                use_container_width=True,
+            )
+
+    c_prev, c_next, c_all, c_reset, c_status = st.columns([1.1, 1.3, 1.1, 1, 1.4])
+    with c_prev:
+        if st.button("← Poprzedni", disabled=(etap <= 1), use_container_width=True):
+            st.session_state.wiedza_krok_postep = max(1, etap - 1)
+            st.rerun()
+    with c_next:
+        etap_po_klik = min(maks_etap, etap + 1)
+        etykieta_next = "Wynik i sprawdzenie →" if etap == liczba_krokow else "Następny krok →"
+        if st.button(etykieta_next, type="primary", disabled=(etap >= maks_etap), use_container_width=True):
+            st.session_state.wiedza_krok_postep = etap_po_klik
+            st.rerun()
+    with c_all:
+        if st.button("Pokaż całość", disabled=(etap >= maks_etap), use_container_width=True):
+            st.session_state.wiedza_krok_postep = maks_etap
+            st.rerun()
+    with c_reset:
+        if st.button("Od nowa", use_container_width=True):
+            st.session_state.wiedza_krok_postep = 1
+            st.rerun()
+    with c_status:
+        if etap <= liczba_krokow:
+            opis_etapu = f"Krok {etap} z {liczba_krokow}"
+        else:
+            opis_etapu = "Pełny wynik i sprawdzenie"
+        st.markdown(f"<div style='padding-top: 7px; font-weight: 600;'>{opis_etapu}</div>", unsafe_allow_html=True)
+
+    aktywny_krok_idx = min(etap - 1, max(0, liczba_krokow - 1))
+    pokaz_podsumowanie = etap > liczba_krokow
+
+    html_arkusza = _zbuduj_html_arkusza(
+        dane,
+        dla_pdf=False,
+        aktywny_krok_idx=aktywny_krok_idx,
+        pokaz_podsumowanie=pokaz_podsumowanie,
+    )
+    st.components.v1.html(html_arkusza, height=840, scrolling=True)
