@@ -1,6 +1,7 @@
 from io import BytesIO
 from pathlib import Path
 import html
+import re
 import streamlit as st
 
 from . import liczby_i_dzialania, ulamki_zwykle, jednostki_masy, os_liczbowa
@@ -43,6 +44,24 @@ def _pobierz_wszystkie_tematy() -> list[dict]:
                 "dzial_nazwa": dzial["nazwa"],
             })
     return tematy
+
+
+def _formatuj_opis_kroku(opis: str, zapis: dict | None) -> str:
+    esc_opis = html.escape(opis)
+    if not zapis:
+        return esc_opis
+
+    wynik = str(zapis.get("wynik", "")).strip()
+    dzielnik = str(zapis.get("dzielnik", "")).strip()
+    if not wynik or not dzielnik:
+        return esc_opis
+
+    wzorzec = re.compile(rf"\b{re.escape(wynik)}\s*·\s*{re.escape(dzielnik)}\b")
+    zastapienie = (
+        f"<span class='kolor-zielony'>{html.escape(wynik)}</span> "
+        f"· {html.escape(dzielnik)}"
+    )
+    return wzorzec.sub(zastapienie, esc_opis)
 
 
 def _render_wiersz_siatki(
@@ -142,19 +161,20 @@ def _render_chmurke_zapisu(zapis: dict | None) -> str:
     dzielnik = html.escape(str(zapis.get("dzielnik", "")))
     wynik = html.escape(str(zapis.get("wynik", "")))
     reszta = html.escape(str(zapis.get("reszta", "")))
-    iloczyn = html.escape(str(zapis.get("iloczyn_tekst", "")))
+    iloczyn = str(zapis.get("iloczyn_tekst", "")).strip()
 
     iloczyn_html = ""
     if iloczyn:
         parts = [p.strip() for p in iloczyn.split("=")]
         if len(parts) == 2:
+            lewa_html = _formatuj_opis_kroku(parts[0], zapis)
             iloczyn_html = (
                 f"<span class='chmurka-iloczyn'>"
-                f"{html.escape(parts[0])} = <span class='kolor-czerwony'>{html.escape(parts[1])}</span>"
+                f"{lewa_html} = <span class='kolor-czerwony'>{html.escape(parts[1])}</span>"
                 f"</span>"
             )
         else:
-            iloczyn_html = f"<span class='chmurka-iloczyn'>{iloczyn}</span>"
+            iloczyn_html = f"<span class='chmurka-iloczyn'>{_formatuj_opis_kroku(iloczyn, zapis)}</span>"
 
     return (
         f"<div class='chmurka-zapis-rzad'>"
@@ -170,9 +190,10 @@ def _render_chmurke_zapisu(zapis: dict | None) -> str:
 
 def _render_krok_kolumna_pdf(krok: dict, nr_kroku: int) -> str:
     zapis_html = _render_chmurke_zapisu(krok.get("zapis_czastkowy"))
+    opis_html = _formatuj_opis_kroku(krok["opis"], krok.get("zapis_czastkowy"))
     return f"""
     <div class="krok-kolumna">
-        <div class="chmurka"><strong>Krok {nr_kroku}.</strong> {html.escape(krok["opis"])}</div>
+        <div class="chmurka"><strong>Krok {nr_kroku}.</strong> {opis_html}</div>
         {zapis_html}
         {_render_pojedynczy_slupek(krok, podswietl_aktywne=False)}
     </div>
@@ -232,10 +253,11 @@ def _zbuduj_html_arkusza(
             k_item = wszystkie_kroki[i]
             biez_cls = " aktywny-opis" if i == idx_safe else ""
             zapis_html = _render_chmurke_zapisu(k_item.get("zapis_czastkowy"))
+            opis_html = _formatuj_opis_kroku(k_item["opis"], k_item.get("zapis_czastkowy"))
             historia_items.append(
                 f"<div class='krok-opis-karta{biez_cls}'>"
                 f"<div class='krok-naglowek'>Krok {i + 1}</div>"
-                f"<div class='chmurka'>{html.escape(k_item['opis'])}</div>"
+                f"<div class='chmurka'>{opis_html}</div>"
                 f"{zapis_html}"
                 f"</div>"
             )
@@ -372,10 +394,6 @@ def _zbuduj_html_arkusza(
     }}
     .kolor-czerwony {{
         color: #dc2626;
-        font-weight: 700;
-    }}
-    .kolor-niebieski {{
-        color: #0284c7;
         font-weight: 700;
     }}
     .dzialanie-kolumna {{
