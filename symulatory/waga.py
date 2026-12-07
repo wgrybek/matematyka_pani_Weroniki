@@ -256,12 +256,48 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             color: #ffffff;
         }
 
+        /* Okienko różnicy wag */
+        .diff-box {
+            margin-top: 12px;
+            background: #f9fafb;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .diff-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #4b5563;
+        }
+
+        .diff-main {
+            font-family: 'EB Garamond', Georgia, serif;
+            font-size: 22px;
+            font-weight: 700;
+            color: #111827;
+            line-height: 1.15;
+        }
+
+        .diff-sub {
+            font-size: 12px;
+            font-weight: 600;
+            color: #4b5563;
+        }
+
         .actions-row {
             display: flex;
             justify-content: space-between;
             gap: 8px;
             flex-wrap: wrap;
-            margin-top: 14px;
+            margin-top: 12px;
             padding-top: 12px;
             border-top: 1px solid #e5e7eb;
         }
@@ -503,6 +539,15 @@ _WAGA_HTML = r"""<!DOCTYPE html>
                     </div>
                 </div>
 
+                <!-- Okienko z różnicą wag -->
+                <div class="diff-box">
+                    <div>
+                        <div class="diff-label">Różnica wag</div>
+                        <div id="diff-value" class="diff-main">0 g</div>
+                    </div>
+                    <div id="diff-status" class="diff-sub">Szalki w równowadze</div>
+                </div>
+
                 <div class="actions-row">
                     <button class="btn" onclick="clearPan('left')">Wyczyść lewą</button>
                     <button class="btn" onclick="resetScale()">Wyczyść obie</button>
@@ -645,6 +690,15 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             return panItems.reduce((sum, entry) => sum + entry.item.massGrams, 0);
         }
 
+        function formatMassWithKg(grams) {
+            if (grams >= 1000) {
+                const kg = Math.floor(grams / 1000);
+                const rem = grams % 1000;
+                return rem > 0 ? `${grams} g (${kg} kg ${rem} g)` : `${grams} g (${kg} kg)`;
+            }
+            return `${grams} g`;
+        }
+
         function renderPanItems(side, items) {
             const container = document.getElementById(`${side}-pan-items`);
             container.innerHTML = '';
@@ -662,6 +716,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             const leftGrams = getTotalMassGrams(leftPan);
             const rightGrams = getTotalMassGrams(rightPan);
             const diffGrams = rightGrams - leftGrams;
+            const absDiff = Math.abs(diffGrams);
 
             renderPanItems('left', leftPan);
             renderPanItems('right', rightPan);
@@ -672,6 +727,18 @@ _WAGA_HTML = r"""<!DOCTYPE html>
 
             document.getElementById('beam-assembly').style.transform = `rotate(${beamAngle}deg)`;
             document.getElementById('scale-pointer').style.transform = `rotate(${pointerAngle}deg)`;
+
+            const diffValueEl = document.getElementById('diff-value');
+            const diffStatusEl = document.getElementById('diff-status');
+            diffValueEl.innerText = formatMassWithKg(absDiff);
+
+            if (absDiff === 0) {
+                diffStatusEl.innerText = 'Szalki w równowadze';
+            } else if (diffGrams < 0) {
+                diffStatusEl.innerText = `Lewa szalka cięższa (L: ${leftGrams} g · P: ${rightGrams} g)`;
+            } else {
+                diffStatusEl.innerText = `Prawa szalka cięższa (L: ${leftGrams} g · P: ${rightGrams} g)`;
+            }
         }
 
         function showToast(msg) {
@@ -807,4 +874,4 @@ def pokaz_symulator() -> None:
         """,
         unsafe_allow_html=True,
     )
-    components.html(_WAGA_HTML, height=645, scrolling=True)
+    components.html(_WAGA_HTML, height=700, scrolling=True)
