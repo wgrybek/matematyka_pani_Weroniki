@@ -172,9 +172,9 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             z-index: 2;
         }
 
-        /* Obrotowa wskazówka (środek obrotu: 260, 156) */
+        /* Prosta czerwona wskazówka zaczynająca się na środku półkola (260, 104) */
         .pointer-group {
-            transform-origin: 260px 156px;
+            transform-origin: 260px 104px;
             transition: transform 0.55s cubic-bezier(0.34, 1.2, 0.64, 1);
         }
 
@@ -444,7 +444,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
                 <div class="scale-stage">
                     <div id="toast-notification" class="toast">Limit 10 obiektów na szalce.</div>
 
-                    <!-- Podstawa stojaka oraz nieruchoma podziałka -->
+                    <!-- Podstawa stojaka, nieruchoma podziałka oraz prosta czerwona wskazówka w obrębie półkola -->
                     <svg class="stand-svg" viewBox="0 0 520 245">
                         <!-- Nieruchoma skala wachlarzowa nad środkiem -->
                         <g id="dial-ticks" stroke="#111827" stroke-width="1.3"></g>
@@ -457,11 +457,10 @@ _WAGA_HTML = r"""<!DOCTYPE html>
                             <path d="M 232 218 Q 244 204 244 174 L 276 174 Q 276 204 288 218 Z" />
                         </g>
 
-                        <!-- Ruchoma wskazówka-strzałka z okrągłą nasadą -->
+                        <!-- Prosta czerwona wskazówka od środka półkola (260, 104) do krawędzi łuku (260, 66) -->
                         <g id="scale-pointer" class="pointer-group">
-                            <line x1="260" y1="156" x2="260" y2="44" stroke="#111827" stroke-width="3" stroke-linecap="round" />
-                            <polyline points="249,54 260,41 271,54" fill="none" stroke="#111827" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-                            <circle cx="260" cy="156" r="6" fill="#111827" />
+                            <line x1="260" y1="104" x2="260" y2="66" stroke="#b91c1c" stroke-width="2.5" stroke-linecap="round" />
+                            <circle cx="260" cy="104" r="3.5" fill="#b91c1c" />
                         </g>
 
                         <!-- Środkowy przegub na stojaku -->
