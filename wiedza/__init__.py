@@ -51,7 +51,9 @@ def _render_wiersz_siatki(
     podkreslony: bool = False,
     kreska_pelna: bool = False,
     etykieta_lewa: str = "",
+    aktywne_komorki_kolor: dict[int, str] | None = None,
 ) -> str:
+    aktywne_komorki_kolor = aktywne_komorki_kolor or {}
     etykieta_html = (
         f"<div class='etykieta-slot'>{html.escape(etykieta_lewa)} ➜</div>"
         if etykieta_lewa
@@ -77,11 +79,12 @@ def _render_wiersz_siatki(
     for idx in range(len(COL_WIDTHS)):
         val = komorki[idx] if idx < len(komorki) else ""
         w = COL_WIDTHS[idx]
-        pod_cls = ""
-        if podkreslony and pierwsza_niepusta <= idx <= ostatnia_niepusta:
-            pod_cls = " kreska-dol"
+        pod_cls = " kreska-dol" if (podkreslony and pierwsza_niepusta <= idx <= ostatnia_niepusta) else ""
+        kolor_cls = ""
+        if val.strip() and idx in aktywne_komorki_kolor:
+            kolor_cls = f" {aktywne_komorki_kolor[idx]}"
         cells.append(
-            f"<span class='siatka-kom{pod_cls}' style='width:{w};'>{html.escape(val)}</span>"
+            f"<span class='siatka-kom{pod_cls}{kolor_cls}' style='width:{w};'>{html.escape(val)}</span>"
         )
 
     pelna_cls = " kreska-pelna" if kreska_pelna else ""
@@ -90,24 +93,37 @@ def _render_wiersz_siatki(
     return f"<div class='wiersz-caly'>{etykieta_html}{siatka_html}</div>"
 
 
-def _render_pojedynczy_slupek(krok: dict) -> str:
+def _render_pojedynczy_slupek(krok: dict, podswietl_aktywne: bool = True) -> str:
+    wynik_aktywny_idx = krok.get("wynik_aktywny_idx") if podswietl_aktywne else None
+    wynik_kolory = {wynik_aktywny_idx: "kolor-zielony"} if wynik_aktywny_idx is not None else {}
+
     wynik_html = _render_wiersz_siatki(
         krok.get("wynik_komorki", []),
         minus="",
         podkreslony=False,
         kreska_pelna=True,
         etykieta_lewa=krok.get("etykieta_wyniku", ""),
+        aktywne_komorki_kolor=wynik_kolory,
     )
 
+    odjemna_wiersz_idx = krok.get("odjemna_wiersz_idx") if podswietl_aktywne else None
     wiersze_html = []
-    for w_obj in krok.get("wiersze", []):
+    for w_idx, w_obj in enumerate(krok.get("wiersze", [])):
+        komorki = w_obj.get("komorki", [])
+        odjemna_kolory: dict[int, str] = {}
+        if odjemna_wiersz_idx is not None and w_idx == odjemna_wiersz_idx:
+            for c_idx, c_val in enumerate(komorki):
+                if c_val.strip():
+                    odjemna_kolory[c_idx] = "kolor-czerwony"
+
         wiersze_html.append(
             _render_wiersz_siatki(
-                w_obj.get("komorki", []),
+                komorki,
                 minus=w_obj.get("minus", ""),
                 podkreslony=bool(w_obj.get("podkreslony")),
                 kreska_pelna=False,
                 etykieta_lewa=w_obj.get("etykieta_reszty", ""),
+                aktywne_komorki_kolor=odjemna_kolory,
             )
         )
 
@@ -126,13 +142,29 @@ def _render_chmurke_zapisu(zapis: dict | None) -> str:
     dzielnik = html.escape(str(zapis.get("dzielnik", "")))
     wynik = html.escape(str(zapis.get("wynik", "")))
     reszta = html.escape(str(zapis.get("reszta", "")))
+    iloczyn = html.escape(str(zapis.get("iloczyn_tekst", "")))
+
+    iloczyn_html = ""
+    if iloczyn:
+        parts = [p.strip() for p in iloczyn.split("=")]
+        if len(parts) == 2:
+            iloczyn_html = (
+                f"<span class='chmurka-iloczyn'>"
+                f"{html.escape(parts[0])} = <span class='kolor-czerwony'>{html.escape(parts[1])}</span>"
+                f"</span>"
+            )
+        else:
+            iloczyn_html = f"<span class='chmurka-iloczyn'>{iloczyn}</span>"
 
     return (
-        f"<div class='chmurka-zapis'>"
+        f"<div class='chmurka-zapis-rzad'>"
+        f"<span class='chmurka-zapis'>"
         f"{dzielna} : {dzielnik} = "
         f"<span class='kolor-zielony'>{wynik}</span> "
         f"<span class='kolor-niebieski'>reszta</span> "
         f"<span class='kolor-czerwony'>{reszta}</span>"
+        f"</span>"
+        f"{iloczyn_html}"
         f"</div>"
     )
 
@@ -143,7 +175,7 @@ def _render_krok_kolumna_pdf(krok: dict, nr_kroku: int) -> str:
     <div class="krok-kolumna">
         <div class="chmurka"><strong>Krok {nr_kroku}.</strong> {html.escape(krok["opis"])}</div>
         {zapis_html}
-        {_render_pojedynczy_slupek(krok)}
+        {_render_pojedynczy_slupek(krok, podswietl_aktywne=False)}
     </div>
     """
 
@@ -209,7 +241,7 @@ def _zbuduj_html_arkusza(
                 f"</div>"
             )
 
-        slupek_html = _render_pojedynczy_slupek(krok_biezacy) if krok_biezacy else ""
+        slupek_html = _render_pojedynczy_slupek(krok_biezacy, podswietl_aktywne=True) if krok_biezacy else ""
         sekcja_glowna_html = f"""
         <div class="interaktywny-uklad">
             <div class="opisy-kolumna">
@@ -292,7 +324,7 @@ def _zbuduj_html_arkusza(
     .krok-opis-karta {{
         border-radius: 14px;
         padding: 4px 6px;
-        opacity: 0.78;
+        opacity: 0.82;
     }}
     .krok-opis-karta.aktywny-opis {{
         opacity: 1;
@@ -316,10 +348,17 @@ def _zbuduj_html_arkusza(
         font-size: 15.5px;
         line-height: 1.35;
     }}
-    .chmurka-zapis {{
-        display: inline-block;
+    .chmurka-zapis-rzad {{
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
         margin-top: 6px;
         margin-left: 4px;
+    }}
+    .chmurka-zapis,
+    .chmurka-iloczyn {{
+        display: inline-block;
         background: #f8fafc;
         border: 1px solid #cbd5e1;
         border-radius: 14px;
