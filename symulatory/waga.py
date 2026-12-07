@@ -200,7 +200,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
 
         .pan-zone {
             position: absolute;
-            top: 0;
+            top: -10px;
             width: 184px;
             height: 132px;
             display: flex;
@@ -224,13 +224,13 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             outline: 2px dashed #111827;
         }
 
-        /* Stos po 2 obiekty na piętro (maks. 5 pięter = 10 obiektów) */
+        /* Stos po 2 obiekty na piętro (maks. 5 pięter = 10 obiektów), lekko uniesiony nad szalką */
         .pan-items {
             width: 100%;
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 3px 5px;
-            padding: 0 4px 4px;
+            padding: 0 4px 14px;
             align-content: end;
         }
 
