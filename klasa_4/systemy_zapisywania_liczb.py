@@ -291,7 +291,6 @@ def cyfry_w_systemie_dziesietnym(uzyte: set[str] | None = None):
     if uzyte is None:
         uzyte = cyfry_w_systemie_dziesietnym._uzyte
 
-    liczba = random.randint(1024, 98765)
     pozycje = [
         (0, "jedności"),
         (1, "dziesiątek"),
@@ -300,6 +299,8 @@ def cyfry_w_systemie_dziesietnym(uzyte: set[str] | None = None):
         (4, "dziesiątek tysięcy"),
     ]
     idx, nazwa = random.choice(pozycje)
+    # liczba musi mieć tyle cyfr, żeby pytana pozycja istniała
+    liczba = random.randint(10000 if idx == 4 else 1024, 98765)
     s = str(liczba)
     cyfra = s[-1 - idx]
     return {
