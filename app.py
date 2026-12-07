@@ -263,9 +263,8 @@ with st.sidebar:
         args=("os_domki",),
     )
 
-    strzalka = "▾" if st.session_state["wiedza_menu_otwarte"] else "▸"
     st.button(
-        f"📚 Wiedza {strzalka}",
+        "📚 Wiedza",
         use_container_width=True,
         type="primary" if st.session_state["strona"] == "wiedza" else "secondary",
         on_click=_klik_wiedza,
@@ -278,14 +277,13 @@ with st.sidebar:
                 and st.session_state["wiedza_dzial"] == nazwa_dzialu
             )
             st.button(
-                f"↳ {nazwa_dzialu}",
+                nazwa_dzialu,
                 key=f"wiedza_dzial_{nazwa_dzialu}",
                 use_container_width=True,
                 type="primary" if aktywny_dzial else "secondary",
                 on_click=_wybierz_dzial_wiedzy,
                 args=(nazwa_dzialu,),
             )
-
 strona = st.session_state["strona"]
 
 if strona == "generator":
