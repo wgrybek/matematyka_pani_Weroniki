@@ -52,10 +52,10 @@ _WAGA_HTML = r"""<!DOCTYPE html>
 
         .mode-group {
             display: inline-flex;
-            border: 1px solid #9ca3af;
+            border: 1px solid #111827;
             border-radius: 6px;
             overflow: hidden;
-            background: #f9fafb;
+            background: #ffffff;
         }
 
         .mode-btn {
@@ -64,7 +64,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             padding: 7px 14px;
             font-size: 13px;
             font-weight: 600;
-            color: #374151;
+            color: #111827;
             cursor: pointer;
         }
 
@@ -76,7 +76,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
         .quiz-box {
             display: none;
             background: #f9fafb;
-            border: 1px solid #9ca3af;
+            border: 1px solid #111827;
             border-left: 4px solid #111827;
             border-radius: 6px;
             padding: 12px 16px;
@@ -108,7 +108,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
 
         .quiz-desc {
             font-size: 14px;
-            color: #1f2937;
+            color: #111827;
             margin: 0;
         }
 
@@ -128,11 +128,11 @@ _WAGA_HTML = r"""<!DOCTYPE html>
 
         .scale-stage {
             position: relative;
-            min-height: 330px;
-            background: #f9fafb;
+            min-height: 340px;
+            background: #ffffff;
             border: 1px solid #d1d5db;
             border-radius: 6px;
-            padding: 20px 14px 16px;
+            padding: 16px 12px 18px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -159,114 +159,43 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             opacity: 1;
         }
 
-        .dial-wrap {
-            position: absolute;
-            top: 12px;
-            pointer-events: none;
-        }
-
-        .pillar-wrap {
+        /* Stojak wagi wzorowany na rysunku */
+        .stand-svg {
             position: absolute;
             bottom: 12px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            z-index: 1;
-        }
-
-        .pillar-stem {
-            width: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 170px;
             height: 155px;
-            background: #4b5563;
-            border-radius: 3px 3px 0 0;
+            pointer-events: none;
+            z-index: 2;
         }
 
-        .pillar-base {
-            width: 156px;
-            height: 16px;
-            background: #111827;
-            border-radius: 4px;
-        }
-
-        .beam-container {
-            width: 100%;
-            max-width: 500px;
+        /* Obrotowa belka z podziałką, wskazówką i przegubami */
+        .beam-assembly {
             position: relative;
+            width: 100%;
+            max-width: 520px;
+            height: 190px;
             z-index: 10;
-            margin-top: 78px;
-            transform-origin: 50% 6px;
+            margin-bottom: 52px;
+            transform-origin: 50% 138px;
             transition: transform 0.55s cubic-bezier(0.34, 1.2, 0.64, 1);
         }
 
-        .beam-bar {
+        .beam-svg {
+            position: absolute;
+            inset: 0;
             width: 100%;
-            height: 8px;
-            background: #111827;
-            border-radius: 999px;
-            position: relative;
-        }
-
-        .needle {
-            position: absolute;
-            left: 50%;
-            bottom: 4px;
-            width: 3px;
-            height: 54px;
-            margin-left: -1.5px;
-            background: #b91c1c;
-            transform-origin: 50% 100%;
-            transition: transform 0.55s cubic-bezier(0.34, 1.2, 0.64, 1);
-        }
-
-        .needle::after {
-            content: "";
-            position: absolute;
-            top: -8px;
-            left: -4.5px;
-            border-left: 6px solid transparent;
-            border-right: 6px solid transparent;
-            border-bottom: 9px solid #b91c1c;
-        }
-
-        .pivot-pin {
-            position: absolute;
-            left: 50%;
-            top: 50%;
-            width: 16px;
-            height: 16px;
-            margin-left: -8px;
-            margin-top: -8px;
-            background: #ffffff;
-            border: 3px solid #111827;
-            border-radius: 50%;
-            z-index: 20;
-        }
-
-        .pans-row {
-            width: 100%;
-            display: flex;
-            justify-content: space-between;
-            position: absolute;
-            bottom: 10px;
-            left: 0;
-            right: 0;
-            padding: 0 6px;
+            height: 100%;
             pointer-events: none;
         }
 
-        .pan-assembly {
-            width: 195px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            pointer-events: auto;
-            transform-origin: 50% 100%;
-            transition: transform 0.55s cubic-bezier(0.34, 1.2, 0.64, 1);
-        }
-
-        .drop-zone {
-            width: 100%;
-            min-height: 132px;
+        .pan-zone {
+            position: absolute;
+            top: 0;
+            width: 178px;
+            height: 112px;
             display: flex;
             flex-direction: column;
             justify-content: flex-end;
@@ -275,62 +204,49 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             transition: background-color 0.2s ease, outline 0.2s ease;
         }
 
-        .drop-zone.drag-over {
+        .pan-zone.left {
+            left: 2px;
+        }
+
+        .pan-zone.right {
+            right: 2px;
+        }
+
+        .pan-zone.drag-over {
             background: rgba(17, 24, 39, 0.06);
             outline: 2px dashed #111827;
         }
 
         .pan-items {
             width: 100%;
-            min-height: 44px;
-            max-height: 102px;
+            max-height: 98px;
             overflow-y: auto;
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
             align-items: flex-end;
-            gap: 5px;
-            padding-bottom: 6px;
+            gap: 4px;
+            padding: 2px 4px 4px;
         }
 
         .placed-chip {
             display: inline-flex;
             align-items: center;
-            gap: 5px;
-            padding: 3px 8px;
-            border-radius: 5px;
-            border: 1px solid #6b7280;
+            gap: 4px;
+            padding: 2px 7px;
+            border-radius: 4px;
+            border: 1px solid #111827;
             background: #ffffff;
-            font-size: 12px;
-            font-weight: 600;
+            font-size: 11px;
+            font-weight: 700;
             color: #111827;
             cursor: pointer;
+            line-height: 1.2;
         }
 
         .placed-chip:hover {
-            background: #fee2e2;
-            border-color: #b91c1c;
-        }
-
-        .shelf {
-            width: 100%;
-            height: 24px;
-            background: #e5e7eb;
-            border: 1.5px solid #111827;
-            border-radius: 4px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
-        }
-
-        .shelf-post {
-            width: 8px;
-            height: 12px;
-            background: #374151;
+            background: #111827;
+            color: #ffffff;
         }
 
         .actions-row {
@@ -344,7 +260,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
         }
 
         .btn {
-            border: 1px solid #9ca3af;
+            border: 1px solid #111827;
             background: #ffffff;
             color: #111827;
             border-radius: 6px;
@@ -355,12 +271,8 @@ _WAGA_HTML = r"""<!DOCTYPE html>
         }
 
         .btn:hover {
-            background: #f3f4f6;
-        }
-
-        .btn-reset {
-            border-color: #111827;
-            background: #f9fafb;
+            background: #111827;
+            color: #ffffff;
         }
 
         .library-title {
@@ -380,9 +292,9 @@ _WAGA_HTML = r"""<!DOCTYPE html>
         }
 
         .tab-btn {
-            border: 1px solid #d1d5db;
-            background: #f9fafb;
-            color: #374151;
+            border: 1px solid #9ca3af;
+            background: #ffffff;
+            color: #111827;
             border-radius: 5px;
             padding: 5px 10px;
             font-size: 12px;
@@ -408,7 +320,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             border: 1px solid #d1d5db;
             border-radius: 6px;
             padding: 8px;
-            background: #f9fafb;
+            background: #ffffff;
             text-align: center;
             cursor: grab;
             display: flex;
@@ -418,7 +330,6 @@ _WAGA_HTML = r"""<!DOCTYPE html>
 
         .item-card:hover {
             border-color: #111827;
-            background: #ffffff;
         }
 
         .item-icon {
@@ -434,7 +345,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
 
         .item-sub {
             font-size: 10px;
-            color: #6b7280;
+            color: #4b5563;
             margin-top: 1px;
         }
 
@@ -448,7 +359,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
 
         .add-btn {
             flex: 1;
-            border: 1px solid #9ca3af;
+            border: 1px solid #111827;
             background: #ffffff;
             color: #111827;
             border-radius: 4px;
@@ -461,7 +372,6 @@ _WAGA_HTML = r"""<!DOCTYPE html>
         .add-btn:hover {
             background: #111827;
             color: #ffffff;
-            border-color: #111827;
         }
 
         .hint-box {
@@ -469,13 +379,12 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             padding-top: 12px;
             border-top: 1px solid #e5e7eb;
             font-size: 12px;
-            color: #374151;
+            color: #111827;
         }
 
         .hint-title {
             font-weight: 700;
             margin-bottom: 6px;
-            color: #111827;
         }
 
         .hint-grid {
@@ -486,7 +395,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
 
         .hint-cell {
             background: #f9fafb;
-            border: 1px solid #e5e7eb;
+            border: 1px solid #d1d5db;
             border-radius: 5px;
             padding: 5px 8px;
         }
@@ -498,8 +407,8 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             .items-grid {
                 grid-template-columns: repeat(2, 1fr);
             }
-            .pan-assembly {
-                width: 140px;
+            .pan-zone {
+                width: 128px;
             }
         }
     </style>
@@ -528,57 +437,70 @@ _WAGA_HTML = r"""<!DOCTYPE html>
                 <div class="scale-stage">
                     <div id="toast-notification" class="toast">Limit 10 obiektów na szalce.</div>
 
-                    <div class="dial-wrap">
-                        <svg width="128" height="54" viewBox="0 0 120 55">
-                            <path d="M 15 50 A 45 45 0 0 1 105 50" fill="none" stroke="#9ca3af" stroke-width="4" stroke-linecap="round"/>
-                            <line x1="60" y1="6" x2="60" y2="18" stroke="#16a34a" stroke-width="3" stroke-linecap="round"/>
-                            <line x1="38" y1="14" x2="42" y2="22" stroke="#9ca3af" stroke-width="1.5"/>
-                            <line x1="82" y1="14" x2="78" y2="22" stroke="#9ca3af" stroke-width="1.5"/>
+                    <!-- Podstawa i korpus stojaka (stałe) -->
+                    <svg class="stand-svg" viewBox="0 0 180 160" fill="#111827">
+                        <!-- Podstawa stopniowana -->
+                        <rect x="34" y="144" width="112" height="8" rx="3" />
+                        <rect x="46" y="136" width="88" height="7" rx="2" />
+                        <path d="M 62 136 Q 74 122 74 96 L 106 96 Q 106 122 118 136 Z" />
+                        <!-- Główny przegub środkowy na stojaku -->
+                        <circle cx="90" cy="82" r="24" />
+                        <circle cx="90" cy="82" r="8" fill="#ffffff" />
+                        <circle cx="90" cy="82" r="4" fill="#111827" />
+                    </svg>
+
+                    <!-- Ruchoma belka z podziałką, strzałką i dwiema szalkami -->
+                    <div id="beam-assembly" class="beam-assembly">
+                        <svg class="beam-svg" viewBox="0 0 520 190">
+                            <!-- Skala wachlarzowa nad środkiem -->
+                            <g id="dial-ticks" stroke="#111827" stroke-width="1.3"></g>
+                            <path d="M 222 86 A 38 38 0 0 1 298 86" fill="none" stroke="#111827" stroke-width="2" />
+
+                            <!-- Wskazówka pionowa skierowana w górę -->
+                            <line x1="260" y1="138" x2="260" y2="32" stroke="#111827" stroke-width="2.5" />
+                            <polygon points="260,25 256.5,35 263.5,35" fill="#111827" />
+
+                            <!-- Główna pozioma belka -->
+                            <rect x="86" y="133" width="348" height="10" rx="5" fill="#111827" />
+
+                            <!-- Lewy wspornik i szalka -->
+                            <rect x="86" y="114" width="10" height="22" fill="#111827" />
+                            <polygon points="66,114 116,114 110,121 72,121" fill="#111827" />
+                            <path d="M 10 100 L 172 100 L 166 109 L 18 109 Z" fill="#111827" />
+                            <circle cx="91" cy="138" r="13" fill="#111827" />
+                            <circle cx="91" cy="138" r="5" fill="#ffffff" />
+
+                            <!-- Prawy wspornik i szalka -->
+                            <rect x="424" y="114" width="10" height="22" fill="#111827" />
+                            <polygon points="404,114 454,114 448,121 410,121" fill="#111827" />
+                            <path d="M 348 100 L 510 100 L 502 109 L 354 109 Z" fill="#111827" />
+                            <circle cx="429" cy="138" r="13" fill="#111827" />
+                            <circle cx="429" cy="138" r="5" fill="#ffffff" />
                         </svg>
-                    </div>
 
-                    <div class="pillar-wrap">
-                        <div class="pillar-stem"></div>
-                        <div class="pillar-base"></div>
-                    </div>
-
-                    <div id="scale-beam" class="beam-container">
-                        <div class="beam-bar">
-                            <div id="scale-needle" class="needle"></div>
-                            <div class="pivot-pin"></div>
+                        <!-- Strefa upuszczania i obiektów na lewej szalce -->
+                        <div id="left-drop-zone"
+                             class="pan-zone left"
+                             ondragover="handleDragOver(event)"
+                             ondragleave="handleDragLeave(event)"
+                             ondrop="handleDrop(event, 'left')">
+                            <div id="left-pan-items" class="pan-items"></div>
                         </div>
 
-                        <div class="pans-row">
-                            <div id="left-pan-assembly" class="pan-assembly">
-                                <div id="left-drop-zone"
-                                     class="drop-zone"
-                                     ondragover="handleDragOver(event)"
-                                     ondragleave="handleDragLeave(event)"
-                                     ondrop="handleDrop(event, 'left')">
-                                    <div id="left-pan-items" class="pan-items"></div>
-                                    <div class="shelf">Lewa</div>
-                                    <div class="shelf-post"></div>
-                                </div>
-                            </div>
-
-                            <div id="right-pan-assembly" class="pan-assembly">
-                                <div id="right-drop-zone"
-                                     class="drop-zone"
-                                     ondragover="handleDragOver(event)"
-                                     ondragleave="handleDragLeave(event)"
-                                     ondrop="handleDrop(event, 'right')">
-                                    <div id="right-pan-items" class="pan-items"></div>
-                                    <div class="shelf">Prawa</div>
-                                    <div class="shelf-post"></div>
-                                </div>
-                            </div>
+                        <!-- Strefa upuszczania i obiektów na prawej szalce -->
+                        <div id="right-drop-zone"
+                             class="pan-zone right"
+                             ondragover="handleDragOver(event)"
+                             ondragleave="handleDragLeave(event)"
+                             ondrop="handleDrop(event, 'right')">
+                            <div id="right-pan-items" class="pan-items"></div>
                         </div>
                     </div>
                 </div>
 
                 <div class="actions-row">
                     <button class="btn" onclick="clearPan('left')">Wyczyść lewą</button>
-                    <button class="btn btn-reset" onclick="resetScale()">Wyczyść obie</button>
+                    <button class="btn" onclick="resetScale()">Wyczyść obie</button>
                     <button class="btn" onclick="clearPan('right')">Wyczyść prawą</button>
                 </div>
             </div>
@@ -682,6 +604,28 @@ _WAGA_HTML = r"""<!DOCTYPE html>
         let leftPan = [];
         let rightPan = [];
 
+        function drawDialTicks() {
+            const g = document.getElementById('dial-ticks');
+            const cx = 260;
+            const cy = 86;
+            const rIn = 31;
+            const rOut = 38;
+            for (let deg = -80; deg <= 80; deg += 10) {
+                const rad = (deg - 90) * Math.PI / 180;
+                const x1 = cx + rIn * Math.cos(rad);
+                const y1 = cy + rIn * Math.sin(rad);
+                const x2 = cx + rOut * Math.cos(rad);
+                const y2 = cy + rOut * Math.sin(rad);
+                const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                line.setAttribute("x1", x1.toFixed(1));
+                line.setAttribute("y1", y1.toFixed(1));
+                line.setAttribute("x2", x2.toFixed(1));
+                line.setAttribute("y2", y2.toFixed(1));
+                if (deg === 0) line.setAttribute("stroke-width", "2");
+                g.appendChild(line);
+            }
+        }
+
         function getTotalMassGrams(panItems) {
             return panItems.reduce((sum, entry) => sum + entry.item.massGrams, 0);
         }
@@ -707,15 +651,12 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             renderPanItems('left', leftPan);
             renderPanItems('right', rightPan);
 
-            const maxTiltAngle = 15;
+            const maxTiltAngle = 14;
             const sensitivity = 400;
             let angle = (diffGrams / sensitivity) * maxTiltAngle;
             angle = Math.max(-maxTiltAngle, Math.min(maxTiltAngle, angle));
 
-            document.getElementById('scale-beam').style.transform = `rotate(${angle}deg)`;
-            document.getElementById('scale-needle').style.transform = `rotate(${angle}deg)`;
-            document.getElementById('left-pan-assembly').style.transform = `rotate(${-angle}deg)`;
-            document.getElementById('right-pan-assembly').style.transform = `rotate(${-angle}deg)`;
+            document.getElementById('beam-assembly').style.transform = `rotate(${angle}deg)`;
         }
 
         function showToast(msg) {
@@ -829,6 +770,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             loadQuizChallenge(currentQuizIndex);
         }
 
+        drawDialTicks();
         renderPalette();
         updateScaleUI();
     </script>
