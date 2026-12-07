@@ -487,9 +487,207 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             padding: 5px 8px;
         }
 
+        /* ===== Tryb „Sklep (cena)”: waga sklepowa + podwójna oś liczbowa ===== */
+        .shop-view {
+            display: none;
+        }
+
+        .shop-view.visible {
+            display: block;
+        }
+
+        .dnl-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .mass-table-wrap {
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .mass-table-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+
+        .mass-table-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .mass-table-scroll {
+            overflow-x: auto;
+        }
+
+        .mass-table {
+            border-collapse: collapse;
+            font-size: 18px;
+            min-width: 100%;
+        }
+
+        .mass-table th,
+        .mass-table td {
+            border: 1.5px solid #111827;
+            padding: 5px 12px;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .mass-table th {
+            background: #f3f4f6;
+            text-align: left;
+            font-weight: 700;
+        }
+
+        .mass-table td {
+            font-weight: 600;
+        }
+
+        .mass-table td.ref {
+            background: #f0fdf4;
+            color: #15803d;
+        }
+
+        .mass-table-empty {
+            font-size: 15px;
+            color: #4b5563;
+            margin: 6px 0 0;
+        }
+
+        .shop-grid {
+            margin-top: 0;
+        }
+
+        .shop-stage {
+            position: relative;
+            background: #ffffff;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            padding: 8px;
+        }
+
+        .shop-stage.drag-over {
+            background: rgba(17, 24, 39, 0.06);
+            outline: 2px dashed #111827;
+        }
+
+        .shop-scale-svg {
+            display: block;
+            width: 100%;
+            max-width: 480px;
+            height: auto;
+            margin: 0 auto;
+        }
+
+        .shop-bag {
+            cursor: pointer;
+        }
+
+        .shop-bag:hover path {
+            fill: #e5e7eb;
+        }
+
+        .bag-row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .shop-hint {
+            font-size: 14px;
+            color: #4b5563;
+            margin: 8px 0 0;
+        }
+
+        .q-row {
+            padding: 10px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .q-text {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .q-line {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .q-input {
+            width: 110px;
+            font-size: 20px;
+            font-weight: 600;
+            padding: 4px 8px;
+            border: 1.5px solid #111827;
+            border-radius: 5px;
+            text-align: right;
+            background: #ffffff;
+            color: #111827;
+            user-select: text;
+        }
+
+        .q-input.ok {
+            border-color: #16a34a;
+            background: #f0fdf4;
+        }
+
+        .q-input.bad {
+            border-color: #dc2626;
+            background: #fef2f2;
+        }
+
+        .q-input.shown {
+            border-color: #9ca3af;
+            background: #f3f4f6;
+            color: #4b5563;
+        }
+
+        .q-unit {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .q-status {
+            min-width: 22px;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .q-status.ok {
+            color: #16a34a;
+        }
+
+        .q-status.bad {
+            color: #dc2626;
+        }
+
+        .easy-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 15px;
+            margin-top: 12px;
+            cursor: pointer;
+        }
+
         @media (max-width: 860px) {
             .layout-grid {
                 grid-template-columns: 1fr;
+            }
+            .bag-row {
+                grid-template-columns: repeat(3, 1fr);
             }
             .items-grid {
                 grid-template-columns: repeat(2, 1fr);
@@ -509,6 +707,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             <div class="mode-group">
                 <button id="btn-mode-free" class="mode-btn active" onclick="setAppMode('free')">Swobodny</button>
                 <button id="btn-mode-quiz" class="mode-btn" onclick="setAppMode('quiz')">Zadania</button>
+                <button id="btn-mode-shop" class="mode-btn" onclick="setAppMode('shop')">Sklep (cena)</button>
             </div>
         </div>
 
@@ -521,7 +720,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             <button class="btn" onclick="nextChallenge()">Następne zadanie →</button>
         </div>
 
-        <div class="layout-grid">
+        <div id="balance-view" class="layout-grid">
             <div class="panel">
                 <div class="scale-stage">
                     <div id="toast-notification" class="toast">Limit 10 obiektów na szalce.</div>
@@ -619,6 +818,69 @@ _WAGA_HTML = r"""<!DOCTYPE html>
                         <div class="hint-cell"><strong>1 g</strong> = 1000 mg</div>
                         <div class="hint-cell"><strong>½ kg</strong> = 50 dag = 500 g</div>
                     </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Tryb „Sklep (cena)” ===== -->
+        <div id="shop-view" class="shop-view">
+            <div class="layout-grid shop-grid">
+                <div class="panel">
+                    <div id="shop-products" class="tabs-bar"></div>
+
+                    <div id="shop-stage" class="shop-stage"
+                         ondragover="handleDragOver(event)"
+                         ondragleave="handleDragLeave(event)"
+                         ondrop="handleShopDrop(event)">
+                        <div id="shop-toast" class="toast">Komunikat</div>
+                        <svg class="shop-scale-svg" viewBox="0 0 480 270">
+                            <!-- korpus wagi -->
+                            <rect x="50" y="146" width="380" height="108" rx="5" fill="#cbd5e1" stroke="#111827" stroke-width="2" />
+                            <rect x="50" y="146" width="380" height="14" fill="#94a3b8" stroke="#111827" stroke-width="2" />
+                            <!-- szalka -->
+                            <ellipse cx="240" cy="134" rx="204" ry="28" fill="#9ca3af" stroke="#111827" stroke-width="1.5" />
+                            <ellipse cx="240" cy="126" rx="204" ry="28" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5" />
+                            <!-- torebki na szalce -->
+                            <g id="shop-bags"></g>
+                            <!-- wyświetlacz -->
+                            <rect x="78" y="180" width="324" height="56" rx="7" fill="#111827" />
+                            <rect x="90" y="189" width="156" height="38" rx="5" fill="#ffffff" />
+                            <rect x="256" y="189" width="134" height="38" rx="5" fill="#ffffff" />
+                            <text id="shop-display-price" x="236" y="217" text-anchor="end" font-size="27" font-weight="700" fill="#111827" font-family="'EB Garamond', Georgia, serif">0,00 zł</text>
+                            <text id="shop-display-mass" x="380" y="217" text-anchor="end" font-size="27" font-weight="700" fill="#111827" font-family="'EB Garamond', Georgia, serif">0 kg</text>
+                        </svg>
+                    </div>
+
+                    <div id="shop-bag-row" class="bag-row"></div>
+                    <p class="shop-hint">Przeciągnij torebkę na wagę albo kliknij „+ na wagę”. Kliknięcie torebki na szalce zdejmuje ją.</p>
+
+                    <div class="actions-row">
+                        <button class="btn" onclick="clearShopScale()">↺ Zdejmij wszystko</button>
+                    </div>
+
+                    <div class="mass-table-wrap">
+                        <div class="mass-table-head">
+                            <h3 class="mass-table-title">Tabelka: masa i cena</h3>
+                            <div class="dnl-buttons">
+                                <button class="btn" onclick="saveToTable()">✏️ Zapisz w tabelce</button>
+                                <button class="btn" onclick="clearTable()">🧽 Wyczyść tabelkę</button>
+                            </div>
+                        </div>
+                        <div id="mass-table-box" class="mass-table-scroll"></div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h2 class="library-title">Pytania</h2>
+                    <div id="shop-questions"></div>
+                    <div class="actions-row">
+                        <button class="btn" onclick="newShopRound()">↻ Nowa cena i pytania</button>
+                        <button class="btn" onclick="revealAnswers()">Pokaż odpowiedzi</button>
+                    </div>
+                    <label class="easy-label">
+                        <input type="checkbox" id="easy-prices" onchange="newShopRound()">
+                        Cena za 1 kg w pełnych złotych (łatwiej)
+                    </label>
                 </div>
             </div>
         </div>
@@ -933,10 +1195,16 @@ _WAGA_HTML = r"""<!DOCTYPE html>
 
         function setAppMode(mode) {
             appMode = mode;
-            document.getElementById('btn-mode-free').classList.toggle('active', mode === 'free');
-            document.getElementById('btn-mode-quiz').classList.toggle('active', mode === 'quiz');
+            ['free', 'quiz', 'shop'].forEach(m => {
+                document.getElementById(`btn-mode-${m}`).classList.toggle('active', mode === m);
+            });
             const quizBox = document.getElementById('quiz-box');
-            if (mode === 'quiz') {
+            document.getElementById('balance-view').style.display = (mode === 'shop') ? 'none' : '';
+            document.getElementById('shop-view').classList.toggle('visible', mode === 'shop');
+            if (mode === 'shop') {
+                quizBox.classList.remove('visible');
+                startShop();
+            } else if (mode === 'quiz') {
                 quizBox.classList.add('visible');
                 loadQuizChallenge(currentQuizIndex);
             } else {
@@ -969,6 +1237,338 @@ _WAGA_HTML = r"""<!DOCTYPE html>
         function nextChallenge() {
             currentQuizIndex = (currentQuizIndex + 1) % QUIZ_TEMPLATES.length;
             loadQuizChallenge(currentQuizIndex);
+        }
+
+        // ===================================================================
+        // Tryb „Sklep (cena)”: waga sklepowa z ceną, tabelka masa–cena
+        // i pytania o cenę. Masy liczymy w dziesiątych
+        // częściach kg, a ceny w groszach (liczby całkowite), żeby nie było
+        // błędów zaokrągleń.
+        // ===================================================================
+        const SHOP_PRODUCTS = [
+            { id: 'cukierki',  name: 'Zielone cukierki', icon: '🍬', minZl: 12, maxZl: 28 },
+            { id: 'jablka',    name: 'Jabłka',           icon: '🍎', minZl: 3,  maxZl: 9 },
+            { id: 'truskawki', name: 'Truskawki',        icon: '🍓', minZl: 10, maxZl: 24 },
+            { id: 'winogrona', name: 'Winogrona',        icon: '🍇', minZl: 9,  maxZl: 20 },
+            { id: 'orzechy',   name: 'Orzechy',          icon: '🥜', minZl: 24, maxZl: 38 },
+            { id: 'ser',       name: 'Ser',              icon: '🧀', minZl: 18, maxZl: 32 },
+        ];
+        const SHOP_BAG_TENTHS = [1, 2, 3, 5, 10];   // torebki: 0,1 · 0,2 · 0,3 · 0,5 · 1 kg
+        const SHOP_MAX_TENTHS = 30;                 // waga do 3 kg (i oś liczbowa do 3 kg)
+        const SHOP_MAX_BAGS = 10;
+
+        const shop = {
+            product: SHOP_PRODUCTS[0],
+            unitCents: 0,        // cena za 1 kg w groszach
+            bags: [],            // torebki na wadze: { id, tenths }
+            marks: [],           // masy zapisane w tabelce (w 0,1 kg)
+            questions: [],
+            unitKnown: false,    // cena za 1 kg odgadnięta albo pokazana → w tabelce pojawia się kolumna 1 kg
+            started: false
+        };
+
+        function randInt(a, b) {
+            return a + Math.floor(Math.random() * (b - a + 1));
+        }
+
+        function fmtTenths(t) {
+            return String(t / 10).replace('.', ',');
+        }
+
+        function fmtMoney(cents) {
+            return (cents / 100).toFixed(2).replace('.', ',');
+        }
+
+        function shopTotalTenths() {
+            return shop.bags.reduce((sum, b) => sum + b.tenths, 0);
+        }
+
+        function shopCostCents(tenths) {
+            return Math.round(shop.unitCents * tenths / 10);
+        }
+
+        function svgEl(name, attrs, text) {
+            const el = document.createElementNS('http://www.w3.org/2000/svg', name);
+            Object.keys(attrs || {}).forEach(k => el.setAttribute(k, attrs[k]));
+            if (text !== undefined) el.textContent = text;
+            return el;
+        }
+
+        function showShopToast(msg) {
+            const toast = document.getElementById('shop-toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2200);
+        }
+
+        function startShop() {
+            if (!shop.started) {
+                shop.started = true;
+                renderShopProducts();
+                renderShopBagRow();
+                newShopRound();
+            } else {
+                updateShopUI();
+            }
+        }
+
+        function renderShopProducts() {
+            const box = document.getElementById('shop-products');
+            box.innerHTML = '';
+            SHOP_PRODUCTS.forEach(p => {
+                const btn = document.createElement('button');
+                btn.className = 'tab-btn' + (p.id === shop.product.id ? ' active' : '');
+                btn.innerText = `${p.icon} ${p.name}`;
+                btn.onclick = () => selectShopProduct(p.id);
+                box.appendChild(btn);
+            });
+        }
+
+        function selectShopProduct(id) {
+            shop.product = SHOP_PRODUCTS.find(p => p.id === id) || SHOP_PRODUCTS[0];
+            renderShopProducts();
+            renderShopBagRow();
+            newShopRound();
+        }
+
+        function renderShopBagRow() {
+            const row = document.getElementById('shop-bag-row');
+            row.innerHTML = '';
+            SHOP_BAG_TENTHS.forEach(t => {
+                const card = document.createElement('div');
+                card.className = 'item-card';
+                card.draggable = true;
+                card.ondragstart = (e) => e.dataTransfer.setData('text/plain', `bag:${t}`);
+                card.innerHTML = `
+                    <div>
+                        <div class="item-icon">${shop.product.icon}</div>
+                        <div class="item-name">${fmtTenths(t)} kg</div>
+                    </div>
+                    <div class="item-btns">
+                        <button class="add-btn" onclick="addShopBag(${t})">+ na wagę</button>
+                    </div>
+                `;
+                row.appendChild(card);
+            });
+        }
+
+        function addShopBag(tenths) {
+            if (shop.bags.length >= SHOP_MAX_BAGS) {
+                showShopToast(`Na wadze mieści się najwyżej ${SHOP_MAX_BAGS} torebek.`);
+                return;
+            }
+            if (shopTotalTenths() + tenths > SHOP_MAX_TENTHS) {
+                showShopToast(`Waga udźwignie najwyżej ${fmtTenths(SHOP_MAX_TENTHS)} kg.`);
+                return;
+            }
+            shop.bags.push({ id: Date.now() + Math.random(), tenths });
+            updateShopUI();
+        }
+
+        function removeShopBag(id) {
+            shop.bags = shop.bags.filter(b => b.id !== id);
+            updateShopUI();
+        }
+
+        function clearShopScale() {
+            shop.bags = [];
+            updateShopUI();
+        }
+
+        function handleShopDrop(e) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('drag-over');
+            const data = e.dataTransfer.getData('text/plain') || '';
+            if (data.startsWith('bag:')) addShopBag(parseInt(data.slice(4), 10));
+        }
+
+        function drawShopBags() {
+            const g = document.getElementById('shop-bags');
+            g.innerHTML = '';
+            const n = shop.bags.length;
+            const frontCount = Math.min(n, 5);
+            const backCount = n - frontCount;
+            const scale = n <= 3 ? 1.25 : 1;
+
+            function place(bag, idx, count, y) {
+                const x = 240 + (idx - (count - 1) / 2) * 72;
+                const bagG = svgEl('g', { class: 'shop-bag', transform: `translate(${x.toFixed(1)} ${y}) scale(${scale})` });
+                bagG.appendChild(svgEl('title', {}, `${fmtTenths(bag.tenths)} kg — kliknij, aby zdjąć`));
+                bagG.appendChild(svgEl('path', {
+                    d: 'M -17 0 C -23 -9 -22 -24 -9 -31 L -11 -39 L 11 -39 L 9 -31 C 22 -24 23 -9 17 0 Z',
+                    fill: '#ffffff', stroke: '#4b5563', 'stroke-width': '1.4'
+                }));
+                bagG.appendChild(svgEl('line', { x1: -9, y1: -31, x2: 9, y2: -31, stroke: '#4b5563', 'stroke-width': '1.4' }));
+                bagG.appendChild(svgEl('text', { x: 0, y: -14, 'text-anchor': 'middle', 'font-size': 17 }, shop.product.icon));
+                bagG.appendChild(svgEl('text', {
+                    x: 0, y: -3, 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 700,
+                    fill: '#111827', 'font-family': "'EB Garamond', Georgia, serif"
+                }, fmtTenths(bag.tenths)));
+                bagG.onclick = () => removeShopBag(bag.id);
+                g.appendChild(bagG);
+            }
+
+            // tylny rząd rysujemy pierwszy, żeby przedni go zasłaniał
+            shop.bags.slice(5).forEach((bag, i) => place(bag, i, backCount, 116));
+            shop.bags.slice(0, 5).forEach((bag, i) => place(bag, i, frontCount, 138));
+        }
+
+        function drawTable() {
+            const box = document.getElementById('mass-table-box');
+            const cols = new Map();
+            shop.marks.forEach(t => cols.set(t, false));
+            if (shop.unitKnown && !cols.has(10)) cols.set(10, true);   // 1 kg podpowiada się po poznaniu ceny
+            if (cols.size === 0) {
+                box.innerHTML = '<p class="mass-table-empty">Tabelka jest pusta: połóż torebki na wadze i kliknij „Zapisz w tabelce”.</p>';
+                return;
+            }
+            const sorted = Array.from(cols.keys()).sort((a, b) => a - b);
+            const cls = t => cols.get(t) ? ' class="ref"' : '';
+            box.innerHTML = '<table class="mass-table">'
+                + '<tr><th>masa (kg)</th>' + sorted.map(t => `<td${cls(t)}>${fmtTenths(t)}</td>`).join('') + '</tr>'
+                + '<tr><th>cena (zł)</th>' + sorted.map(t => `<td${cls(t)}>${fmtMoney(shopCostCents(t))}</td>`).join('') + '</tr>'
+                + '</table>';
+        }
+
+        function saveToTable() {
+            const t = shopTotalTenths();
+            if (t <= 0) {
+                showShopToast('Połóż coś na wadze, a potem zapisz.');
+                return;
+            }
+            if (!shop.marks.includes(t)) shop.marks.push(t);
+            drawTable();
+        }
+
+        function clearTable() {
+            shop.marks = [];
+            drawTable();
+        }
+
+        function updateShopUI() {
+            const total = shopTotalTenths();
+            document.getElementById('shop-display-price').textContent = `${fmtMoney(shopCostCents(total))} zł`;
+            document.getElementById('shop-display-mass').textContent = `${fmtTenths(total)} kg`;
+            drawShopBags();
+            drawTable();
+        }
+
+        // ----- pytania -----
+        function buildShopQuestions() {
+            const u = shop.unitCents;
+            const a = randInt(2, 9);                                        // np. 0,7 kg
+            let b;
+            do { b = randInt(11, 29); } while (b % 10 === 0);               // np. 1,9 kg
+            let k;
+            do { k = randInt(11, 29); } while (k % 10 === 0 || k === b);    // masa dla pytania „ile kg”
+            shop.questions = [
+                { text: 'Cena za 1 kg?', unit: 'zł', type: 'money', answer: u },
+                { text: `Ile kosztuje ${fmtTenths(a)} kg?`, unit: 'zł', type: 'money', answer: Math.round(u * a / 10) },
+                { text: `Ile kosztuje ${fmtTenths(b)} kg?`, unit: 'zł', type: 'money', answer: Math.round(u * b / 10) },
+                { text: `Ile kilogramów kupisz za ${fmtMoney(Math.round(u * k / 10))} zł?`, unit: 'kg', type: 'kg', answer: k },
+            ];
+            shop.questions.forEach(q => { q.state = ''; });
+        }
+
+        function answerText(q) {
+            return q.type === 'money' ? fmtMoney(q.answer) : fmtTenths(q.answer);
+        }
+
+        function renderShopQuestions() {
+            const box = document.getElementById('shop-questions');
+            box.innerHTML = '';
+            shop.questions.forEach((q, i) => {
+                const row = document.createElement('div');
+                row.className = 'q-row';
+                row.innerHTML = `
+                    <div class="q-text">${i + 1}. ${q.text}</div>
+                    <div class="q-line">
+                        <input id="q-in-${i}" class="q-input" type="text" inputmode="decimal" autocomplete="off"
+                               onkeydown="if (event.key === 'Enter') checkQuestion(${i})">
+                        <span class="q-unit">${q.unit}</span>
+                        <button class="btn" onclick="checkQuestion(${i})">Sprawdź</button>
+                        <span id="q-st-${i}" class="q-status"></span>
+                    </div>
+                `;
+                box.appendChild(row);
+            });
+        }
+
+        function setQuestionState(i, state) {
+            const q = shop.questions[i];
+            q.state = state;
+            const inp = document.getElementById(`q-in-${i}`);
+            const st = document.getElementById(`q-st-${i}`);
+            inp.className = 'q-input' + (state ? ` ${state}` : '');
+            inp.disabled = (state === 'ok' || state === 'shown');
+            st.className = 'q-status' + ((state === 'ok' || state === 'bad') ? ` ${state}` : '');
+            st.textContent = state === 'ok' ? '✓' : state === 'bad' ? '✗' : state === 'shown' ? '💡' : '';
+        }
+
+        function parseAnswer(text) {
+            const s = String(text).trim().replace(',', '.');
+            return /^\d+(\.\d+)?$/.test(s) ? parseFloat(s) : null;
+        }
+
+        function isAnswerCorrect(q, value) {
+            if (value === null) return false;
+            return q.type === 'money'
+                ? Math.abs(value * 100 - q.answer) < 1e-6
+                : Math.abs(value * 10 - q.answer) < 1e-6;
+        }
+
+        function checkQuestion(i) {
+            const q = shop.questions[i];
+            if (q.state === 'ok' || q.state === 'shown') return;
+            const inp = document.getElementById(`q-in-${i}`);
+            if (inp.value.trim() === '') return;
+            const ok = isAnswerCorrect(q, parseAnswer(inp.value));
+            setQuestionState(i, ok ? 'ok' : 'bad');
+            if (ok && q.type === 'money' && i === 0) {
+                shop.unitKnown = true;
+                drawTable();
+            }
+            if (ok && shop.questions.every(x => x.state === 'ok')) launchConfetti();
+        }
+
+        function revealAnswers() {
+            shop.questions.forEach((q, i) => {
+                if (q.state === 'ok') return;
+                document.getElementById(`q-in-${i}`).value = answerText(q);
+                setQuestionState(i, 'shown');
+            });
+            shop.unitKnown = true;
+            drawTable();
+        }
+
+        function newShopRound() {
+            const p = shop.product;
+            if (document.getElementById('easy-prices').checked) {
+                shop.unitCents = randInt(p.minZl, p.maxZl) * 100;          // pełne złote
+            } else {
+                let n;
+                do { n = randInt(p.minZl * 10, p.maxZl * 10); } while (n % 10 === 0);
+                shop.unitCents = n * 10;                                    // dziesiątki groszy, np. 8,20 zł
+            }
+            shop.bags = [];
+            shop.marks = [];
+            shop.unitKnown = false;
+            buildShopQuestions();
+            renderShopQuestions();
+            updateShopUI();
+        }
+
+        // Ramka Streamlita ma stałą wysokość — dopasuj ją do treści (gdy przeglądarka na to pozwala)
+        function resizeFrame() {
+            try {
+                const box = document.querySelector('.sheet-box');
+                if (window.frameElement && box) {
+                    window.frameElement.style.height = (Math.ceil(box.getBoundingClientRect().height) + 36) + 'px';
+                }
+            } catch (e) { /* bez zmiany wysokości — zostaje przewijanie */ }
+        }
+        if (typeof ResizeObserver !== 'undefined') {
+            new ResizeObserver(resizeFrame).observe(document.querySelector('.sheet-box'));
         }
 
         drawDialTicks();
