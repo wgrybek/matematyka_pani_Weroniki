@@ -7,7 +7,7 @@ from pdf_exporter import zbuduj_pdf_karty_pracy
 from podglad_html import zbuduj_html_karty_pracy
 
 st.set_page_config(
-    page_title="Karta pracy — Matematyka",
+    page_title="Matematyka — Generator i Symulatory",
     page_icon="🧮",
     layout="wide",
 )
@@ -25,12 +25,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-st.title("Generator kart pracy")
-st.write(
-    "Wybierz klasę, dział oraz interesujące Cię tematy, aby szybko wygenerować "
-    "czytelną kartę pracy z losowymi przykładami i opcjonalnym kluczem odpowiedzi."
-)
-
 DZIALY_PO_KLASACH = {
     "Klasa 4": klasa_4.DZIALY,
     "Klasa 5": {
@@ -46,6 +40,13 @@ TEMATY_Z_TRESCIA = {
     "Analiza informacji",
     "Zapis liczb cyframi i słowami",
 }
+
+if "strona" not in st.session_state:
+    st.session_state["strona"] = "generator"
+
+
+def _przelacz_strone(nazwa_strony: str) -> None:
+    st.session_state["strona"] = nazwa_strony
 
 
 def _pobierz_tematy(klasa_nazwa: str, dzial_nazwa: str) -> list[str]:
@@ -87,67 +88,75 @@ def _generuj_dla_klasy(
     return zadania
 
 
-col1, col2, col3 = st.columns([1, 1.3, 1])
-with col1:
-    klasa = st.selectbox("Klasa", list(DZIALY_PO_KLASACH.keys()), index=0)
-
-dostepne_dzialy = list(DZIALY_PO_KLASACH[klasa].keys())
-with col2:
-    dzial = st.selectbox("Dział", dostepne_dzialy, index=0)
-
-with col3:
-    liczba_zadan = st.slider(
-        "Liczba zadań z każdego tematu",
-        min_value=2,
-        max_value=20,
-        value=10,
-        step=1,
-        help="Tyle przykładów zostanie wygenerowanych dla każdego zaznaczonego tematu.",
+def _pokaz_generator() -> None:
+    st.title("🧮 Generator kart pracy")
+    st.write(
+        "Wybierz klasę, dział oraz interesujące Cię tematy, aby szybko wygenerować "
+        "czytelną kartę pracy z losowymi przykładami i opcjonalnym kluczem odpowiedzi."
     )
 
-dostepne_tematy = _pobierz_tematy(klasa, dzial)
-wybrane_tematy = st.multiselect(
-    "Tematy",
-    options=dostepne_tematy,
-    default=dostepne_tematy,
-    key=f"tematy_{klasa}_{dzial}",
-)
+    col1, col2, col3 = st.columns([1, 1.3, 1])
+    with col1:
+        klasa = st.selectbox("Klasa", list(DZIALY_PO_KLASACH.keys()), index=0)
 
-col_a, col_b, col_c = st.columns([1.2, 1, 1])
-with col_a:
-    klik_generuj = st.button("Generuj nową kartę", type="primary", use_container_width=True)
-with col_b:
-    dodaj_tekstowe = st.toggle(
-        "Zadania tekstowe",
-        value=False,
-        help="Dołącza zadania tekstowe dla wybranych tematów.",
+    dostepne_dzialy = list(DZIALY_PO_KLASACH[klasa].keys())
+    with col2:
+        dzial = st.selectbox("Dział", dostepne_dzialy, index=0)
+
+    with col3:
+        liczba_zadan = st.slider(
+            "Liczba zadań z każdego tematu",
+            min_value=2,
+            max_value=20,
+            value=10,
+            step=1,
+            help="Tyle przykładów zostanie wygenerowanych dla każdego zaznaczonego tematu.",
+        )
+
+    dostepne_tematy = _pobierz_tematy(klasa, dzial)
+    wybrane_tematy = st.multiselect(
+        "Tematy",
+        options=dostepne_tematy,
+        default=dostepne_tematy,
+        key=f"tematy_{klasa}_{dzial}",
     )
-with col_c:
-    pokaz_odpowiedzi = st.toggle(
-        "Pokaż klucz odpowiedzi",
-        value=False,
-        help="Dołącza odpowiedzi do zadań na dole karty pracy.",
-    )
 
-kontekst_klucz = f"{klasa}::{dzial}::{tuple(wybrane_tematy)}::{liczba_zadan}::txt={dodaj_tekstowe}"
+    col_a, col_b, col_c = st.columns([1.2, 1, 1])
+    with col_a:
+        klik_generuj = st.button("Generuj nową kartę", type="primary", use_container_width=True)
+    with col_b:
+        dodaj_tekstowe = st.toggle(
+            "Zadania tekstowe",
+            value=False,
+            help="Dołącza zadania tekstowe dla wybranych tematów.",
+        )
+    with col_c:
+        pokaz_odpowiedzi = st.toggle(
+            "Pokaż klucz odpowiedzi",
+            value=False,
+            help="Dołącza odpowiedzi do zadań na dole karty pracy.",
+        )
 
-if (
-    klik_generuj
-    or "zestaw" not in st.session_state
-    or st.session_state.get("kontekst_zestawu") != kontekst_klucz
-):
-    st.session_state["zestaw"] = _generuj_dla_klasy(
-        klasa, dzial, wybrane_tematy, liczba_zadan, dodaj_tekstowe=dodaj_tekstowe
-    )
-    st.session_state["kontekst_zestawu"] = kontekst_klucz
-    st.session_state.pop("pdf_bytes", None)
-    st.session_state.pop("pdf_kontekst", None)
+    kontekst_klucz = f"{klasa}::{dzial}::{tuple(wybrane_tematy)}::{liczba_zadan}::txt={dodaj_tekstowe}"
 
-zestaw = st.session_state.get("zestaw", [])
+    if (
+        klik_generuj
+        or "zestaw" not in st.session_state
+        or st.session_state.get("kontekst_zestawu") != kontekst_klucz
+    ):
+        st.session_state["zestaw"] = _generuj_dla_klasy(
+            klasa, dzial, wybrane_tematy, liczba_zadan, dodaj_tekstowe=dodaj_tekstowe
+        )
+        st.session_state["kontekst_zestawu"] = kontekst_klucz
+        st.session_state.pop("pdf_bytes", None)
+        st.session_state.pop("pdf_kontekst", None)
 
-if not zestaw:
-    st.warning("Wybierz przynajmniej jeden temat.")
-else:
+    zestaw = st.session_state.get("zestaw", [])
+
+    if not zestaw:
+        st.warning("Wybierz przynajmniej jeden temat.")
+        return
+
     posortowane = sorted(zestaw, key=lambda z: (z["temat"], z["polecenie"]))
     grupy = []
     licznik_nr = 1
@@ -205,4 +214,51 @@ else:
             file_name=nazwa_pliku,
             mime="application/pdf",
             use_container_width=True,
+        )
+
+
+with st.sidebar:
+    st.markdown("### 🧮 Menu")
+    st.button(
+        "📝 Generator kart pracy",
+        use_container_width=True,
+        type="primary" if st.session_state["strona"] == "generator" else "secondary",
+        on_click=_przelacz_strone,
+        args=("generator",),
+    )
+    st.button(
+        "⚖️ Symulator wagi",
+        use_container_width=True,
+        type="primary" if st.session_state["strona"] == "waga" else "secondary",
+        on_click=_przelacz_strone,
+        args=("waga",),
+    )
+    st.button(
+        "🏠 Oś i domki",
+        use_container_width=True,
+        type="primary" if st.session_state["strona"] == "os_domki" else "secondary",
+        on_click=_przelacz_strone,
+        args=("os_domki",),
+    )
+
+strona = st.session_state["strona"]
+
+if strona == "generator":
+    _pokaz_generator()
+elif strona == "waga":
+    try:
+        from symulatory import waga
+        waga.pokaz_symulator()
+    except ImportError:
+        st.title("⚖️ Symulator wagi")
+        st.info("Utwórz plik `symulatory/waga.py` z funkcją `pokaz_symulator()`, aby uruchomić ten moduł.")
+elif strona == "os_domki":
+    try:
+        from symulatory import os_liczbowych_domkow
+        os_liczbowych_domkow.pokaz_symulator()
+    except ImportError:
+        st.title("🏠 Oś i domki")
+        st.info(
+            "Utwórz plik `symulatory/os_liczbowych_domkow.py` z funkcją `pokaz_symulator()`, "
+            "aby uruchomić ten moduł."
         )
