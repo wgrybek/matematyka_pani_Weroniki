@@ -205,9 +205,9 @@ _WAGA_HTML = r"""<!DOCTYPE html>
 
         .pan-zone {
             position: absolute;
-            top: -10px;
-            width: 184px;
-            height: 132px;
+            top: -12px;
+            width: 208px;
+            height: 134px;
             display: flex;
             flex-direction: column;
             justify-content: flex-end;
@@ -217,11 +217,11 @@ _WAGA_HTML = r"""<!DOCTYPE html>
         }
 
         .pan-zone.left {
-            left: 0;
+            left: -12px;
         }
 
         .pan-zone.right {
-            right: 0;
+            right: -12px;
         }
 
         .pan-zone.drag-over {
@@ -234,8 +234,8 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             width: 100%;
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 3px 5px;
-            padding: 0 4px 14px;
+            gap: 3px 4px;
+            padding: 0 2px 14px;
             align-content: end;
         }
 
@@ -243,16 +243,23 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 4px;
-            padding: 2px 6px;
+            gap: 3px;
+            min-width: 0;
+            padding: 2px 5px;
             border-radius: 4px;
             border: 1px solid #111827;
             background: #ffffff;
-            font-size: 14px;
+            font-size: 12px;
             font-weight: 700;
             color: #111827;
             cursor: pointer;
             line-height: 1.15;
+            overflow: hidden;
+        }
+
+        .placed-chip-label {
+            overflow: hidden;
+            text-overflow: ellipsis;
             white-space: nowrap;
         }
 
@@ -454,7 +461,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
                 grid-template-columns: repeat(2, 1fr);
             }
             .pan-zone {
-                width: 132px;
+                width: 152px;
             }
         }
     </style>
@@ -472,7 +479,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
         <div id="quiz-box" class="quiz-box">
             <div>
                 <div class="quiz-label">Zadanie</div>
-                <div id="quiz-title" class="quiz-title">Truskawka (20 g)</div>
+                <div id="quiz-title" class="quiz-title">Truskawka</div>
                 <p id="quiz-desc" class="quiz-desc">Zrównoważ masę na wadze.</p>
             </div>
             <button class="btn" onclick="nextChallenge()">Następne zadanie →</button>
@@ -606,46 +613,48 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             { id: 'o8', name: 'Kot', category: 'objects', massGrams: 4000, icon: '🐱', sub: '4 kg (400 dag)' },
         ];
 
-        const QUIZ_CHALLENGES = [
+        const QUIZ_TEMPLATES = [
             {
-                title: "Truskawka (20 g)",
-                desc: "Dobierz odważnik na lewej szalce, aby zrównoważyć truskawkę.",
-                setup: () => {
-                    leftPan = [];
-                    rightPan = [{ instanceId: Date.now(), item: ITEM_LIBRARY.find(i => i.id === 'o_straw') }];
-                }
+                baseId: 'o_straw',
+                label: 'Truskawka',
+                minGrams: 10,
+                maxGrams: 35,
+                stepGrams: 1
             },
             {
-                title: "Jabłko (150 g)",
-                desc: "Zrównoważ jabłko na lewej szalce (np. 100 g + 50 g).",
-                setup: () => {
-                    leftPan = [];
-                    rightPan = [{ instanceId: Date.now(), item: ITEM_LIBRARY.find(i => i.id === 'o3') }];
-                }
+                baseId: 'o2',
+                label: 'Moneta 5 zł',
+                minGrams: 3,
+                maxGrams: 12,
+                stepGrams: 1
             },
             {
-                title: "Moneta 5 zł (7 g)",
-                desc: "Zrównoważ monetę na lewej szalce (np. 5 g + 2 g).",
-                setup: () => {
-                    leftPan = [];
-                    rightPan = [{ instanceId: Date.now(), item: ITEM_LIBRARY.find(i => i.id === 'o2') }];
-                }
+                baseId: 'o3',
+                label: 'Jabłko',
+                minGrams: 110,
+                maxGrams: 220,
+                stepGrams: 5
             },
             {
-                title: "Woda 500 ml (500 g)",
-                desc: "Zrównoważ butelkę wody na lewej szalce.",
-                setup: () => {
-                    leftPan = [];
-                    rightPan = [{ instanceId: Date.now(), item: ITEM_LIBRARY.find(i => i.id === 'o5') }];
-                }
+                baseId: 'o4',
+                label: 'Smartfon',
+                minGrams: 140,
+                maxGrams: 210,
+                stepGrams: 5
             },
             {
-                title: "Książka (800 g)",
-                desc: "Zrównoważ książkę na lewej szalce (np. 500 g + 200 g + 100 g).",
-                setup: () => {
-                    leftPan = [];
-                    rightPan = [{ instanceId: Date.now(), item: ITEM_LIBRARY.find(i => i.id === 'o6') }];
-                }
+                baseId: 'o5',
+                label: 'Woda 500 ml',
+                minGrams: 250,
+                maxGrams: 600,
+                stepGrams: 10
+            },
+            {
+                baseId: 'o6',
+                label: 'Książka',
+                minGrams: 450,
+                maxGrams: 950,
+                stepGrams: 10
             }
         ];
 
@@ -660,6 +669,20 @@ _WAGA_HTML = r"""<!DOCTYPE html>
         let currentQuizIndex = 0;
         let leftPan = [];
         let rightPan = [];
+
+        function formatDagGrams(grams) {
+            const dag = Math.floor(grams / 10);
+            const remG = grams % 10;
+            if (dag === 0) return `${grams} g`;
+            if (remG === 0) return `${dag} dag (${grams} g)`;
+            return `${dag} dag ${remG} g (${grams} g)`;
+        }
+
+        function randomMassInRange(minG, maxG, stepG) {
+            const count = Math.floor((maxG - minG) / stepG) + 1;
+            const idx = Math.floor(Math.random() * count);
+            return minG + idx * stepG;
+        }
 
         function drawDialTicks() {
             const g = document.getElementById('dial-ticks');
@@ -707,8 +730,8 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             items.slice(0, MAX_PAN_ITEMS).forEach((entry) => {
                 const el = document.createElement('div');
                 el.className = 'placed-chip';
-                el.title = 'Kliknij, aby usunąć';
-                el.innerHTML = `<span>${entry.item.icon}</span><span>${entry.item.name}</span>`;
+                el.title = `${entry.item.name} (${entry.item.massGrams} g) — kliknij, aby usunąć`;
+                el.innerHTML = `<span>${entry.item.icon}</span><span class="placed-chip-label">${entry.item.name}</span>`;
                 el.onclick = () => removeItemFromPan(side, entry.instanceId);
                 container.appendChild(el);
             });
@@ -842,15 +865,27 @@ _WAGA_HTML = r"""<!DOCTYPE html>
         }
 
         function loadQuizChallenge(idx) {
-            const c = QUIZ_CHALLENGES[idx % QUIZ_CHALLENGES.length];
-            document.getElementById('quiz-title').innerText = c.title;
-            document.getElementById('quiz-desc').innerText = c.desc;
-            c.setup();
+            const tpl = QUIZ_TEMPLATES[idx % QUIZ_TEMPLATES.length];
+            const baseItem = ITEM_LIBRARY.find(i => i.id === tpl.baseId);
+            const randomGrams = randomMassInRange(tpl.minGrams, tpl.maxGrams, tpl.stepGrams);
+            const massText = formatDagGrams(randomGrams);
+
+            document.getElementById('quiz-title').innerText = `${tpl.label}: ${massText}`;
+            document.getElementById('quiz-desc').innerText = `Dobierz odważniki na lewej szalce, aby zrównoważyć masę ${massText}.`;
+
+            leftPan = [];
+            rightPan = [{
+                instanceId: Date.now() + Math.random(),
+                item: {
+                    ...baseItem,
+                    massGrams: randomGrams
+                }
+            }];
             updateScaleUI();
         }
 
         function nextChallenge() {
-            currentQuizIndex = (currentQuizIndex + 1) % QUIZ_CHALLENGES.length;
+            currentQuizIndex = (currentQuizIndex + 1) % QUIZ_TEMPLATES.length;
             loadQuizChallenge(currentQuizIndex);
         }
 
