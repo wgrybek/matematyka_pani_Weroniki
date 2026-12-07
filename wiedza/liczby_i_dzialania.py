@@ -7,7 +7,6 @@ DZIAL = {
             "nr": "1.1",
             "tytul": "Dzielenie pisemne",
             "wstep": (
-                "Sposób zapisu, którym posłużyli się chłopcy, to dzielenie pisemne. "
                 "Poniżej pokazano, jak sposobem pisemnym obliczamy wynik dzielenia 958 : 4."
             ),
             "nazwa_pliku_pdf": "dzielenie_pisemne_958_przez_4.pdf",
@@ -17,7 +16,7 @@ DZIAL = {
                     "opis": (
                         "Pierwsza cyfra to 9. W liczbie 9 liczba 4 mieści się 2 razy, "
                         "więc zapisujemy 2 nad pierwszą cyfrą dzielnej. Od 9 odejmujemy "
-                        "wynik mnożenia 2·4."
+                        "wynik mnożenia 2 · 4."
                     ),
                     "wynik_komorki": ["2", "", "", "", ""],
                     "wiersze": [
@@ -31,7 +30,7 @@ DZIAL = {
                         "Do wyniku odejmowania dopisujemy kolejną cyfrę dzielnej. "
                         "W otrzymanej liczbie 15 liczba 4 mieści się 3 razy. "
                         "Zapisujemy 3 jako kolejną cyfrę wyniku. Od 15 odejmujemy "
-                        "wynik mnożenia 3·4."
+                        "wynik mnożenia 3 · 4."
                     ),
                     "wynik_komorki": ["2", "3", "", "", ""],
                     "wiersze": [
@@ -47,7 +46,7 @@ DZIAL = {
                         "Do wyniku odejmowania dopisujemy kolejną cyfrę dzielnej. "
                         "W otrzymanej liczbie 38 liczba 4 mieści się 9 razy. "
                         "Zapisujemy 9 jako kolejną cyfrę wyniku. Od 38 odejmujemy "
-                        "wynik mnożenia 9·4."
+                        "wynik mnożenia 9 · 4."
                     ),
                     "wynik_komorki": ["2", "3", "9", "", ""],
                     "etykieta_wyniku": "wynik dzielenia",
