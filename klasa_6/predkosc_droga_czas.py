@@ -16,19 +16,19 @@ def obliczanie_predkosci():
         v = random.randint(4, 120)
         t = random.choice([Fraction(1), Fraction(2), Fraction(3), Fraction(4), Fraction(5), Fraction(1, 2), Fraction(3, 2), Fraction(5, 2)])
         s = v * t
-        return {"temat": "Obliczanie prędkości", "polecenie": "Oblicz prędkość:",
-                "tresc_latex": f"s = {licz(s)}{j('km')}, \\quad t = {licz(t)}{j('h')}, \\quad v = \\dots",
+        return {"temat": "Obliczanie prędkości", "polecenie": "Oblicz prędkość:", "pelna_szerokosc": True,
+                "tresc_latex": f"\\text{{droga}} = {licz(s)}{j('km')}, \\quad \\text{{czas}} = {licz(t)}{j('h')}, \\quad \\text{{prędkość}} = \\dots",
                 "odpowiedz_latex": f"{v}{j('km/h')}"}
     if wariant == "ms":
         v = random.randint(2, 20)
         t = random.randint(5, 60)
-        return {"temat": "Obliczanie prędkości", "polecenie": "Oblicz prędkość:",
-                "tresc_latex": f"s = {licz(v * t)}{j('m')}, \\quad t = {t}{j('s')}, \\quad v = \\dots",
+        return {"temat": "Obliczanie prędkości", "polecenie": "Oblicz prędkość:", "pelna_szerokosc": True,
+                "tresc_latex": f"\\text{{droga}} = {licz(v * t)}{j('m')}, \\quad \\text{{czas}} = {t}{j('s')}, \\quad \\text{{prędkość}} = \\dots",
                 "odpowiedz_latex": f"{v}{j('m/s')}"}
     v = random.choice(range(20, 201, 5))
     t = random.randint(2, 30)
-    return {"temat": "Obliczanie prędkości", "polecenie": "Oblicz prędkość:",
-            "tresc_latex": f"s = {licz(v * t)}{j('m')}, \\quad t = {t}{j('min')}, \\quad v = \\dots",
+    return {"temat": "Obliczanie prędkości", "polecenie": "Oblicz prędkość:", "pelna_szerokosc": True,
+            "tresc_latex": f"\\text{{droga}} = {licz(v * t)}{j('m')}, \\quad \\text{{czas}} = {t}{j('min')}, \\quad \\text{{prędkość}} = \\dots",
             "odpowiedz_latex": f"{v}{j('m/min')}"}
 
 
@@ -36,14 +36,14 @@ def obliczanie_drogi():
     if random.choice([True, False]):
         v = random.randint(4, 120)
         t = random.choice([Fraction(1), Fraction(2), Fraction(3), Fraction(4), Fraction(5), Fraction(1, 2), Fraction(3, 2), Fraction(5, 2), Fraction(7, 2)])
-        return {"temat": "Obliczanie drogi", "polecenie": "Oblicz drogę:",
-                "tresc_latex": f"v = {v}{j('km/h')}, \\quad t = {licz(t)}{j('h')}, \\quad s = \\dots",
+        return {"temat": "Obliczanie drogi", "polecenie": "Oblicz drogę:", "pelna_szerokosc": True,
+                "tresc_latex": f"\\text{{prędkość}} = {v}{j('km/h')}, \\quad \\text{{czas}} = {licz(t)}{j('h')}, \\quad \\text{{droga}} = \\dots",
                 "odpowiedz_latex": f"{licz(v * t)}{j('km')}"}
     v = random.choice(range(4, 121, 4))
     minuty = random.choice([15, 30, 45, 75, 90, 105, 150])
     s = Fraction(v * minuty, 60)
-    return {"temat": "Obliczanie drogi", "polecenie": "Oblicz drogę:",
-            "tresc_latex": f"v = {v}{j('km/h')}, \\quad t = {minuty}{j('min')}, \\quad s = \\dots",
+    return {"temat": "Obliczanie drogi", "polecenie": "Oblicz drogę:", "pelna_szerokosc": True,
+            "tresc_latex": f"\\text{{prędkość}} = {v}{j('km/h')}, \\quad \\text{{czas}} = {minuty}{j('min')}, \\quad \\text{{droga}} = \\dots",
             "odpowiedz_latex": f"{licz(s)}{j('km')}"}
 
 
@@ -51,8 +51,8 @@ def obliczanie_czasu():
     v = random.choice(range(4, 121, 4))
     minuty = random.choice(range(15, 361, 15))
     s = Fraction(v * minuty, 60)
-    return {"temat": "Obliczanie czasu", "polecenie": "Oblicz czas (podaj w godzinach i minutach):",
-            "tresc_latex": f"s = {licz(s)}{j('km')}, \\quad v = {v}{j('km/h')}, \\quad t = \\dots",
+    return {"temat": "Obliczanie czasu", "polecenie": "Oblicz czas (podaj w godzinach i minutach):", "pelna_szerokosc": True,
+            "tresc_latex": f"\\text{{droga}} = {licz(s)}{j('km')}, \\quad \\text{{prędkość}} = {v}{j('km/h')}, \\quad \\text{{czas}} = \\dots",
             "odpowiedz_latex": f"\\text{{{czas_tekst(minuty)}}}"}
 
 
