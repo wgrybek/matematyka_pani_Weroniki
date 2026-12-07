@@ -6,7 +6,10 @@ DZIAL = {
             "id": "dzielenie-pisemne",
             "nr": "1.1",
             "tytul": "Dzielenie pisemne",
-            "wstep": "Poniżej pokazano, jak sposobem pisemnym obliczamy wynik dzielenia 958 : 4.",
+            "wstep": (
+                "Sposób zapisu, którym posłużyli się chłopcy, to dzielenie pisemne. "
+                "Poniżej pokazano, jak sposobem pisemnym obliczamy wynik dzielenia 958 : 4."
+            ),
             "nazwa_pliku_pdf": "dzielenie_pisemne_958_przez_4.pdf",
             "kroki": [
                 {
@@ -62,6 +65,7 @@ DZIAL = {
                     "etykieta_reszty": "reszta",
                 },
             ],
+            "wynik_tekst": "Po wykonaniu dzielenia możemy zapisać wynik:",
             "wynik_koncowy": "958 : 4 = 239 r 2",
             "sprawdzenie_wstep": "Warto na koniec sprawdzić poprawność obliczeń.",
             "sprawdzenie_mnozenie": ["239", "·   4", "956"],
