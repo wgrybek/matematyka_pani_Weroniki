@@ -2,6 +2,11 @@ from decimal import Decimal
 import random
 
 
+def _liczba_tekst(d: Decimal) -> str:
+    """Zapis liczby z przecinkiem, bez końcowych zer i bez zapisu wykładniczego (np. 36140, nie 3,614E+4)."""
+    return format(d.normalize(), "f").replace(".", ",")
+
+
 def zamiana_na_ulamek_dziesietny():
     tryb = random.choice(["dziesiate", "setne", "tysieczne"])
     if tryb == "dziesiate":
@@ -50,7 +55,7 @@ def dodawanie_i_odejmowanie_dziesietnych():
 
     a_s = f"{a}".replace(".", ",")
     b_s = f"{b}".replace(".", ",")
-    w_s = f"{wynik.normalize()}".replace(".", ",")
+    w_s = _liczba_tekst(wynik)
     return {
         "temat": "Dodawanie i odejmowanie ułamków dziesiętnych",
         "polecenie": "Oblicz:",
@@ -61,10 +66,10 @@ def dodawanie_i_odejmowanie_dziesietnych():
 
 def mnozenie_przez_10_100_1000():
     mnoznik = random.choice([10, 100, 1000])
-    dec = Decimal(f"{random.randint(0, 45)}.{random.randint(1, 999):03d}").normalize()
-    wynik = (dec * mnoznik).normalize()
-    dec_s = f"{dec}".replace(".", ",")
-    wynik_s = f"{wynik}".replace(".", ",")
+    dec = Decimal(f"{random.randint(0, 45)}.{random.randint(1, 999):03d}")
+    wynik = dec * mnoznik
+    dec_s = _liczba_tekst(dec)
+    wynik_s = _liczba_tekst(wynik)
     return {
         "temat": "Mnożenie przez 10, 100, 1000",
         "polecenie": "Oblicz w pamięci:",
