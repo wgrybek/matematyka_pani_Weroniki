@@ -42,26 +42,34 @@ def _pobierz_wszystkie_tematy() -> list[dict]:
     return tematy
 
 
-def _render_siatke_wiersza(komorki: list[str], podkreslony: bool = False, extra_html: str = "") -> str:
-    # Kolumny: [0]=1.15em, [1]=1.15em, [2]=1.15em, [3]=1.4em (dla " : "), [4]=1.15em
-    widths = ["1.15em", "1.15em", "1.15em", "1.45em", "1.15em"]
+def _render_siatke_wiersza(
+    komorki: list[str],
+    minus: str = "",
+    podkreslony: bool = False,
+    extra_html: str = "",
+) -> str:
+    widths = ["1.25em", "1.25em", "1.25em", "1.55em", "1.25em"]
+    minus_html = (
+        f"<span class='siatka-minus'>{html.escape(minus)}</span>"
+        if minus
+        else "<span class='siatka-minus pusty'></span>"
+    )
     cells_html = []
     for idx, val in enumerate(komorki):
-        w = widths[idx] if idx < len(widths) else "1.15em"
-        align = "center" if idx != 3 else "center"
+        w = widths[idx] if idx < len(widths) else "1.25em"
         cells_html.append(
-            f"<span class='siatka-kom' style='width:{w};text-align:{align};'>{html.escape(val)}</span>"
+            f"<span class='siatka-kom' style='width:{w};'>{html.escape(val)}</span>"
         )
     cls = "siatka-wiersz podkreslona" if podkreslony else "siatka-wiersz"
-    return f"<div class='{cls}'>{''.join(cells_html)}{extra_html}</div>"
+    return f"<div class='{cls}'>{minus_html}{''.join(cells_html)}{extra_html}</div>"
 
 
 def _render_krok_html(krok: dict) -> str:
     wynik_kom = krok.get("wynik_komorki", [])
-    widths = ["1.15em", "1.15em", "1.15em", "1.45em", "1.15em"]
+    widths = ["1.25em", "1.25em", "1.25em", "1.55em", "1.25em"]
     wynik_cells = []
     for idx, val in enumerate(wynik_kom):
-        w = widths[idx] if idx < len(widths) else "1.15em"
+        w = widths[idx] if idx < len(widths) else "1.25em"
         has_val_cls = " ma-cyfre" if val.strip() else ""
         wynik_cells.append(
             f"<span class='siatka-kom wynik-kom{has_val_cls}' style='width:{w};'>{html.escape(val)}</span>"
@@ -83,6 +91,7 @@ def _render_krok_html(krok: dict) -> str:
         wiersze_html.append(
             _render_siatke_wiersza(
                 w_obj.get("komorki", []),
+                minus=w_obj.get("minus", ""),
                 podkreslony=bool(w_obj.get("podkreslony")),
                 extra_html=reszta_html,
             )
@@ -94,7 +103,7 @@ def _render_krok_html(krok: dict) -> str:
         <div class="slupek-blok">
             <div class="slupek-wynik-wiersz">
                 {etykieta_wynik}
-                <div class="siatka-wiersz">{"".join(wynik_cells)}</div>
+                <div class="siatka-wiersz"><span class="siatka-minus pusty"></span>{"".join(wynik_cells)}</div>
             </div>
             <div class="slupek-cialo">
                 {"".join(wiersze_html)}
@@ -105,19 +114,24 @@ def _render_krok_html(krok: dict) -> str:
 
 
 def _render_sprawdzenie_mnozenie(wiersze: list[dict]) -> str:
-    # 4 kolumny: [0]=0.9em (znak ·), [1]=1.15em, [2]=1.15em, [3]=1.15em
-    widths = ["0.9em", "1.15em", "1.15em", "1.15em"]
+    widths = ["1.25em", "1.25em", "1.25em"]
     html_rows = []
     for w_obj in wiersze:
         komorki = w_obj.get("komorki", [])
+        minus = w_obj.get("minus", "")
+        minus_html = (
+            f"<span class='siatka-minus'>{html.escape(minus)}</span>"
+            if minus
+            else "<span class='siatka-minus pusty'></span>"
+        )
         cells = []
-        for idx, val in enumerate(komorki):
-            w = widths[idx] if idx < len(widths) else "1.15em"
+        for idx, val in enumerate(komorki[1:] if len(komorki) > 3 else komorki):
+            w = widths[idx] if idx < len(widths) else "1.25em"
             cells.append(
                 f"<span class='siatka-kom' style='width:{w};'>{html.escape(val)}</span>"
             )
         cls = "siatka-wiersz podkreslona" if w_obj.get("podkreslony") else "siatka-wiersz"
-        html_rows.append(f"<div class='{cls}'>{''.join(cells)}</div>")
+        html_rows.append(f"<div class='{cls}'>{minus_html}{''.join(cells)}</div>")
     return "".join(html_rows)
 
 
@@ -208,8 +222,9 @@ def _zbuduj_html_arkusza(dane: dict, dla_pdf: bool = False) -> str:
         flex-direction: column;
         align-items: center;
         font-size: 21px;
-        line-height: 1.28;
+        line-height: 1.3;
         font-variant-numeric: tabular-nums;
+        padding-left: 36px;
     }}
     .slupek-wynik-wiersz {{
         position: relative;
@@ -235,6 +250,19 @@ def _zbuduj_html_arkusza(dane: dict, dla_pdf: bool = False) -> str:
     .siatka-wiersz.podkreslona {{
         border-bottom: 1.5px solid #111827;
     }}
+    .siatka-minus {{
+        position: relative;
+        display: inline-block;
+        width: 0.75em;
+        margin-left: -0.75em;
+        text-align: right;
+        padding-right: 2px;
+    }}
+    .siatka-minus.pusty {{
+        width: 0;
+        margin-left: 0;
+        padding-right: 0;
+    }}
     .siatka-kom {{
         display: inline-block;
         text-align: center;
@@ -244,9 +272,9 @@ def _zbuduj_html_arkusza(dane: dict, dla_pdf: bool = False) -> str:
     }}
     .etykieta-wynik {{
         position: absolute;
-        right: calc(50% + 52px);
-        font-size: 12px;
-        line-height: 1.1;
+        right: calc(100% + 8px);
+        font-size: 13px;
+        line-height: 1.15;
         color: #0284c7;
         font-weight: 600;
         text-align: right;
@@ -254,11 +282,12 @@ def _zbuduj_html_arkusza(dane: dict, dla_pdf: bool = False) -> str:
     }}
     .etykieta-reszty {{
         position: absolute;
-        right: calc(100% + 6px);
-        font-size: 12px;
-        line-height: 1.1;
+        right: calc(100% + 8px);
+        font-size: 13px;
+        line-height: 1.15;
         color: #0284c7;
         font-weight: 600;
+        text-align: right;
         white-space: nowrap;
     }}
     .wynik-tekst {{
