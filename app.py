@@ -240,6 +240,13 @@ with st.sidebar:
         on_click=_przelacz_strone,
         args=("os_domki",),
     )
+    st.button(
+        "📚 Wiedza",
+        use_container_width=True,
+        type="primary" if st.session_state["strona"] == "wiedza" else "secondary",
+        on_click=_przelacz_strone,
+        args=("wiedza",),
+    )
 
 strona = st.session_state["strona"]
 
@@ -262,3 +269,10 @@ elif strona == "os_domki":
             "Utwórz plik `symulatory/os_liczbowych_domkow.py` z funkcją `pokaz_symulator()`, "
             "aby uruchomić ten moduł."
         )
+elif strona == "wiedza":
+    try:
+        import wiedza
+        wiedza.pokaz_wiedze()
+    except ImportError:
+        st.title("📚 Wiedza")
+        st.info("Utwórz plik `wiedza.py` z funkcją `pokaz_wiedze()`, aby uruchomić tę zakładkę.")
