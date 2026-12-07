@@ -1066,7 +1066,7 @@ def _analiza_wzor(w: str) -> dict:
                 f"\\text{{Pociąg ma {wagony} wagonów, a w każdym jest {miejsca} miejsc siedzących.}}",
                 "\\text{Ile wolnych miejsc jest teraz w pociągu?}",
             ],
-            "odpowiedz_latex": "\\text{Brak informacji o zajętych miejscach. Nie ma możliwości odpowiedzi}",
+            "odpowiedz_latex" "\\text{Nie wiadomo, brak danych}",
         }
 
     if w == "ksiazki":
