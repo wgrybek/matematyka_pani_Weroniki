@@ -838,8 +838,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
                             <rect x="50" y="146" width="380" height="108" rx="5" fill="#cbd5e1" stroke="#111827" stroke-width="2" />
                             <rect x="50" y="146" width="380" height="14" fill="#94a3b8" stroke="#111827" stroke-width="2" />
                             <!-- szalka -->
-                            <ellipse cx="240" cy="134" rx="204" ry="28" fill="#9ca3af" stroke="#111827" stroke-width="1.5" />
-                            <ellipse cx="240" cy="126" rx="204" ry="28" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5" />
+                            <rect x="28" y="134" width="424" height="12" rx="6" fill="#f3f4f6" stroke="#111827" stroke-width="1.8" />
                             <!-- torebki na szalce -->
                             <g id="shop-bags"></g>
                             <!-- wyświetlacz -->
@@ -1390,9 +1389,9 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             const backCount = n - frontCount;
             const scale = n <= 3 ? 1.25 : 1;
 
-            function place(bag, idx, count, y) {
-                const x = 240 + (idx - (count - 1) / 2) * 72;
-                const bagG = svgEl('g', { class: 'shop-bag', transform: `translate(${x.toFixed(1)} ${y}) scale(${scale})` });
+            function place(bag, idx, count, dx, sc) {
+                const x = 240 + dx + (idx - (count - 1) / 2) * 72;
+                const bagG = svgEl('g', { class: 'shop-bag', transform: `translate(${x.toFixed(1)} 134) scale(${sc})` });
                 bagG.appendChild(svgEl('title', {}, `${fmtTenths(bag.tenths)} kg — kliknij, aby zdjąć`));
                 bagG.appendChild(svgEl('path', {
                     d: 'M -17 0 C -23 -9 -22 -24 -9 -31 L -11 -39 L 11 -39 L 9 -31 C 22 -24 23 -9 17 0 Z',
@@ -1408,9 +1407,9 @@ _WAGA_HTML = r"""<!DOCTYPE html>
                 g.appendChild(bagG);
             }
 
-            // tylny rząd rysujemy pierwszy, żeby przedni go zasłaniał
-            shop.bags.slice(5).forEach((bag, i) => place(bag, i, backCount, 116));
-            shop.bags.slice(0, 5).forEach((bag, i) => place(bag, i, frontCount, 138));
+            // szalka jest płaska: tylny rząd (powyżej 5 torebek) stoi za przednim, przesunięty o pół odstępu i rysowany pierwszy
+            shop.bags.slice(5).forEach((bag, i) => place(bag, i, backCount, 36, scale * 0.9));
+            shop.bags.slice(0, 5).forEach((bag, i) => place(bag, i, frontCount, 0, scale));
         }
 
         function drawTable() {
