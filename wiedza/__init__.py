@@ -29,7 +29,7 @@ MODULY_DZIALOW = [
     os_liczbowa.DZIAL,
 ]
 
-# Kolumny siatki: [0]=setki, [1]=dziesiątki, [2]=jedności, [3]=" : ", [4]=dzielnik
+# 5 kolumn: [0]=setki, [1]=dziesiątki, [2]=jedności, [3]=" : ", [4]=dzielnik
 COL_WIDTHS = ["1.05em", "1.05em", "1.05em", "1.35em", "1.05em"]
 
 
@@ -45,23 +45,6 @@ def _pobierz_wszystkie_tematy() -> list[dict]:
     return tematy
 
 
-def _render_komorki_rzadu(komorki: list[str], podkresl_do_ostatniej: bool = False) -> str:
-    ostatnia_niepusta = -1
-    if podkresl_do_ostatniej:
-        for i, val in enumerate(komorki):
-            if val.strip():
-                ostatnia_niepusta = i
-
-    cells = []
-    for idx, val in enumerate(komorki):
-        w = COL_WIDTHS[idx] if idx < len(COL_WIDTHS) else "1.05em"
-        pod_cls = " kreska-dol" if (podkresl_do_ostatniej and 0 <= idx <= ostatnia_niepusta) else ""
-        cells.append(
-            f"<span class='siatka-kom{pod_cls}' style='width:{w};'>{html.escape(val)}</span>"
-        )
-    return "".join(cells)
-
-
 def _render_wiersz_siatki(
     komorki: list[str],
     minus: str = "",
@@ -69,33 +52,47 @@ def _render_wiersz_siatki(
     kreska_pelna: bool = False,
     etykieta_lewa: str = "",
 ) -> str:
+    etykieta_html = (
+        f"<div class='etykieta-slot'>{html.escape(etykieta_lewa)} ➜</div>"
+        if etykieta_lewa
+        else "<div class='etykieta-slot'></div>"
+    )
+
     minus_html = (
         f"<span class='siatka-minus'>{html.escape(minus)}</span>"
         if minus
         else "<span class='siatka-minus pusty'></span>"
     )
-    pelna_cls = " kreska-pelna" if kreska_pelna else ""
-    rzad_html = (
-        f"<div class='siatka-wiersz{pelna_cls}'>"
-        f"{minus_html}{_render_komorki_rzadu(komorki, podkresl_do_ostatniej=podkreslony)}"
-        f"</div>"
-    )
 
-    if etykieta_lewa:
-        return (
-            f"<div class='wiersz-z-etykieta'>"
-            f"<span class='etykieta-boczna'>{html.escape(etykieta_lewa)} ➜</span>"
-            f"{rzad_html}"
-            f"</div>"
+    pierwsza_niepusta = -1
+    ostatnia_niepusta = -1
+    if podkreslony:
+        for i, val in enumerate(komorki):
+            if val.strip():
+                if pierwsza_niepusta == -1:
+                    pierwsza_niepusta = i
+                ostatnia_niepusta = i
+
+    cells = []
+    for idx in range(len(COL_WIDTHS)):
+        val = komorki[idx] if idx < len(komorki) else ""
+        w = COL_WIDTHS[idx]
+        pod_cls = ""
+        if podkreslony and pierwsza_niepusta <= idx <= ostatnia_niepusta:
+            pod_cls = " kreska-dol"
+        cells.append(
+            f"<span class='siatka-kom{pod_cls}' style='width:{w};'>{html.escape(val)}</span>"
         )
 
-    return f"<div class='wiersz-bez-etykiety'>{rzad_html}</div>"
+    pelna_cls = " kreska-pelna" if kreska_pelna else ""
+    siatka_html = f"<div class='siatka-wiersz{pelna_cls}'>{minus_html}{''.join(cells)}</div>"
+
+    return f"<div class='wiersz-caly'>{etykieta_html}{siatka_html}</div>"
 
 
 def _render_krok_html(krok: dict) -> str:
-    wynik_kom = krok.get("wynik_komorki", [])
     wynik_html = _render_wiersz_siatki(
-        wynik_kom,
+        krok.get("wynik_komorki", []),
         minus="",
         podkreslony=False,
         kreska_pelna=True,
@@ -203,7 +200,7 @@ def _zbuduj_html_arkusza(dane: dict, dla_pdf: bool = False) -> str:
         flex-wrap: nowrap;
         align-items: flex-start;
         justify-content: space-between;
-        gap: 4px;
+        gap: 6px;
         margin-bottom: 22px;
         width: 100%;
     }}
@@ -224,7 +221,7 @@ def _zbuduj_html_arkusza(dane: dict, dla_pdf: bool = False) -> str:
     }}
     .strzalka-krok {{
         align-self: flex-start;
-        margin-top: 158px;
+        margin-top: 160px;
         font-size: 16px;
         color: #9ca3af;
         flex: 0 0 auto;
@@ -233,24 +230,23 @@ def _zbuduj_html_arkusza(dane: dict, dla_pdf: bool = False) -> str:
     .slupek-blok {{
         display: flex;
         flex-direction: column;
-        align-items: flex-start;
-        padding-left: 72px;
+        align-items: center;
         font-size: 19.5px;
         line-height: 1.28;
         font-variant-numeric: tabular-nums;
         width: 100%;
     }}
-    .wiersz-bez-etykiety,
-    .wiersz-z-etykieta {{
-        position: relative;
+    .wiersz-caly {{
         display: flex;
         align-items: center;
-        justify-content: flex-start;
+        justify-content: center;
+        width: 100%;
     }}
-    .etykieta-boczna {{
-        position: absolute;
-        right: calc(100% + 10px);
-        font-size: 11.5px;
+    .etykieta-slot {{
+        width: 74px;
+        flex: 0 0 74px;
+        padding-right: 6px;
+        font-size: 11px;
         line-height: 1.1;
         color: #0284c7;
         font-weight: 600;
