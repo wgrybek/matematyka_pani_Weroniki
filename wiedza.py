@@ -27,7 +27,7 @@ DZIALY_WIEDZY = [
         "podtematy": [
             {
                 "id": "dzielenie-pisemne",
-                "nr": "1",
+                "nr": "1.1",
                 "tytul": "Dzielenie pisemne — algorytm i przykład krok po kroku",
                 "kategoria": "Liczby i działania",
                 "opis": "Zasady dzielenia pisemnego liczb naturalnych oraz rozkład przykładów krok po kroku.",
@@ -69,7 +69,7 @@ DZIALY_WIEDZY = [
         "podtematy": [
             {
                 "id": "ulamki-zwykle-wprowadzenie",
-                "nr": "1",
+                "nr": "2.1",
                 "tytul": "Ułamki zwykłe — licznik, mianownik i całość",
                 "kategoria": "Ułamki zwykłe",
                 "opis": "Jak czytać i zapisywać ułamki zwykłe oraz rozumieć ich znaczenie jako części całości.",
@@ -98,7 +98,7 @@ DZIALY_WIEDZY = [
         "podtematy": [
             {
                 "id": "jednostki-masy-przeliczanie",
-                "nr": "1",
+                "nr": "3.1",
                 "tytul": "Jednostki masy — kilogram, dekagram i gram",
                 "kategoria": "Jednostki masy",
                 "opis": "Podstawowe zależności między gramem (g), dekagramem (dag) i kilogramem (kg).",
@@ -126,7 +126,7 @@ DZIALY_WIEDZY = [
         "podtematy": [
             {
                 "id": "os-liczbowa-odczyt",
-                "nr": "1",
+                "nr": "4.1",
                 "tytul": "Oś liczbowa — wyznaczanie wartości jednej kreski",
                 "kategoria": "Oś liczbowa",
                 "opis": "Jak odczytać liczbę zaznaczoną na osi liczbowej, gdy nie wszystkie kreski mają opis.",
@@ -152,12 +152,12 @@ DZIALY_WIEDZY = [
 ]
 
 
-def _spłaszcz_tematy() -> dict[str, dict]:
-    mapa = {}
+def _spłaszcz_tematy() -> list[dict]:
+    wynik = []
     for dzial in DZIALY_WIEDZY:
         for pod in dzial["podtematy"]:
-            mapa[pod["id"]] = {**pod, "dzial_nr": dzial["nr"], "dzial_nazwa": dzial["dzial"]}
-    return mapa
+            wynik.append({**pod, "dzial_nr": dzial["nr"], "dzial_nazwa": dzial["dzial"]})
+    return wynik
 
 
 def _zbuduj_html_pdf(dane: dict) -> str:
@@ -220,7 +220,7 @@ def _zbuduj_html_pdf(dane: dict) -> str:
 </head>
 <body>
     <h1>{html.escape(dane["tytul"])}</h1>
-    <div class="meta">Dział: {html.escape(dane["dzial_nazwa"])} · {html.escape(dane["kategoria"])}</div>
+    <div class="meta">Dział: {html.escape(dane["dzial_nazwa"])}</div>
     <p>{html.escape(dane["opis"])}</p>
 
     <h2>Algorytm i zasady</h2>
@@ -291,208 +291,151 @@ def _wygeneruj_pdf_bytes(dane: dict) -> bytes | None:
 
 
 def pokaz_wiedze(wybrany_dzial: str | None = None) -> None:
-    mapa_tematow = _spłaszcz_tematy()
+    wszystkie_tematy = _spłaszcz_tematy()
+    mapa_tematow = {t["id"]: t for t in wszystkie_tematy}
+
     if "wiedza_aktywny_temat" not in st.session_state:
         st.session_state.wiedza_aktywny_temat = "dzielenie-pisemne"
-    if "wiedza_zwiniete_dzialy" not in st.session_state:
-        st.session_state.wiedza_zwiniete_dzialy = set()
     if "wiedza_ostatni_dzial_z_menu" not in st.session_state:
         st.session_state.wiedza_ostatni_dzial_z_menu = None
 
     if wybrany_dzial and wybrany_dzial != st.session_state.wiedza_ostatni_dzial_z_menu:
         st.session_state.wiedza_ostatni_dzial_z_menu = wybrany_dzial
-        dopasowany = next((d for d in DZIALY_WIEDZY if d["dzial"] == wybrany_dzial), None)
-        if dopasowany and dopasowany["podtematy"]:
-            st.session_state.wiedza_aktywny_temat = dopasowany["podtematy"][0]["id"]
+        dopasowane = [t for t in wszystkie_tematy if t["dzial_nazwa"] == wybrany_dzial]
+        if dopasowane:
+            st.session_state.wiedza_aktywny_temat = dopasowane[0]["id"]
 
     st.markdown(
         """
         <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
         <style>
             .block-container {
-                max-width: 1120px !important;
-                padding-top: 1.2rem !important;
-                padding-bottom: 1.8rem !important;
+                max-width: 960px !important;
+                padding-top: 1.4rem !important;
+                padding-bottom: 2rem !important;
                 font-family: 'EB Garamond', Georgia, serif !important;
             }
-            .wiedza-tree-wrap {
-                font-family: 'EB Garamond', Georgia, serif;
+            .arkusz-wiedzy {
+                background: #ffffff;
+                border: 1.5px solid #9ca3af;
+                border-radius: 6px;
+                padding: 24px 28px;
                 color: #111827;
-                font-size: 20px;
+                font-family: 'EB Garamond', Georgia, serif;
+            }
+            .arkusz-naglowek {
+                border-bottom: 2px solid #111827;
+                padding-bottom: 10px;
+                margin-bottom: 16px;
+            }
+            .arkusz-dzial {
+                font-size: 15px;
+                color: #4b5563;
+                margin-bottom: 4px;
+            }
+            .arkusz-tytul {
+                font-size: 28px;
+                font-weight: 700;
+                line-height: 1.2;
+                margin: 0;
+            }
+            .arkusz-opis {
+                font-size: 18px;
+                line-height: 1.5;
                 margin-bottom: 18px;
             }
-            .wiedza-header-row {
-                display: grid;
-                grid-template-columns: 1fr 1fr;
-                background: #efeae1;
-                border: 1px solid #9ca3af;
-                text-align: center;
-                font-weight: 500;
-            }
-            .wiedza-header-cell {
-                padding: 7px 12px;
-            }
-            .wiedza-header-cell:first-child {
-                border-right: 1px solid #9ca3af;
-            }
-            .wiedza-section-row {
-                display: flex;
-                align-items: stretch;
-                border-left: 1px solid #9ca3af;
-                border-right: 1px solid #9ca3af;
-                border-bottom: 1px solid #9ca3af;
-                background: #ffffff;
-            }
-            .wiedza-sec-num {
-                width: 44px;
-                background: #f5f2eb;
-                border-right: 1px solid #9ca3af;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 19px;
-            }
-            .wiedza-sec-toggle {
-                width: 44px;
-                background: #f5f2eb;
-                border-right: 1px solid #9ca3af;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 18px;
-            }
-            .wiedza-sec-title {
-                flex: 1;
-                padding: 7px 14px;
-                font-size: 22px;
-                font-weight: 500;
-            }
-            .wiedza-sub-row {
-                display: flex;
-                align-items: stretch;
-                background: #ffffff;
-            }
-            .wiedza-sub-indent {
-                width: 44px;
-                background: #ffffff;
-            }
-            .wiedza-sub-num {
-                width: 44px;
-                background: #f5f2eb;
-                border-left: 1px solid #9ca3af;
-                border-right: 1px solid #9ca3af;
-                border-bottom: 1px solid #9ca3af;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 19px;
-            }
-            .wiedza-sub-title {
-                flex: 1;
-                border-right: 1px solid #9ca3af;
-                border-bottom: 1px solid #9ca3af;
-                padding: 7px 14px;
+            .arkusz-sekcja-tytul {
                 font-size: 21px;
+                font-weight: 700;
+                margin: 18px 0 10px;
+                padding-bottom: 4px;
+                border-bottom: 1px solid #d1d5db;
             }
-            .wiedza-sub-title.active {
-                background: #f5f2eb;
-                font-weight: 600;
+            .arkusz-krok-alg {
+                font-size: 18px;
+                line-height: 1.45;
+                margin-bottom: 7px;
             }
-            .wiedza-step {
-                border-left: 3px solid #111827;
-                padding: 7px 14px;
+            .arkusz-krok-prz {
+                font-size: 17px;
+                line-height: 1.45;
+                border: 1px solid #d1d5db;
+                border-radius: 5px;
+                padding: 9px 13px;
                 margin-bottom: 8px;
-                background: #faf9f6;
+                background: #fafafa;
             }
         </style>
         """,
         unsafe_allow_html=True,
     )
 
-    st.markdown('<div class="wiedza-tree-wrap">', unsafe_allow_html=True)
-    st.markdown(
-        """
-        <div class="wiedza-header-row">
-            <div class="wiedza-header-cell">Główna</div>
-            <div class="wiedza-header-cell">Szkoła</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    # Jeśli w wybranym dziale jest więcej tematów, można przełączać się między nimi prostym wyborem
+    tematy_w_dziale = (
+        [t for t in wszystkie_tematy if t["dzial_nazwa"] == wybrany_dzial]
+        if wybrany_dzial
+        else wszystkie_tematy
     )
+    if not tematy_w_dziale:
+        tematy_w_dziale = wszystkie_tematy
 
-    for dzial in DZIALY_WIEDZY:
-        d_nr = dzial["nr"]
-        zwiniety = d_nr in st.session_state.wiedza_zwiniete_dzialy
+    aktywne_id = st.session_state.wiedza_aktywny_temat
+    if aktywne_id not in {t["id"] for t in tematy_w_dziale}:
+        aktywne_id = tematy_w_dziale[0]["id"]
+        st.session_state.wiedza_aktywny_temat = aktywne_id
 
-        st.markdown(
-            f"""
-            <div class="wiedza-section-row">
-                <div class="wiedza-sec-num">{html.escape(d_nr)}</div>
-                <div class="wiedza-sec-toggle">⇅</div>
-                <div class="wiedza-sec-title">{html.escape(dzial["dzial"])}</div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+    col_wybor, col_pdf = st.columns([3, 1.1])
+    with col_wybor:
+        if len(tematy_w_dziale) > 1:
+            wybrane_id = st.selectbox(
+                "Temat",
+                options=[t["id"] for t in tematy_w_dziale],
+                index=[t["id"] for t in tematy_w_dziale].index(aktywne_id),
+                format_func=lambda tid: mapa_tematow[tid]["tytul"],
+            )
+            st.session_state.wiedza_aktywny_temat = wybrane_id
+            aktywne_id = wybrane_id
 
-        col_btn_toggle, _ = st.columns([1, 5])
-        with col_btn_toggle:
-            if st.button("Rozwiń dział" if zwiniety else "Zwiń dział", key=f"toggle_{d_nr}"):
-                if zwiniety:
-                    st.session_state.wiedza_zwiniete_dzialy.remove(d_nr)
-                else:
-                    st.session_state.wiedza_zwiniete_dzialy.add(d_nr)
-                st.rerun()
+    dane = mapa_tematow[aktywne_id]
 
-        if not zwiniety:
-            for pod in dzial["podtematy"]:
-                aktywny = st.session_state.wiedza_aktywny_temat == pod["id"]
-                active_cls = " active" if aktywny else ""
-                st.markdown(
-                    f"""
-                    <div class="wiedza-sub-row">
-                        <div class="wiedza-sub-indent"></div>
-                        <div class="wiedza-sub-num">{html.escape(pod["nr"])}</div>
-                        <div class="wiedza-sub-title{active_cls}">{html.escape(pod["tytul"])}</div>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
-                if st.button(f"Otwórz: {pod['tytul']}", key=f"open_{pod['id']}"):
-                    st.session_state.wiedza_aktywny_temat = pod["id"]
-                    st.rerun()
-
-    st.markdown("</div>", unsafe_allow_html=True)
-
-    dane = mapa_tematow[st.session_state.wiedza_aktywny_temat]
-
-    col_title, col_dl = st.columns([3.5, 1])
-    with col_title:
-        st.markdown(f"### {dane['tytul']}")
-        st.caption(f"Dział {dane['dzial_nr']}: {dane['dzial_nazwa']} · {dane['kategoria']}")
-    with col_dl:
+    with col_pdf:
         pdf_bytes = _wygeneruj_pdf_bytes(dane)
         if pdf_bytes:
             st.download_button(
-                label="📄 Pobierz PDF",
+                label="Pobierz PDF",
                 data=pdf_bytes,
                 file_name=dane["nazwa_pliku_pdf"],
                 mime="application/pdf",
                 use_container_width=True,
             )
-        else:
-            st.info("Zainstaluj `weasyprint` lub `reportlab`, aby pobrać PDF.")
 
-    st.write(dane["opis"])
+    kroki_alg_html = "".join(
+        f"<div class='arkusz-krok-alg'><strong>{idx}.</strong> {html.escape(krok)}</div>"
+        for idx, krok in enumerate(dane["kroki_algorytmu"], start=1)
+    )
 
-    st.markdown("#### Algorytm i zasady")
-    for idx, krok in enumerate(dane["kroki_algorytmu"], start=1):
-        st.markdown(f"**{idx}.** {krok}")
-
+    przyklady_html = []
     for prz in dane["przyklady"]:
-        st.markdown(f"#### {prz['tytul']}")
-        for nag, tresc in prz["kroki"]:
-            st.markdown(
-                f"<div class='wiedza-step'><strong>{nag}:</strong> {tresc}</div>",
-                unsafe_allow_html=True,
-            )
+        karty_html = "".join(
+            f"<div class='arkusz-krok-prz'><strong>{html.escape(nag)}:</strong> {html.escape(tresc)}</div>"
+            for nag, tresc in prz["kroki"]
+        )
+        przyklady_html.append(
+            f"<div class='arkusz-sekcja-tytul'>{html.escape(prz['tytul'])}</div>{karty_html}"
+        )
+
+    st.markdown(
+        f"""
+        <div class="arkusz-wiedzy">
+            <div class="arkusz-naglowek">
+                <div class="arkusz-dzial">{html.escape(dane["dzial_nazwa"])}</div>
+                <h1 class="arkusz-tytul">{html.escape(dane["tytul"])}</h1>
+            </div>
+            <div class="arkusz-opis">{html.escape(dane["opis"])}</div>
+            <div class="arkusz-sekcja-tytul">Algorytm i zasady</div>
+            {kroki_alg_html}
+            {"".join(przyklady_html)}
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
