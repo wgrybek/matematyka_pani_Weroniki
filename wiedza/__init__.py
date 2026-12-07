@@ -135,20 +135,23 @@ def _render_sprawdzenie_mnozenie(wiersze: list[dict]) -> str:
         komorki = w_obj.get("komorki", [])
         minus = w_obj.get("minus", "")
         minus_html = (
-            f"<span class='siatka-minus'>{html.escape(minus)}</span>"
+            f"<span class='spr-znak'>{html.escape(minus)}</span>"
             if minus
-            else "<span class='siatka-minus pusty'></span>"
+            else "<span class='spr-znak pusty'></span>"
         )
         widoczne = komorki[1:] if len(komorki) > 3 else komorki
-        pod_cls = " kreska-pelna" if w_obj.get("podkreslony") else ""
+        pod_cls = " spr-podkreslony" if w_obj.get("podkreslony") else ""
         cells = []
-        for idx, val in enumerate(widoczne):
-            w = widths[idx] if idx < len(widths) else "1.15em"
+        for idx in range(3):
+            val = widoczne[idx] if idx < len(widoczne) else ""
+            w = widths[idx]
             cells.append(
-                f"<span class='siatka-kom' style='width:{w};'>{html.escape(val)}</span>"
+                f"<span class='spr-cyfra' style='width:{w};'>{html.escape(val)}</span>"
             )
-        html_rows.append(f"<div class='siatka-wiersz{pod_cls}'>{minus_html}{''.join(cells)}</div>")
-    return "".join(html_rows)
+        html_rows.append(
+            f"<div class='spr-wiersz{pod_cls}'>{minus_html}{''.join(cells)}</div>"
+        )
+    return f"<div class='spr-slupek'>{''.join(html_rows)}</div>"
 
 
 def _zbuduj_html_arkusza(
@@ -393,7 +396,7 @@ def _zbuduj_html_arkusza(
     }}
     .sprawdzenie-wstep {{
         font-size: 19px;
-        margin: 12px 0 10px 0;
+        margin: 14px 0 10px 0;
     }}
     .sprawdzenie-blok {{
         display: flex;
@@ -401,13 +404,41 @@ def _zbuduj_html_arkusza(
         align-items: flex-start;
         gap: 14px;
         font-size: 20px;
-        line-height: 1.3;
+        line-height: 1.28;
         margin: 8px 0 12px 0;
         font-variant-numeric: tabular-nums;
     }}
     .sprawdzenie-etykieta {{
         font-size: 19px;
         padding-top: 2px;
+    }}
+    .spr-slupek {{
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+    }}
+    .spr-wiersz {{
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+    }}
+    .spr-wiersz.spr-podkreslony {{
+        border-bottom: 1.5px solid #111827;
+        padding-bottom: 1px;
+        margin-bottom: 2px;
+    }}
+    .spr-znak {{
+        display: inline-block;
+        width: 0.8em;
+        text-align: center;
+        margin-right: 2px;
+    }}
+    .spr-znak.pusty {{
+        visibility: hidden;
+    }}
+    .spr-cyfra {{
+        display: inline-block;
+        text-align: center;
     }}
     .sprawdzenie-suma {{
         text-align: center;
