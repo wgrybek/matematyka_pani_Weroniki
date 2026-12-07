@@ -226,6 +226,22 @@ def _render_sprawdzenie_mnozenie(wiersze: list[dict]) -> str:
     return f"<div class='spr-slupek'>{''.join(html_rows)}</div>"
 
 
+def _render_blok_podsumowania(dane: dict, wynik_tekst: str, mnozenie_html: str) -> str:
+    return f"""
+    <div class="podsumowanie-karta">
+        <div class="wynik-tekst">{html.escape(wynik_tekst)}</div>
+        <div class="wynik-rownanie">{html.escape(dane["wynik_koncowy"])}</div>
+
+        <div class="sprawdzenie-wstep">{html.escape(dane["sprawdzenie_wstep"])}</div>
+        <div class="sprawdzenie-blok">
+            <div class="sprawdzenie-etykieta">Sprawdzenie:</div>
+            <div>{mnozenie_html}</div>
+        </div>
+        <div class="sprawdzenie-suma">{html.escape(dane["sprawdzenie_suma"])}</div>
+    </div>
+    """
+
+
 def _zbuduj_html_arkusza(
     dane: dict,
     dla_pdf: bool = False,
@@ -244,50 +260,47 @@ def _zbuduj_html_arkusza(
             if idx < len(wszystkie_kroki) - 1:
                 kroki_pdf_html.append("<div class='strzalka-krok'>➜</div>")
         sekcja_glowna_html = f"<div class='kroki-rzad'>{''.join(kroki_pdf_html)}</div>"
+        podsumowanie_html = _render_blok_podsumowania(dane, wynik_tekst, mnozenie_html)
     else:
         idx_safe = max(0, min(aktywny_krok_idx, max(0, len(wszystkie_kroki) - 1)))
         krok_biezacy = wszystkie_kroki[idx_safe] if wszystkie_kroki else None
 
-        if krok_biezacy:
-            zapis_html = _render_chmurke_zapisu(krok_biezacy.get("zapis_czastkowy"))
-            opis_html = _formatuj_opis_kroku(krok_biezacy["opis"], krok_biezacy.get("zapis_czastkowy"))
-            aktualny_opis_html = (
-                f"<div class='krok-opis-karta aktywny-opis'>"
-                f"<div class='krok-naglowek'>Krok {idx_safe + 1}</div>"
-                f"<div class='chmurka'>{opis_html}</div>"
-                f"{zapis_html}"
-                f"</div>"
+        if pokaz_podsumowanie:
+            lewa_kolumna_html = _render_blok_podsumowania(dane, wynik_tekst, mnozenie_html)
+            slupek_html = (
+                _render_pojedynczy_slupek(krok_biezacy, podswietl_aktywne=False)
+                if krok_biezacy
+                else ""
             )
-            slupek_html = _render_pojedynczy_slupek(krok_biezacy, podswietl_aktywne=True)
+            tytul_prawej = f"Dzielenie pisemne (krok {len(wszystkie_kroki)} z {len(wszystkie_kroki)})"
         else:
-            aktualny_opis_html = ""
-            slupek_html = ""
+            if krok_biezacy:
+                zapis_html = _render_chmurke_zapisu(krok_biezacy.get("zapis_czastkowy"))
+                opis_html = _formatuj_opis_kroku(krok_biezacy["opis"], krok_biezacy.get("zapis_czastkowy"))
+                lewa_kolumna_html = (
+                    f"<div class='krok-opis-karta aktywny-opis'>"
+                    f"<div class='krok-naglowek'>Krok {idx_safe + 1}</div>"
+                    f"<div class='chmurka'>{opis_html}</div>"
+                    f"{zapis_html}"
+                    f"</div>"
+                )
+                slupek_html = _render_pojedynczy_slupek(krok_biezacy, podswietl_aktywne=True)
+            else:
+                lewa_kolumna_html = ""
+                slupek_html = ""
+            tytul_prawej = f"Dzielenie pisemne (krok {idx_safe + 1} z {len(wszystkie_kroki)})"
 
         sekcja_glowna_html = f"""
         <div class="interaktywny-uklad">
             <div class="opisy-kolumna">
-                {aktualny_opis_html}
+                {lewa_kolumna_html}
             </div>
             <div class="dzialanie-kolumna">
-                <div class="dzialanie-tytul">Dzielenie pisemne (krok {idx_safe + 1} z {len(wszystkie_kroki)})</div>
+                <div class="dzialanie-tytul">{tytul_prawej}</div>
                 {slupek_html}
             </div>
         </div>
         """
-
-    if dla_pdf or pokaz_podsumowanie:
-        podsumowanie_html = f"""
-        <div class="wynik-tekst">{html.escape(wynik_tekst)}</div>
-        <div class="wynik-rownanie">{html.escape(dane["wynik_koncowy"])}</div>
-
-        <div class="sprawdzenie-wstep">{html.escape(dane["sprawdzenie_wstep"])}</div>
-        <div class="sprawdzenie-blok">
-            <div class="sprawdzenie-etykieta">Sprawdzenie:</div>
-            <div>{mnozenie_html}</div>
-        </div>
-        <div class="sprawdzenie-suma">{html.escape(dane["sprawdzenie_suma"])}</div>
-        """
-    else:
         podsumowanie_html = ""
 
     return f"""<!DOCTYPE html>
@@ -335,7 +348,7 @@ def _zbuduj_html_arkusza(
         align-items: flex-start;
         justify-content: space-between;
         gap: 18px;
-        margin-bottom: 8px;
+        margin-bottom: 6px;
     }}
     .opisy-kolumna {{
         flex: 1.2 1 0;
@@ -486,18 +499,25 @@ def _zbuduj_html_arkusza(
     .siatka-kom.kreska-dol {{
         border-bottom: 1.5px solid #111827;
     }}
+    .podsumowanie-karta {{
+        padding: 8px 12px;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        background: #fcfcfd;
+    }}
     .wynik-tekst {{
-        font-size: 17px;
-        margin: 10px 0 4px 0;
+        font-size: 16.5px;
+        margin: 0 0 4px 0;
     }}
     .wynik-rownanie {{
         text-align: center;
         font-size: 19px;
-        margin: 6px 0 12px 0;
+        font-weight: 600;
+        margin: 4px 0 10px 0;
     }}
     .sprawdzenie-wstep {{
-        font-size: 17px;
-        margin: 8px 0 6px 0;
+        font-size: 16.5px;
+        margin: 6px 0 4px 0;
     }}
     .sprawdzenie-blok {{
         display: flex;
@@ -506,7 +526,7 @@ def _zbuduj_html_arkusza(
         gap: 14px;
         font-size: 18px;
         line-height: 1.22;
-        margin: 6px 0 8px 0;
+        margin: 4px 0 6px 0;
         font-variant-numeric: tabular-nums;
     }}
     .sprawdzenie-etykieta {{
@@ -544,7 +564,7 @@ def _zbuduj_html_arkusza(
     .sprawdzenie-suma {{
         text-align: center;
         font-size: 18px;
-        margin-top: 6px;
+        margin-top: 4px;
     }}
 </style>
 </head>
