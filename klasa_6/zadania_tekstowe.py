@@ -1039,8 +1039,8 @@ def _wart_pole():
 
 def _wart_droga():
     v, t = random.randint(3, 15), random.randint(2, 9)
-    return (f"Drogę obliczamy ze wzoru s = v · t. Rowerzysta jedzie z prędkością v = {v} km/h przez t = {t} h.",
-            "Oblicz drogę s.",
+    return (f"Drogę obliczamy ze wzoru: droga = prędkość · czas. Rowerzysta jedzie z prędkością {v} km/h przez {t} h.",
+            "Oblicz drogę.",
             f"{v * t}" + jedn("km"))
 
 
