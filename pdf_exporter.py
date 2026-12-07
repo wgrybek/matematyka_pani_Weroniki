@@ -39,7 +39,9 @@ def latex_do_czystego_tekstu(expr: str) -> str:
                 k += 1
             if k < len(s) and s[k] == "{":
                 mianownik, po_mianowniku = _rozwin_klamry(s, k)
-                s = s[:idx] + f"{licznik}/{mianownik}" + s[po_mianowniku:]
+                # liczba mieszana (np. 2\frac{1}{3}) -> "2 1/3", a nie "21/3"
+                spacja = " " if idx > 0 and s[idx - 1].isdigit() else ""
+                s = s[:idx] + spacja + f"{licznik}/{mianownik}" + s[po_mianowniku:]
                 continue
         break
 
