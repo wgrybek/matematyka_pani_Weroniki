@@ -496,72 +496,6 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             display: block;
         }
 
-        .dnl-buttons {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .mass-table-wrap {
-            margin-top: 14px;
-            padding-top: 12px;
-            border-top: 1px solid #e5e7eb;
-        }
-
-        .mass-table-head {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-bottom: 8px;
-        }
-
-        .mass-table-title {
-            font-size: 18px;
-            font-weight: 700;
-            margin: 0;
-        }
-
-        .mass-table-scroll {
-            overflow-x: auto;
-        }
-
-        .mass-table {
-            border-collapse: collapse;
-            font-size: 18px;
-            min-width: 100%;
-        }
-
-        .mass-table th,
-        .mass-table td {
-            border: 1.5px solid #111827;
-            padding: 5px 12px;
-            text-align: center;
-            white-space: nowrap;
-        }
-
-        .mass-table th {
-            background: #f3f4f6;
-            text-align: left;
-            font-weight: 700;
-        }
-
-        .mass-table td {
-            font-weight: 600;
-        }
-
-        .mass-table td.ref {
-            background: #f0fdf4;
-            color: #15803d;
-        }
-
-        .mass-table-empty {
-            font-size: 15px;
-            color: #4b5563;
-            margin: 6px 0 0;
-        }
-
         .shop-grid {
             margin-top: 0;
         }
@@ -597,7 +531,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
 
         .bag-row {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(150px, 190px));
             gap: 8px;
             margin-top: 12px;
         }
@@ -848,21 +782,10 @@ _WAGA_HTML = r"""<!DOCTYPE html>
                     </div>
 
                     <div id="shop-bag-row" class="bag-row"></div>
-                    <p class="shop-hint">Przeciągnij torebkę lub paczkę na wagę albo kliknij „+ na wagę”. Kliknięcie torebki na szalce zdejmuje ją.</p>
+                    <p class="shop-hint">Przeciągnij paczkę na wagę albo kliknij „+ na wagę”. Możesz położyć kilka paczek. Kliknięcie paczki na szalce zdejmuje ją.</p>
 
                     <div class="actions-row">
                         <button class="btn" onclick="clearShopScale()">↺ Zdejmij wszystko</button>
-                    </div>
-
-                    <div class="mass-table-wrap">
-                        <div class="mass-table-head">
-                            <h3 class="mass-table-title">Tabelka: masa i cena</h3>
-                            <div class="dnl-buttons">
-                                <button class="btn" onclick="saveToTable()">✏️ Zapisz w tabelce</button>
-                                <button class="btn" onclick="clearTable()">🧽 Wyczyść tabelkę</button>
-                            </div>
-                        </div>
-                        <div id="mass-table-box" class="mass-table-scroll"></div>
                     </div>
                 </div>
 
@@ -1241,35 +1164,25 @@ _WAGA_HTML = r"""<!DOCTYPE html>
         // częściach kg, a ceny w groszach (liczby całkowite), żeby nie było
         // błędów zaokrągleń.
         // ===================================================================
-        // packs: gotowe paczki przedmiotów (nazwa + masa w 0,1 kg), wszystkie lżejsze niż 1 kg
+        // pack: jedyna paczka towaru (nazwa + masa w 0,1 kg). Masa paczki nie może dzielić 1 kg (nie 0,1; 0,2; 0,5),
+        // żeby z samych paczek nie dało się ułożyć dokładnie 1 kg: cenę za 1 kg uczeń musi policzyć.
         const SHOP_PRODUCTS = [
-            { id: 'cukierki',   name: 'Zielone cukierki', icon: '🍬', minZl: 12, maxZl: 28,
-              packs: [{ name: '30 cukierków', tenths: 3 }, { name: '40 cukierków', tenths: 4 }, { name: '60 cukierków', tenths: 6 }] },
-            { id: 'jablka',     name: 'Jabłka',           icon: '🍎', minZl: 3,  maxZl: 9,
-              packs: [{ name: '2 jabłka', tenths: 4 }, { name: '3 jabłka', tenths: 6 }, { name: '4 jabłka', tenths: 8 }] },
-            { id: 'pomarancze', name: 'Pomarańcze',       icon: '🍊', minZl: 4,  maxZl: 10,
-              packs: [{ name: '2 pomarańcze', tenths: 4 }, { name: '3 pomarańcze', tenths: 6 }, { name: '4 pomarańcze', tenths: 8 }] },
-            { id: 'truskawki',  name: 'Truskawki',        icon: '🍓', minZl: 10, maxZl: 24,
-              packs: [{ name: '10 truskawek', tenths: 2 }, { name: '20 truskawek', tenths: 4 }, { name: '30 truskawek', tenths: 6 }] },
-            { id: 'winogrona',  name: 'Winogrona',        icon: '🍇', minZl: 9,  maxZl: 20,
-              packs: [{ name: 'mała kiść', tenths: 3 }, { name: 'średnia kiść', tenths: 5 }, { name: 'duża kiść', tenths: 7 }] },
-            { id: 'orzechy',    name: 'Orzechy',          icon: '🥜', minZl: 24, maxZl: 38,
-              packs: [{ name: '20 orzechów', tenths: 2 }, { name: '40 orzechów', tenths: 4 }, { name: '60 orzechów', tenths: 6 }] },
-            { id: 'ser',        name: 'Ser',              icon: '🧀', minZl: 18, maxZl: 32,
-              packs: [{ name: 'mały kawałek', tenths: 3 }, { name: 'kawałek', tenths: 4 }, { name: 'duży kawałek', tenths: 7 }] },
+            { id: 'cukierki',   name: 'Zielone cukierki', icon: '🍬', minZl: 12, maxZl: 28, pack: { name: '40 cukierków',   tenths: 4 } },
+            { id: 'jablka',     name: 'Jabłka',           icon: '🍎', minZl: 3,  maxZl: 9,  pack: { name: '4 jabłka',       tenths: 8 } },
+            { id: 'pomarancze', name: 'Pomarańcze',       icon: '🍊', minZl: 4,  maxZl: 10, pack: { name: '3 pomarańcze',   tenths: 6 } },
+            { id: 'truskawki',  name: 'Truskawki',        icon: '🍓', minZl: 10, maxZl: 24, pack: { name: '15 truskawek',   tenths: 3 } },
+            { id: 'winogrona',  name: 'Winogrona',        icon: '🍇', minZl: 9,  maxZl: 20, pack: { name: 'kiść winogron',  tenths: 7 } },
+            { id: 'orzechy',    name: 'Orzechy',          icon: '🥜', minZl: 24, maxZl: 38, pack: { name: '60 orzechów',    tenths: 6 } },
+            { id: 'ser',        name: 'Ser',              icon: '🧀', minZl: 18, maxZl: 32, pack: { name: 'kawałek sera',   tenths: 3 } },
         ];
-        const SHOP_BAG_TENTHS = [1, 2, 3, 5];       // zwykłe torebki: 0,1 · 0,2 · 0,3 · 0,5 kg (bez pełnego kilograma)
         const SHOP_MAX_TENTHS = 30;                 // waga do 3 kg (i oś liczbowa do 3 kg)
         const SHOP_MAX_BAGS = 10;
 
         const shop = {
             product: SHOP_PRODUCTS[0],
             unitCents: 0,        // cena za 1 kg w groszach
-            bags: [],            // torebki i paczki na wadze: { id, tenths, label }
+            bags: [],            // paczki na wadze: { id, tenths, label }
             cards: [],           // karty do wyboru pod wagą: { tenths, name, sub }
-            marks: [],           // masy zapisane w tabelce (w 0,1 kg)
-            questions: [],
-            unitKnown: false,    // cena za 1 kg odgadnięta albo pokazana → w tabelce pojawia się kolumna 1 kg
             started: false
         };
 
@@ -1340,8 +1253,8 @@ _WAGA_HTML = r"""<!DOCTYPE html>
         function renderShopBagRow() {
             const row = document.getElementById('shop-bag-row');
             row.innerHTML = '';
-            shop.cards = SHOP_BAG_TENTHS.map(t => ({ tenths: t, name: `${fmtTenths(t)} kg`, sub: '' }))
-                .concat((shop.product.packs || []).map(p => ({ tenths: p.tenths, name: p.name, sub: `${fmtTenths(p.tenths)} kg` })));
+            const pk = shop.product.pack;
+            shop.cards = [{ tenths: pk.tenths, name: pk.name, sub: `${fmtTenths(pk.tenths)} kg` }];
             shop.cards.forEach((c, idx) => {
                 const card = document.createElement('div');
                 card.className = 'item-card';
@@ -1427,44 +1340,11 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             shop.bags.slice(0, 5).forEach((bag, i) => place(bag, i, frontCount, 0, scale));
         }
 
-        function drawTable() {
-            const box = document.getElementById('mass-table-box');
-            const cols = new Map();
-            shop.marks.forEach(t => cols.set(t, false));
-            if (shop.unitKnown && !cols.has(10)) cols.set(10, true);   // 1 kg podpowiada się po poznaniu ceny
-            if (cols.size === 0) {
-                box.innerHTML = '<p class="mass-table-empty">Tabelka jest pusta: połóż torebki na wadze i kliknij „Zapisz w tabelce”.</p>';
-                return;
-            }
-            const sorted = Array.from(cols.keys()).sort((a, b) => a - b);
-            const cls = t => cols.get(t) ? ' class="ref"' : '';
-            box.innerHTML = '<table class="mass-table">'
-                + '<tr><th>masa (kg)</th>' + sorted.map(t => `<td${cls(t)}>${fmtTenths(t)}</td>`).join('') + '</tr>'
-                + '<tr><th>cena (zł)</th>' + sorted.map(t => `<td${cls(t)}>${fmtMoney(shopCostCents(t))}</td>`).join('') + '</tr>'
-                + '</table>';
-        }
-
-        function saveToTable() {
-            const t = shopTotalTenths();
-            if (t <= 0) {
-                showShopToast('Połóż coś na wadze, a potem zapisz.');
-                return;
-            }
-            if (!shop.marks.includes(t)) shop.marks.push(t);
-            drawTable();
-        }
-
-        function clearTable() {
-            shop.marks = [];
-            drawTable();
-        }
-
         function updateShopUI() {
             const total = shopTotalTenths();
             document.getElementById('shop-display-price').textContent = `${fmtMoney(shopCostCents(total))} zł`;
             document.getElementById('shop-display-mass').textContent = `${fmtTenths(total)} kg`;
             drawShopBags();
-            drawTable();
         }
 
         // ----- pytania -----
@@ -1538,10 +1418,6 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             if (inp.value.trim() === '') return;
             const ok = isAnswerCorrect(q, parseAnswer(inp.value));
             setQuestionState(i, ok ? 'ok' : 'bad');
-            if (ok && q.type === 'money' && i === 0) {
-                shop.unitKnown = true;
-                drawTable();
-            }
             if (ok && shop.questions.every(x => x.state === 'ok')) launchConfetti();
         }
 
@@ -1551,8 +1427,6 @@ _WAGA_HTML = r"""<!DOCTYPE html>
                 document.getElementById(`q-in-${i}`).value = answerText(q);
                 setQuestionState(i, 'shown');
             });
-            shop.unitKnown = true;
-            drawTable();
         }
 
         function newShopRound() {
@@ -1565,8 +1439,6 @@ _WAGA_HTML = r"""<!DOCTYPE html>
                 shop.unitCents = n * 10;                                    // dziesiątki groszy, np. 8,20 zł
             }
             shop.bags = [];
-            shop.marks = [];
-            shop.unitKnown = false;
             buildShopQuestions();
             renderShopQuestions();
             updateShopUI();
