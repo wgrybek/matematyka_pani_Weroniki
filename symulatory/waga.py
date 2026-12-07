@@ -178,7 +178,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             transition: transform 0.55s cubic-bezier(0.34, 1.2, 0.64, 1);
         }
 
-        /* Obrotowa belka z szalkami */
+        /* Obrotowa belka z szalkami (maks. przechył ±3°) */
         .beam-assembly {
             position: relative;
             width: 100%;
@@ -608,9 +608,10 @@ _WAGA_HTML = r"""<!DOCTYPE html>
         ];
 
         const MAX_PAN_ITEMS = 10;
-        const MAX_SCALE_GRAMS = 1000; // 1 kg na pełne wychylenie podziałki
+        const MAX_SCALE_GRAMS = 1000; // 1 kg na pełne wychylenie podziałki i wagi
         const STEP_GRAMS = 100;       // kreska co 100 g
-        const MAX_DIAL_ANGLE = 90;    // ±90° -> co 100 g to 9°
+        const MAX_DIAL_ANGLE = 90;    // ±90° dla podziałki i wskazówki
+        const MAX_BEAM_ANGLE = 3;     // ±3° maksymalnego przechyłu wagi
 
         let activeTab = 'weights_small';
         let appMode = 'free';
@@ -670,11 +671,12 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             renderPanItems('left', leftPan);
             renderPanItems('right', rightPan);
 
-            let angle = (diffGrams / MAX_SCALE_GRAMS) * MAX_DIAL_ANGLE;
-            angle = Math.max(-MAX_DIAL_ANGLE, Math.min(MAX_DIAL_ANGLE, angle));
+            const ratio = Math.max(-1, Math.min(1, diffGrams / MAX_SCALE_GRAMS));
+            const beamAngle = ratio * MAX_BEAM_ANGLE;
+            const pointerAngle = ratio * MAX_DIAL_ANGLE;
 
-            document.getElementById('beam-assembly').style.transform = `rotate(${angle}deg)`;
-            document.getElementById('scale-pointer').style.transform = `rotate(${angle}deg)`;
+            document.getElementById('beam-assembly').style.transform = `rotate(${beamAngle}deg)`;
+            document.getElementById('scale-pointer').style.transform = `rotate(${pointerAngle}deg)`;
         }
 
         function showToast(msg) {
