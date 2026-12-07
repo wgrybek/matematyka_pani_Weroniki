@@ -234,33 +234,32 @@ def _pokaz_generator() -> None:
 
     pdf_kontekst = f"{kontekst_klucz}::odp={pokaz_odpowiedzi}"
     with miejsce_pdf:
-        kol_pdf1, kol_pdf2 = st.columns(2)
-        with kol_pdf1:
-            if st.button("Przygotuj PDF karty pracy", use_container_width=True):
-                st.session_state["pdf_bytes"] = zbuduj_pdf_karty_pracy(
-                    klasa=klasa,
-                    dzial=dzial,
-                    grupy=grupy,
-                    pokaz_odpowiedzi=pokaz_odpowiedzi,
-                    tematy_z_trescia=TEMATY_Z_TRESCIA,
-                )
-                st.session_state["pdf_kontekst"] = pdf_kontekst
-        with kol_pdf2:
-            if (
-                st.session_state.get("pdf_bytes")
-                and st.session_state.get("pdf_kontekst") == pdf_kontekst
-            ):
-                nazwa_pliku = (
-                    f"karta_pracy_{klasa.lower().replace(' ', '_')}_{dzial.lower().replace(' ', '_')}.pdf"
-                )
-                st.download_button(
-                    label="Pobierz PDF karty pracy",
-                    data=st.session_state["pdf_bytes"],
-                    file_name=nazwa_pliku,
-                    mime="application/pdf",
-                    type="primary",
-                    use_container_width=True,
-                )
+        # jeden przycisk na całą szerokość: najpierw „Przygotuj”, po kliknięciu w tym samym miejscu „Pobierz”
+        if (
+            st.session_state.get("pdf_bytes")
+            and st.session_state.get("pdf_kontekst") == pdf_kontekst
+        ):
+            nazwa_pliku = (
+                f"karta_pracy_{klasa.lower().replace(' ', '_')}_{dzial.lower().replace(' ', '_')}.pdf"
+            )
+            st.download_button(
+                label="Pobierz PDF karty pracy",
+                data=st.session_state["pdf_bytes"],
+                file_name=nazwa_pliku,
+                mime="application/pdf",
+                type="primary",
+                use_container_width=True,
+            )
+        elif st.button("Przygotuj PDF karty pracy", use_container_width=True):
+            st.session_state["pdf_bytes"] = zbuduj_pdf_karty_pracy(
+                klasa=klasa,
+                dzial=dzial,
+                grupy=grupy,
+                pokaz_odpowiedzi=pokaz_odpowiedzi,
+                tematy_z_trescia=TEMATY_Z_TRESCIA,
+            )
+            st.session_state["pdf_kontekst"] = pdf_kontekst
+            st.rerun()
 
     st.iframe(html_podglad, height=height_px)
 
@@ -291,7 +290,7 @@ with st.sidebar:
 
     trojkat_wiedza = "▾" if st.session_state["wiedza_menu_otwarte"] else "▸"
     st.button(
-        f"📚 Wiedza {trojkat_wiedza}",
+        f"Wiedza {trojkat_wiedza}",
         use_container_width=True,
         type="primary" if st.session_state["strona"] == "wiedza" else "secondary",
         on_click=_klik_wiedza,
