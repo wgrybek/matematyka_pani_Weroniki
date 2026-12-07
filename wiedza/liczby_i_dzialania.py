@@ -11,7 +11,7 @@ DZIAL = {
                 "Poniżej pokazano, jak sposobem pisemnym obliczamy wynik dzielenia 958 : 4."
             ),
             "nazwa_pliku_pdf": "dzielenie_pisemne_958_przez_4.pdf",
-            # Siatka kolumn: [0]="9", [1]="5", [2]="8", [3]=" : ", [4]="4"
+            # Kolumny cyfr: [0]=setki (9), [1]=dziesiątki (5), [2]=jedności (8), [3]=" : ", [4]=dzielnik (4)
             "kroki": [
                 {
                     "opis": (
@@ -21,9 +21,9 @@ DZIAL = {
                     ),
                     "wynik_komorki": ["2", "", "", "", ""],
                     "wiersze": [
-                        {"komorki": ["9", "5", "8", " : ", "4"], "podkreslony": False},
-                        {"komorki": ["−8", "", "", "", ""], "podkreslony": True},
-                        {"komorki": ["1", "", "", "", ""], "podkreslony": False},
+                        {"minus": "", "komorki": ["9", "5", "8", " : ", "4"], "podkreslony": False},
+                        {"minus": "−", "komorki": ["8", "", "", "", ""], "podkreslony": True},
+                        {"minus": "", "komorki": ["1", "", "", "", ""], "podkreslony": False},
                     ],
                 },
                 {
@@ -35,11 +35,11 @@ DZIAL = {
                     ),
                     "wynik_komorki": ["2", "3", "", "", ""],
                     "wiersze": [
-                        {"komorki": ["9", "5", "8", " : ", "4"], "podkreslony": False},
-                        {"komorki": ["−8", "", "", "", ""], "podkreslony": True},
-                        {"komorki": ["1", "5", "", "", ""], "podkreslony": False},
-                        {"komorki": ["−1", "2", "", "", ""], "podkreslony": True},
-                        {"komorki": ["", "3", "", "", ""], "podkreslony": False},
+                        {"minus": "", "komorki": ["9", "5", "8", " : ", "4"], "podkreslony": False},
+                        {"minus": "−", "komorki": ["8", "", "", "", ""], "podkreslony": True},
+                        {"minus": "", "komorki": ["1", "5", "", "", ""], "podkreslony": False},
+                        {"minus": "−", "komorki": ["1", "2", "", "", ""], "podkreslony": True},
+                        {"minus": "", "komorki": ["", "3", "", "", ""], "podkreslony": False},
                     ],
                 },
                 {
@@ -52,13 +52,13 @@ DZIAL = {
                     "wynik_komorki": ["2", "3", "9", "", ""],
                     "etykieta_wyniku": "wynik dzielenia",
                     "wiersze": [
-                        {"komorki": ["9", "5", "8", " : ", "4"], "podkreslony": False},
-                        {"komorki": ["−8", "", "", "", ""], "podkreslony": True},
-                        {"komorki": ["1", "5", "", "", ""], "podkreslony": False},
-                        {"komorki": ["−1", "2", "", "", ""], "podkreslony": True},
-                        {"komorki": ["", "3", "8", "", ""], "podkreslony": False},
-                        {"komorki": ["−3", "6", "", "", ""], "podkreslony": True},
-                        {"komorki": ["", "", "2", "", ""], "podkreslony": False, "etykieta_reszty": "reszta"},
+                        {"minus": "", "komorki": ["9", "5", "8", " : ", "4"], "podkreslony": False},
+                        {"minus": "−", "komorki": ["8", "", "", "", ""], "podkreslony": True},
+                        {"minus": "", "komorki": ["1", "5", "", "", ""], "podkreslony": False},
+                        {"minus": "−", "komorki": ["1", "2", "", "", ""], "podkreslony": True},
+                        {"minus": "", "komorki": ["", "3", "8", "", ""], "podkreslony": False},
+                        {"minus": "−", "komorki": ["3", "6", "", "", ""], "podkreslony": True},
+                        {"minus": "", "komorki": ["", "", "2", "", ""], "podkreslony": False, "etykieta_reszty": "reszta"},
                     ],
                 },
             ],
@@ -66,9 +66,9 @@ DZIAL = {
             "wynik_koncowy": "958 : 4 = 239 r 2",
             "sprawdzenie_wstep": "Warto na koniec sprawdzić poprawność obliczeń.",
             "sprawdzenie_mnozenie": [
-                {"komorki": ["", "2", "3", "9"], "podkreslony": False},
-                {"komorki": ["·", "", "", "4"], "podkreslony": True},
-                {"komorki": ["", "9", "5", "6"], "podkreslony": False},
+                {"minus": "", "komorki": ["", "2", "3", "9"], "podkreslony": False},
+                {"minus": "·", "komorki": ["", "", "", "4"], "podkreslony": True},
+                {"minus": "", "komorki": ["", "9", "5", "6"], "podkreslony": False},
             ],
             "sprawdzenie_suma": "956 + 2 = 958",
         }
