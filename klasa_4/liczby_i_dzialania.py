@@ -494,7 +494,7 @@ def kolejnosc_dzialan():
     if w == "nawias_mn_dz":
         dz = random.randint(2, 6)
         k = random.randint(2, 5)
-        wynik_nawias = dz * random.randint(4, 14)
+        wynik_nawias = dz * random.randint(max(4, -(-15 // dz)), 14)
         a = random.randint(10, wynik_nawias - 5)
         b = wynik_nawias - a
         return {
