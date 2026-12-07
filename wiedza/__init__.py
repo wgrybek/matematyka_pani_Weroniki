@@ -752,7 +752,7 @@ def pokaz_wiedze(wybrany_dzial: str | None = None) -> None:
         unsafe_allow_html=True,
     )
 
-    col_wybor, col_pdf = st.columns([3, 1.1])
+    col_wybor, _ = st.columns([3, 1.1])
     with col_wybor:
         if len(tematy_w_dziale) > 1:
             wybrane_id = st.selectbox(
@@ -774,16 +774,6 @@ def pokaz_wiedze(wybrany_dzial: str | None = None) -> None:
     st.session_state.wiedza_krok_postep = etap
     pokaz_wszystkie_kroki = bool(st.session_state.wiedza_pokaz_calosc)
 
-    with col_pdf:
-        pdf_bytes = _wygeneruj_pdf_bytes(dane)
-        if pdf_bytes:
-            st.download_button(
-                label="Pobierz PDF",
-                data=pdf_bytes,
-                file_name=dane["nazwa_pliku_pdf"],
-                mime="application/pdf",
-                use_container_width=True,
-            )
 
     c_prev, c_next, c_all, c_reset, c_status = st.columns([1.1, 1.3, 1.1, 1, 1.4])
     with c_prev:
