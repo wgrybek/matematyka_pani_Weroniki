@@ -7,7 +7,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Waga metryczna</title>
-    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
     <style>
         * {
             box-sizing: border-box;
@@ -17,9 +17,16 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             margin: 0;
             padding: 12px;
             background: transparent;
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-family: 'EB Garamond', Georgia, serif;
             color: #111827;
             user-select: none;
+        }
+
+        button,
+        input,
+        select,
+        textarea {
+            font-family: 'EB Garamond', Georgia, serif;
         }
 
         .sheet-box {
@@ -43,8 +50,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
         }
 
         .sheet-title {
-            font-family: 'EB Garamond', Georgia, serif;
-            font-size: 28px;
+            font-size: 30px;
             font-weight: 700;
             line-height: 1.15;
             margin: 0;
@@ -61,8 +67,8 @@ _WAGA_HTML = r"""<!DOCTYPE html>
         .mode-btn {
             border: none;
             background: transparent;
-            padding: 7px 14px;
-            font-size: 13px;
+            padding: 6px 15px;
+            font-size: 16px;
             font-weight: 600;
             color: #111827;
             cursor: pointer;
@@ -92,7 +98,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
         }
 
         .quiz-label {
-            font-size: 11px;
+            font-size: 13px;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.04em;
@@ -100,14 +106,13 @@ _WAGA_HTML = r"""<!DOCTYPE html>
         }
 
         .quiz-title {
-            font-family: 'EB Garamond', Georgia, serif;
-            font-size: 20px;
+            font-size: 22px;
             font-weight: 700;
             margin: 2px 0;
         }
 
         .quiz-desc {
-            font-size: 14px;
+            font-size: 17px;
             color: #111827;
             margin: 0;
         }
@@ -145,7 +150,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             top: 10px;
             background: #111827;
             color: #ffffff;
-            font-size: 12px;
+            font-size: 15px;
             font-weight: 600;
             padding: 6px 12px;
             border-radius: 6px;
@@ -243,7 +248,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             border-radius: 4px;
             border: 1px solid #111827;
             background: #ffffff;
-            font-size: 11px;
+            font-size: 14px;
             font-weight: 700;
             color: #111827;
             cursor: pointer;
@@ -271,7 +276,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
         }
 
         .diff-label {
-            font-size: 11px;
+            font-size: 13px;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.04em;
@@ -279,17 +284,16 @@ _WAGA_HTML = r"""<!DOCTYPE html>
         }
 
         .diff-main {
-            font-family: 'EB Garamond', Georgia, serif;
-            font-size: 22px;
+            font-size: 24px;
             font-weight: 700;
             color: #111827;
             line-height: 1.15;
         }
 
         .diff-sub {
-            font-size: 12px;
+            font-size: 16px;
             font-weight: 600;
-            color: #4b5563;
+            color: #374151;
         }
 
         .actions-row {
@@ -307,8 +311,8 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             background: #ffffff;
             color: #111827;
             border-radius: 6px;
-            padding: 7px 12px;
-            font-size: 12px;
+            padding: 6px 14px;
+            font-size: 15px;
             font-weight: 600;
             cursor: pointer;
         }
@@ -319,8 +323,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
         }
 
         .library-title {
-            font-family: 'EB Garamond', Georgia, serif;
-            font-size: 20px;
+            font-size: 22px;
             font-weight: 700;
             margin: 0 0 10px;
         }
@@ -339,8 +342,8 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             background: #ffffff;
             color: #111827;
             border-radius: 5px;
-            padding: 5px 10px;
-            font-size: 12px;
+            padding: 5px 12px;
+            font-size: 15px;
             font-weight: 600;
             cursor: pointer;
         }
@@ -381,13 +384,13 @@ _WAGA_HTML = r"""<!DOCTYPE html>
         }
 
         .item-name {
-            font-size: 12px;
+            font-size: 16px;
             font-weight: 700;
             margin-top: 3px;
         }
 
         .item-sub {
-            font-size: 10px;
+            font-size: 13px;
             color: #4b5563;
             margin-top: 1px;
         }
@@ -407,7 +410,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             color: #111827;
             border-radius: 4px;
             padding: 3px 4px;
-            font-size: 11px;
+            font-size: 14px;
             font-weight: 600;
             cursor: pointer;
         }
@@ -421,7 +424,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             margin-top: 14px;
             padding-top: 12px;
             border-top: 1px solid #e5e7eb;
-            font-size: 12px;
+            font-size: 15px;
             color: #111827;
         }
 
@@ -559,7 +562,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
                 <h2 class="library-title">Odważniki i przedmioty</h2>
                 <div class="tabs-bar">
                     <button id="tab-weights_small" class="tab-btn active" onclick="switchTab('weights_small')">1 g – 50 g</button>
-                    <button id="tab-weights_large" class="tab-btn" onclick="switchTab('weights_large')">100 g – 2 kg</button>
+                    <button id="tab-weights_large" class="tab-btn" onclick="switchTab('weights_large')">100 g – 1 kg</button>
                     <button id="tab-objects" class="tab-btn" onclick="switchTab('objects')">Przedmioty</button>
                 </div>
 
@@ -571,7 +574,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
                         <div class="hint-cell"><strong>1 dag</strong> = 10 g</div>
                         <div class="hint-cell"><strong>1 kg</strong> = 100 dag = 1000 g</div>
                         <div class="hint-cell"><strong>1 g</strong> = 1000 mg</div>
-                        <div class="hint-cell"><strong>2 kg</strong> = 200 dag = 2000 g</div>
+                        <div class="hint-cell"><strong>½ kg</strong> = 50 dag = 500 g</div>
                     </div>
                 </div>
             </div>
@@ -580,18 +583,17 @@ _WAGA_HTML = r"""<!DOCTYPE html>
 
     <script>
         const ITEM_LIBRARY = [
-            { id: 'm1', name: '1 g', category: 'weights_small', massGrams: 1, icon: '⚙️' },
-            { id: 'm2', name: '2 g', category: 'weights_small', massGrams: 2, icon: '⚙️' },
-            { id: 'm5', name: '5 g', category: 'weights_small', massGrams: 5, icon: '🪙' },
-            { id: 'm10', name: '10 g', category: 'weights_small', massGrams: 10, icon: '🪙', sub: '1 dag' },
-            { id: 'm20', name: '20 g', category: 'weights_small', massGrams: 20, icon: '⚙️', sub: '2 dag' },
-            { id: 'm50', name: '50 g', category: 'weights_small', massGrams: 50, icon: '⚙️', sub: '5 dag' },
+            { id: 'm1', name: '1 g', category: 'weights_small', massGrams: 1, icon: '💰' },
+            { id: 'm2', name: '2 g', category: 'weights_small', massGrams: 2, icon: '💰' },
+            { id: 'm5', name: '5 g', category: 'weights_small', massGrams: 5, icon: '💰' },
+            { id: 'm10', name: '10 g', category: 'weights_small', massGrams: 10, icon: '💰', sub: '1 dag' },
+            { id: 'm20', name: '20 g', category: 'weights_small', massGrams: 20, icon: '💰', sub: '2 dag' },
+            { id: 'm50', name: '50 g', category: 'weights_small', massGrams: 50, icon: '💰', sub: '5 dag' },
 
-            { id: 'm100', name: '100 g', category: 'weights_large', massGrams: 100, icon: '⚖️', sub: '10 dag' },
-            { id: 'm200', name: '200 g', category: 'weights_large', massGrams: 200, icon: '⚖️', sub: '20 dag' },
-            { id: 'm500', name: '500 g', category: 'weights_large', massGrams: 500, icon: '🧱', sub: '50 dag' },
-            { id: 'm1000', name: '1 kg', category: 'weights_large', massGrams: 1000, icon: '⚖️', sub: '100 dag' },
-            { id: 'm2000', name: '2 kg', category: 'weights_large', massGrams: 2000, icon: '⚖️', sub: '200 dag' },
+            { id: 'm100', name: '100 g', category: 'weights_large', massGrams: 100, icon: '💰', sub: '10 dag' },
+            { id: 'm200', name: '200 g', category: 'weights_large', massGrams: 200, icon: '💰', sub: '20 dag' },
+            { id: 'm500', name: '500 g', category: 'weights_large', massGrams: 500, icon: '💰', sub: '50 dag' },
+            { id: 'm1000', name: '1 kg', category: 'weights_large', massGrams: 1000, icon: '💰', sub: '100 dag' },
 
             { id: 'o1', name: 'Piórko', category: 'objects', massGrams: 1, icon: '🪶', sub: '1 g' },
             { id: 'o2', name: 'Moneta 5 zł', category: 'objects', massGrams: 7, icon: '🪙', sub: '7 g' },
@@ -638,11 +640,11 @@ _WAGA_HTML = r"""<!DOCTYPE html>
                 }
             },
             {
-                title: "Kot (4 kg)",
-                desc: "Zrównoważ kota (4000 g) na lewej szalce (np. dwa odważniki po 2 kg).",
+                title: "Książka (800 g)",
+                desc: "Zrównoważ książkę na lewej szalce (np. 500 g + 200 g + 100 g).",
                 setup: () => {
                     leftPan = [];
-                    rightPan = [{ instanceId: Date.now(), item: ITEM_LIBRARY.find(i => i.id === 'o8') }];
+                    rightPan = [{ instanceId: Date.now(), item: ITEM_LIBRARY.find(i => i.id === 'o6') }];
                 }
             }
         ];
