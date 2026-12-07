@@ -42,20 +42,51 @@ def _pobierz_wszystkie_tematy() -> list[dict]:
     return tematy
 
 
+def _render_siatke_wiersza(komorki: list[str], podkreslony: bool = False, extra_html: str = "") -> str:
+    # Kolumny: [0]=1.15em, [1]=1.15em, [2]=1.15em, [3]=1.4em (dla " : "), [4]=1.15em
+    widths = ["1.15em", "1.15em", "1.15em", "1.45em", "1.15em"]
+    cells_html = []
+    for idx, val in enumerate(komorki):
+        w = widths[idx] if idx < len(widths) else "1.15em"
+        align = "center" if idx != 3 else "center"
+        cells_html.append(
+            f"<span class='siatka-kom' style='width:{w};text-align:{align};'>{html.escape(val)}</span>"
+        )
+    cls = "siatka-wiersz podkreslona" if podkreslony else "siatka-wiersz"
+    return f"<div class='{cls}'>{''.join(cells_html)}{extra_html}</div>"
+
+
 def _render_krok_html(krok: dict) -> str:
-    linie_html = []
-    podkreslenia = set(krok.get("podkreslenia_po", []))
-    for idx, linia in enumerate(krok.get("slupki", [])):
-        cls = "slupek-linia podkreslona" if idx in podkreslenia else "slupek-linia"
-        linie_html.append(f"<div class='{cls}'>{html.escape(linia)}</div>")
+    wynik_kom = krok.get("wynik_komorki", [])
+    widths = ["1.15em", "1.15em", "1.15em", "1.45em", "1.15em"]
+    wynik_cells = []
+    for idx, val in enumerate(wynik_kom):
+        w = widths[idx] if idx < len(widths) else "1.15em"
+        has_val_cls = " ma-cyfre" if val.strip() else ""
+        wynik_cells.append(
+            f"<span class='siatka-kom wynik-kom{has_val_cls}' style='width:{w};'>{html.escape(val)}</span>"
+        )
 
     etykieta_wynik = ""
     if krok.get("etykieta_wyniku"):
-        etykieta_wynik = f"<div class='etykieta-wynik'>{html.escape(krok['etykieta_wyniku'])} ➔</div>"
+        etykieta_wynik = (
+            f"<span class='etykieta-wynik'>{html.escape(krok['etykieta_wyniku'])} ➜</span>"
+        )
 
-    etykieta_reszta = ""
-    if krok.get("etykieta_reszty"):
-        etykieta_reszta = "<div class='etykieta-reszty'>reszta ➔</div>"
+    wiersze_html = []
+    for w_obj in krok.get("wiersze", []):
+        reszta_html = ""
+        if w_obj.get("etykieta_reszty"):
+            reszta_html = (
+                f"<span class='etykieta-reszty'>{html.escape(w_obj['etykieta_reszty'])} ➜</span>"
+            )
+        wiersze_html.append(
+            _render_siatke_wiersza(
+                w_obj.get("komorki", []),
+                podkreslony=bool(w_obj.get("podkreslony")),
+                extra_html=reszta_html,
+            )
+        )
 
     return f"""
     <div class="krok-kolumna">
@@ -63,15 +94,31 @@ def _render_krok_html(krok: dict) -> str:
         <div class="slupek-blok">
             <div class="slupek-wynik-wiersz">
                 {etykieta_wynik}
-                <span class="slupek-wynik">{html.escape(krok["wynik_nad"])}</span>
+                <div class="siatka-wiersz">{"".join(wynik_cells)}</div>
             </div>
-            <div class="slupek-reszta-wrap">
-                <div class="slupek-linie">{"".join(linie_html)}</div>
-                {etykieta_reszta}
+            <div class="slupek-cialo">
+                {"".join(wiersze_html)}
             </div>
         </div>
     </div>
     """
+
+
+def _render_sprawdzenie_mnozenie(wiersze: list[dict]) -> str:
+    # 4 kolumny: [0]=0.9em (znak ·), [1]=1.15em, [2]=1.15em, [3]=1.15em
+    widths = ["0.9em", "1.15em", "1.15em", "1.15em"]
+    html_rows = []
+    for w_obj in wiersze:
+        komorki = w_obj.get("komorki", [])
+        cells = []
+        for idx, val in enumerate(komorki):
+            w = widths[idx] if idx < len(widths) else "1.15em"
+            cells.append(
+                f"<span class='siatka-kom' style='width:{w};'>{html.escape(val)}</span>"
+            )
+        cls = "siatka-wiersz podkreslona" if w_obj.get("podkreslony") else "siatka-wiersz"
+        html_rows.append(f"<div class='{cls}'>{''.join(cells)}</div>")
+    return "".join(html_rows)
 
 
 def _zbuduj_html_arkusza(dane: dict, dla_pdf: bool = False) -> str:
@@ -79,15 +126,11 @@ def _zbuduj_html_arkusza(dane: dict, dla_pdf: bool = False) -> str:
     for idx, krok in enumerate(dane.get("kroki", [])):
         kroki_html.append(_render_krok_html(krok))
         if idx < len(dane.get("kroki", [])) - 1:
-            kroki_html.append("<div class='strzalka-krok'>➔</div>")
+            kroki_html.append("<div class='strzalka-krok'>➜</div>")
 
-    mnozenie_linie = []
-    m_lin = dane.get("sprawdzenie_mnozenie", [])
-    for i, l in enumerate(m_lin):
-        cls = "spr-linia spr-podkreslona" if i == len(m_lin) - 2 else "spr-linia"
-        mnozenie_linie.append(f"<div class='{cls}'>{html.escape(l)}</div>")
-
-    margines_strony = "16mm 18mm 16mm 18mm" if dla_pdf else "0"
+    mnozenie_html = _render_sprawdzenie_mnozenie(dane.get("sprawdzenie_mnozenie", []))
+    margines_strony = "14mm 14mm 14mm 14mm" if dla_pdf else "0"
+    wynik_tekst = dane.get("wynik_tekst", "Po wykonaniu dzielenia możemy zapisać wynik:")
 
     return f"""<!DOCTYPE html>
 <html lang="pl">
@@ -104,7 +147,7 @@ def _zbuduj_html_arkusza(dane: dict, dla_pdf: bool = False) -> str:
     }}
     body {{
         margin: 0;
-        padding: {"0" if dla_pdf else "6px"};
+        padding: {"0" if dla_pdf else "4px"};
         background: #ffffff;
         font-family: 'EB Garamond', Georgia, serif;
         color: #111827;
@@ -112,7 +155,7 @@ def _zbuduj_html_arkusza(dane: dict, dla_pdf: bool = False) -> str:
     .arkusz {{
         border: {"none" if dla_pdf else "1.5px solid #9ca3af"};
         border-radius: {"0" if dla_pdf else "6px"};
-        padding: {"0" if dla_pdf else "24px 28px"};
+        padding: {"0" if dla_pdf else "20px 24px"};
         background: #ffffff;
     }}
     .tytul-strony {{
@@ -129,37 +172,43 @@ def _zbuduj_html_arkusza(dane: dict, dla_pdf: bool = False) -> str:
     }}
     .kroki-rzad {{
         display: flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
         align-items: flex-start;
         justify-content: space-between;
-        gap: 10px;
-        margin-bottom: 20px;
+        gap: 8px;
+        margin-bottom: 22px;
+        width: 100%;
     }}
     .krok-kolumna {{
-        flex: 1;
+        flex: 1 1 0;
         min-width: 0;
     }}
     .chmurka {{
         background: #eef6e9;
         border: 1px solid #c6dfc0;
         border-radius: 18px;
-        padding: 12px 14px;
-        font-size: 15px;
+        padding: 11px 12px;
+        font-size: 14.5px;
         line-height: 1.32;
-        margin-bottom: 14px;
+        margin-bottom: 16px;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
     }}
     .strzalka-krok {{
-        align-self: center;
-        margin-top: 75px;
-        font-size: 22px;
+        align-self: flex-start;
+        margin-top: 155px;
+        font-size: 20px;
         color: #9ca3af;
-        flex-shrink: 0;
+        flex: 0 0 auto;
+        padding: 0 2px;
     }}
     .slupek-blok {{
         display: flex;
         flex-direction: column;
         align-items: center;
-        font-size: 20px;
-        line-height: 1.25;
+        font-size: 21px;
+        line-height: 1.28;
         font-variant-numeric: tabular-nums;
     }}
     .slupek-wynik-wiersz {{
@@ -168,46 +217,49 @@ def _zbuduj_html_arkusza(dane: dict, dla_pdf: bool = False) -> str:
         display: flex;
         justify-content: center;
         align-items: center;
-        padding-bottom: 3px;
+        padding-bottom: 2px;
     }}
-    .slupek-wynik {{
-        letter-spacing: 3px;
-        padding: 0 8px 2px 6px;
+    .slupek-cialo {{
+        position: relative;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }}
+    .siatka-wiersz {{
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-start;
+    }}
+    .siatka-wiersz.podkreslona {{
+        border-bottom: 1.5px solid #111827;
+    }}
+    .siatka-kom {{
+        display: inline-block;
+        text-align: center;
+    }}
+    .wynik-kom.ma-cyfre {{
         border-bottom: 1.5px solid #111827;
     }}
     .etykieta-wynik {{
         position: absolute;
-        left: 0;
+        right: calc(50% + 52px);
         font-size: 12px;
         line-height: 1.1;
         color: #0284c7;
         font-weight: 600;
         text-align: right;
-        max-width: 68px;
-    }}
-    .slupek-reszta-wrap {{
-        position: relative;
-        width: 100%;
-        display: flex;
-        justify-content: center;
-    }}
-    .slupek-linie {{
-        white-space: pre;
-        text-align: left;
-    }}
-    .slupek-linia {{
-        padding: 0 4px;
-    }}
-    .slupek-linia.podkreslona {{
-        border-bottom: 1.5px solid #111827;
+        white-space: nowrap;
     }}
     .etykieta-reszty {{
         position: absolute;
-        left: 2px;
-        bottom: 0;
+        right: calc(100% + 6px);
         font-size: 12px;
+        line-height: 1.1;
         color: #0284c7;
         font-weight: 600;
+        white-space: nowrap;
     }}
     .wynik-tekst {{
         font-size: 19px;
@@ -236,16 +288,6 @@ def _zbuduj_html_arkusza(dane: dict, dla_pdf: bool = False) -> str:
         font-size: 19px;
         padding-top: 2px;
     }}
-    .spr-linie {{
-        white-space: pre;
-        text-align: right;
-    }}
-    .spr-linia {{
-        padding: 0 4px;
-    }}
-    .spr-podkreslona {{
-        border-bottom: 1.5px solid #111827;
-    }}
     .sprawdzenie-suma {{
         text-align: center;
         font-size: 20px;
@@ -262,13 +304,13 @@ def _zbuduj_html_arkusza(dane: dict, dla_pdf: bool = False) -> str:
         {"".join(kroki_html)}
     </div>
 
-    <div class="wynik-tekst">Po wykonaniu dzielenia możemy zapisać wynik:</div>
+    <div class="wynik-tekst">{html.escape(wynik_tekst)}</div>
     <div class="wynik-rownanie">{html.escape(dane["wynik_koncowy"])}</div>
 
     <div class="sprawdzenie-wstep">{html.escape(dane["sprawdzenie_wstep"])}</div>
     <div class="sprawdzenie-blok">
         <div class="sprawdzenie-etykieta">Sprawdzenie:</div>
-        <div class="spr-linie">{"".join(mnozenie_linie)}</div>
+        <div>{mnozenie_html}</div>
     </div>
     <div class="sprawdzenie-suma">{html.escape(dane["sprawdzenie_suma"])}</div>
 </div>
@@ -319,12 +361,11 @@ def _wygeneruj_pdf_bytes(dane: dict) -> bytes | None:
         ]
         for idx, krok in enumerate(dane.get("kroki", []), start=1):
             story.append(Paragraph(f"<b>Krok {idx}:</b> {html.escape(krok['opis'])}", tekst_style))
-            story.append(Paragraph(f"Wynik u góry: {html.escape(krok['wynik_nad'])} | Zapis: {' / '.join(krok['slupki'])}", tekst_style))
             story.append(Spacer(1, 4))
 
         story.append(Paragraph(f"<b>Wynik:</b> {html.escape(dane['wynik_koncowy'])}", tekst_style))
         story.append(Paragraph(html.escape(dane["sprawdzenie_wstep"]), tekst_style))
-        story.append(Paragraph(f"Sprawdzenie: {' · '.join(dane['sprawdzenie_mnozenie'])} | {html.escape(dane['sprawdzenie_suma'])}", tekst_style))
+        story.append(Paragraph(html.escape(dane["sprawdzenie_suma"]), tekst_style))
 
         doc.build(story)
         return buffer.getvalue()
@@ -386,4 +427,4 @@ def pokaz_wiedze(wybrany_dzial: str | None = None) -> None:
             )
 
     html_arkusza = _zbuduj_html_arkusza(dane, dla_pdf=False)
-    st.components.v1.html(html_arkusza, height=780, scrolling=True)
+    st.components.v1.html(html_arkusza, height=820, scrolling=True)
