@@ -44,6 +44,16 @@ def _latex_do_pdf_html(expr: str) -> str:
         s = s[:idx] + html.escape(zawartosc) + s[koniec:]
 
     podmiany = [
+        (r"\^\\circ", "°"),
+        (r"\\circ", "°"),
+        (r"\^2", "²"),
+        (r"\^3", "³"),
+        (r"\\%", "%"),
+        (r"\\lt\b", "<"),
+        (r"\\alpha\b", "α"),
+        (r"\\beta\b", "β"),
+        (r"\\gamma\b", "γ"),
+        (r"\\gt\b", ">"),
         (r"\\rightarrow", " → "),
         (r"\\to", " → "),
         (r"\\dots", "…"),

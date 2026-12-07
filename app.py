@@ -2,7 +2,10 @@ from itertools import groupby
 import inspect
 import streamlit as st
 import klasa_4
-from klasa_5 import ulamki_zwykle
+import klasa_6
+from klasa_4 import zadania_tekstowe_dzialow as _tekstowe_4
+from klasa_5 import ulamki_zwykle, zadania_tekstowe as _tekstowe_5
+from klasa_6 import zadania_tekstowe as _tekstowe_6
 from pdf_exporter import zbuduj_pdf_karty_pracy
 from podglad_html import zbuduj_html_karty_pracy
 
@@ -30,6 +33,15 @@ DZIALY_PO_KLASACH = {
     "Klasa 5": {
         "Ułamki zwykłe": ulamki_zwykle.GENERATORY,
     },
+    "Klasa 6": klasa_6.DZIALY,
+}
+
+# Zadania tekstowe dla przełącznika „Zadania tekstowe”: {klasa: {temat: funkcja(uzyte=None)}}.
+# Tematu, którego tu nie ma (np. oś liczbowa, rysunki), przełącznik nie dotyczy.
+TEKSTOWE_PO_KLASACH = {
+    "Klasa 4": _tekstowe_4.TEKSTOWE,
+    "Klasa 5": _tekstowe_5.TEKSTOWE,
+    "Klasa 6": _tekstowe_6.TEKSTOWE,
 }
 
 TEMATY_Z_TRESCIA = {
@@ -82,10 +94,8 @@ def _generuj_dla_klasy(
     ile: int,
     dodaj_tekstowe: bool = False,
 ) -> list[dict]:
-    if klasa_nazwa != "Klasa 4":
-        return ulamki_zwykle.generuj_zestaw(tematy, ile)
-
-    generatory_dzialu = DZIALY_PO_KLASACH["Klasa 4"].get(dzial_nazwa, {})
+    generatory_dzialu = DZIALY_PO_KLASACH.get(klasa_nazwa, {}).get(dzial_nazwa, {})
+    tekstowe_klasy = TEKSTOWE_PO_KLASACH.get(klasa_nazwa, {})
     zadania = []
 
     for temat in tematy:
@@ -98,14 +108,11 @@ def _generuj_dla_klasy(
                 zad = gen(uzyte_warianty) if przyjmuje_uzyte else gen()
                 zadania.append(zad)
 
-        if dodaj_tekstowe and hasattr(klasa_4, "liczby_i_dzialania"):
+        gen_txt = tekstowe_klasy.get(temat) if dodaj_tekstowe else None
+        if gen_txt is not None:
             uzyte_tekstowe: set[str] = set()
             for _ in range(ile):
-                zad_txt = klasa_4.liczby_i_dzialania.zadanie_tekstowe_dla_tematu(
-                    temat, uzyte=uzyte_tekstowe
-                )
-                if zad_txt is not None:
-                    zadania.append(zad_txt)
+                zadania.append(gen_txt(uzyte_tekstowe))
 
     return zadania
 
@@ -147,11 +154,17 @@ def _pokaz_generator() -> None:
     with col_a:
         klik_generuj = st.button("Generuj nową kartę", type="primary", use_container_width=True)
     with col_b:
-        dodaj_tekstowe = st.toggle(
-            "Zadania tekstowe",
-            value=False,
-            help="Dołącza zadania tekstowe dla wybranych tematów.",
-        )
+        tekstowe_w_dziale = [t for t in dostepne_tematy if t in TEKSTOWE_PO_KLASACH.get(klasa, {})]
+        if tekstowe_w_dziale:
+            dodaj_tekstowe = st.toggle(
+                "Zadania tekstowe",
+                value=False,
+                help="Dołącza zadania tekstowe do tych wybranych tematów, w których mają sens "
+                "(tyle samo, ile zwykłych zadań z tematu).",
+            )
+        else:
+            dodaj_tekstowe = False
+            st.caption("Dla tego działu nie ma zadań tekstowych.")
     with col_c:
         pokaz_odpowiedzi = st.toggle(
             "Pokaż klucz odpowiedzi",
@@ -203,13 +216,16 @@ def _pokaz_generator() -> None:
     )
 
     ma_os = sum(1 for z in posortowane if z.get("rysunek_svg"))
-    ma_wielolinijkowe = sum(1 for z in posortowane if z.get("tresc_linie"))
+    # miejsce na zadania wielolinijkowe (m.in. tekstowe: 2–5 linii treści)
+    miejsce_wielolinijkowe = sum(
+        max(44, 30 * len(z["tresc_linie"])) for z in posortowane if z.get("tresc_linie")
+    )
     height_px = (
         340
         + len(grupy) * 75
         + ((len(posortowane) + 1) // 2) * 68
         + ((ma_os + 1) // 2) * 72
-        + ma_wielolinijkowe * 44
+        + miejsce_wielolinijkowe
         + (240 if pokaz_odpowiedzi else 0)
     )
 

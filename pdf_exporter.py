@@ -53,6 +53,16 @@ def latex_do_czystego_tekstu(expr: str) -> str:
     s = re.sub(r"\\square", " [KWADRAT] ", s)
 
     podmiany = [
+        (r"\^\\circ", "°"),
+        (r"\\circ", "°"),
+        (r"\^2", "²"),
+        (r"\^3", "³"),
+        (r"\\%", "%"),
+        (r"\\lt\b", "<"),
+        (r"\\alpha\b", "α"),
+        (r"\\beta\b", "β"),
+        (r"\\gamma\b", "γ"),
+        (r"\\gt\b", ">"),
         (r"\\rightarrow", " -> "),
         (r"\\to", " -> "),
         (r"\\dots", "..."),
@@ -178,7 +188,9 @@ def _rysuj_wyrazenie_z_ulamkami(pdf, expr: str, x: float, y: float, fmt) -> floa
         if frag_clean:
             pdf.set_font_size(base_size)
             w_frag = _rysuj_tekst_z_kwadratami(pdf, frag_clean, cur_x, y + 0.4, fmt)
-            cur_x += w_frag + (1.0 if nast_frac != -1 else 0.2)
+            # spacja na końcu tekstu przed ułamkiem (\text{... }\frac) jest obcinana — dajemy odstęp
+            spacja_przed_ulamkiem = nast_frac != -1 and "\\text{" in frag and bool(re.search(r"\s\}?\s*$", frag))
+            cur_x += w_frag + (2.4 if spacja_przed_ulamkiem else 1.0 if nast_frac != -1 else 0.2)
         if nast_frac == -1:
             break
         i = nast_frac
