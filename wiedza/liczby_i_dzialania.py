@@ -57,7 +57,7 @@ DZIAL = {
                         {"minus": "", "komorki": ["1", "5", "", "", ""], "podkreslony": False},
                         {"minus": "−", "komorki": ["1", "2", "", "", ""], "podkreslony": True},
                         {"minus": "", "komorki": ["", "3", "8", "", ""], "podkreslony": False},
-                        {"minus": "−", "komorki": ["3", "6", "", "", ""], "podkreslony": True},
+                        {"minus": "−", "komorki": ["", "3", "6", "", ""], "podkreslony": True},
                         {"minus": "", "komorki": ["", "", "2", "", ""], "podkreslony": False, "etykieta_reszty": "reszta"},
                     ],
                 },
