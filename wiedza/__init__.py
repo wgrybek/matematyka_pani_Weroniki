@@ -30,7 +30,7 @@ MODULY_DZIALOW = [
 ]
 
 # 5 kolumn: [0]=setki, [1]=dziesiątki, [2]=jedności, [3]=" : ", [4]=dzielnik
-COL_WIDTHS = ["1.05em", "1.05em", "1.05em", "1.35em", "1.05em"]
+COL_WIDTHS = ["1.1em", "1.1em", "1.1em", "1.45em", "1.1em"]
 
 
 def _pobierz_wszystkie_tematy() -> list[dict]:
@@ -90,7 +90,7 @@ def _render_wiersz_siatki(
     return f"<div class='wiersz-caly'>{etykieta_html}{siatka_html}</div>"
 
 
-def _render_krok_html(krok: dict, nr_kroku: int, aktywny: bool = False) -> str:
+def _render_pojedynczy_slupek(krok: dict) -> str:
     wynik_html = _render_wiersz_siatki(
         krok.get("wynik_komorki", []),
         minus="",
@@ -111,21 +111,25 @@ def _render_krok_html(krok: dict, nr_kroku: int, aktywny: bool = False) -> str:
             )
         )
 
-    aktywny_cls = " aktywny-krok" if aktywny else ""
     return f"""
-    <div class="krok-kolumna{aktywny_cls}">
-        <div class="krok-etykieta">Krok {nr_kroku}</div>
-        <div class="chmurka">{html.escape(krok["opis"])}</div>
-        <div class="slupek-blok">
-            {wynik_html}
-            {"".join(wiersze_html)}
-        </div>
+    <div class="slupek-blok">
+        {wynik_html}
+        {"".join(wiersze_html)}
+    </div>
+    """
+
+
+def _render_krok_kolumna_pdf(krok: dict, nr_kroku: int) -> str:
+    return f"""
+    <div class="krok-kolumna">
+        <div class="chmurka"><strong>Krok {nr_kroku}.</strong> {html.escape(krok["opis"])}</div>
+        {_render_pojedynczy_slupek(krok)}
     </div>
     """
 
 
 def _render_sprawdzenie_mnozenie(wiersze: list[dict]) -> str:
-    widths = ["1.1em", "1.1em", "1.1em"]
+    widths = ["1.15em", "1.15em", "1.15em"]
     html_rows = []
     for w_obj in wiersze:
         komorki = w_obj.get("komorki", [])
@@ -139,7 +143,7 @@ def _render_sprawdzenie_mnozenie(wiersze: list[dict]) -> str:
         pod_cls = " kreska-pelna" if w_obj.get("podkreslony") else ""
         cells = []
         for idx, val in enumerate(widoczne):
-            w = widths[idx] if idx < len(widths) else "1.1em"
+            w = widths[idx] if idx < len(widths) else "1.15em"
             cells.append(
                 f"<span class='siatka-kom' style='width:{w};'>{html.escape(val)}</span>"
             )
@@ -150,34 +154,48 @@ def _render_sprawdzenie_mnozenie(wiersze: list[dict]) -> str:
 def _zbuduj_html_arkusza(
     dane: dict,
     dla_pdf: bool = False,
-    widoczne_kroki: int | None = None,
+    aktywny_krok_idx: int = 0,
     pokaz_podsumowanie: bool = True,
 ) -> str:
     wszystkie_kroki = dane.get("kroki", [])
-    if dla_pdf or widoczne_kroki is None:
-        limit_krokow = len(wszystkie_kroki)
-    else:
-        limit_krokow = max(0, min(widoczne_kroki, len(wszystkie_kroki)))
-
-    kroki_html = []
-    for idx in range(limit_krokow):
-        krok = wszystkie_kroki[idx]
-        jest_ostatni_widoczny = (not dla_pdf) and (idx == limit_krokow - 1)
-        kroki_html.append(_render_krok_html(krok, nr_kroku=idx + 1, aktywny=jest_ostatni_widoczny))
-        if idx < limit_krokow - 1:
-            kroki_html.append("<div class='strzalka-krok'>➜</div>")
-
-    if not kroki_html:
-        kroki_sekcja_html = (
-            "<div class='pusty-start'>Kliknij <strong>„Następny krok”</strong>, "
-            "aby odsłonić pierwszy krok dzielenia pisemnego.</div>"
-        )
-    else:
-        kroki_sekcja_html = f"<div class='kroki-rzad'>{''.join(kroki_html)}</div>"
-
     mnozenie_html = _render_sprawdzenie_mnozenie(dane.get("sprawdzenie_mnozenie", []))
     margines_strony = "14mm 14mm 14mm 14mm" if dla_pdf else "0"
     wynik_tekst = dane.get("wynik_tekst", "Po wykonaniu dzielenia możemy zapisać wynik:")
+
+    if dla_pdf:
+        kroki_pdf_html = []
+        for idx, krok in enumerate(wszystkie_kroki):
+            kroki_pdf_html.append(_render_krok_kolumna_pdf(krok, nr_kroku=idx + 1))
+            if idx < len(wszystkie_kroki) - 1:
+                kroki_pdf_html.append("<div class='strzalka-krok'>➜</div>")
+        sekcja_glowna_html = f"<div class='kroki-rzad'>{''.join(kroki_pdf_html)}</div>"
+    else:
+        idx_safe = max(0, min(aktywny_krok_idx, max(0, len(wszystkie_kroki) - 1)))
+        krok_biezacy = wszystkie_kroki[idx_safe] if wszystkie_kroki else None
+
+        historia_items = []
+        for i in range(idx_safe + 1):
+            k_item = wszystkie_kroki[i]
+            biez_cls = " aktywny-opis" if i == idx_safe else ""
+            historia_items.append(
+                f"<div class='krok-opis-karta{biez_cls}'>"
+                f"<div class='krok-naglowek'>Krok {i + 1}</div>"
+                f"<div class='chmurka'>{html.escape(k_item['opis'])}</div>"
+                f"</div>"
+            )
+
+        slupek_html = _render_pojedynczy_slupek(krok_biezacy) if krok_biezacy else ""
+        sekcja_glowna_html = f"""
+        <div class="interaktywny-uklad">
+            <div class="opisy-kolumna">
+                {"".join(historia_items)}
+            </div>
+            <div class="dzialanie-kolumna">
+                <div class="dzialanie-tytul">Dzielenie pisemne (krok {idx_safe + 1} z {len(wszystkie_kroki)})</div>
+                {slupek_html}
+            </div>
+        </div>
+        """
 
     if dla_pdf or pokaz_podsumowanie:
         podsumowanie_html = f"""
@@ -232,15 +250,62 @@ def _zbuduj_html_arkusza(
         line-height: 1.4;
         margin: 0 0 18px 0;
     }}
-    .pusty-start {{
-        border: 1px dashed #9ca3af;
-        border-radius: 8px;
-        padding: 18px;
-        text-align: center;
-        font-size: 18px;
+    .interaktywny-uklad {{
+        display: flex;
+        flex-direction: row;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 20px;
+    }}
+    .opisy-kolumna {{
+        flex: 1.25 1 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }}
+    .krok-opis-karta {{
+        border-radius: 14px;
+        padding: 4px 6px;
+        opacity: 0.78;
+    }}
+    .krok-opis-karta.aktywny-opis {{
+        opacity: 1;
+        background: #f6fbf3;
+        box-shadow: inset 0 0 0 1px #c6dfc0;
+    }}
+    .krok-naglowek {{
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
         color: #4b5563;
-        background: #fafafa;
-        margin-bottom: 16px;
+        margin-bottom: 4px;
+        padding-left: 6px;
+    }}
+    .chmurka {{
+        background: #eef6e9;
+        border: 1px solid #c6dfc0;
+        border-radius: 18px;
+        padding: 10px 14px;
+        font-size: 15.5px;
+        line-height: 1.35;
+    }}
+    .dzialanie-kolumna {{
+        flex: 1 1 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 14px 12px;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        background: #fcfcfd;
+    }}
+    .dzialanie-tytul {{
+        font-size: 14px;
+        font-weight: 700;
+        color: #374151;
+        margin-bottom: 14px;
     }}
     .kroki-rzad {{
         display: flex;
@@ -255,37 +320,10 @@ def _zbuduj_html_arkusza(
     .krok-kolumna {{
         flex: 1 1 0;
         min-width: 0;
-        border-radius: 10px;
-        padding: 4px;
-        transition: background-color 0.2s ease;
-    }}
-    .krok-kolumna.aktywny-krok {{
-        background: #f6fbf3;
-        box-shadow: inset 0 0 0 1px #c6dfc0;
-    }}
-    .krok-etykieta {{
-        font-size: 13px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: #4b5563;
-        margin-bottom: 6px;
-        padding-left: 4px;
-    }}
-    .chmurka {{
-        background: #eef6e9;
-        border: 1px solid #c6dfc0;
-        border-radius: 18px;
-        padding: 11px 12px;
-        font-size: 13.8px;
-        line-height: 1.32;
-        margin-bottom: 16px;
-        word-wrap: break-word;
-        overflow-wrap: break-word;
     }}
     .strzalka-krok {{
         align-self: flex-start;
-        margin-top: 176px;
+        margin-top: 90px;
         font-size: 16px;
         color: #9ca3af;
         flex: 0 0 auto;
@@ -295,8 +333,8 @@ def _zbuduj_html_arkusza(
         display: flex;
         flex-direction: column;
         align-items: center;
-        font-size: 19.5px;
-        line-height: 1.28;
+        font-size: 22px;
+        line-height: 1.32;
         font-variant-numeric: tabular-nums;
         width: 100%;
     }}
@@ -307,10 +345,10 @@ def _zbuduj_html_arkusza(
         width: 100%;
     }}
     .etykieta-slot {{
-        width: 74px;
-        flex: 0 0 74px;
-        padding-right: 6px;
-        font-size: 11px;
+        width: 86px;
+        flex: 0 0 86px;
+        padding-right: 8px;
+        font-size: 12px;
         line-height: 1.1;
         color: #0284c7;
         font-weight: 600;
@@ -383,7 +421,7 @@ def _zbuduj_html_arkusza(
     <h1 class="tytul-strony">{html.escape(dane["tytul"])}</h1>
     <p class="wstep">{html.escape(dane["wstep"])}</p>
 
-    {kroki_sekcja_html}
+    {sekcja_glowna_html}
     {podsumowanie_html}
 </div>
 </body>
@@ -493,7 +531,6 @@ def pokaz_wiedze(wybrany_dzial: str | None = None) -> None:
 
     dane = mapa_tematow[aktywne_id]
     liczba_krokow = len(dane.get("kroki", []))
-    # Kroki 1..liczba_krokow to kolejne kroki algorytmu, a liczba_krokow + 1 to podsumowanie (wynik + sprawdzenie)
     maks_etap = liczba_krokow + 1
     etap = max(1, min(st.session_state.wiedza_krok_postep, maks_etap))
     st.session_state.wiedza_krok_postep = etap
@@ -535,13 +572,13 @@ def pokaz_wiedze(wybrany_dzial: str | None = None) -> None:
             opis_etapu = "Pełny wynik i sprawdzenie"
         st.markdown(f"<div style='padding-top: 7px; font-weight: 600;'>{opis_etapu}</div>", unsafe_allow_html=True)
 
-    widoczne_kroki = min(etap, liczba_krokow)
+    aktywny_krok_idx = min(etap - 1, max(0, liczba_krokow - 1))
     pokaz_podsumowanie = etap > liczba_krokow
 
     html_arkusza = _zbuduj_html_arkusza(
         dane,
         dla_pdf=False,
-        widoczne_kroki=widoczne_kroki,
+        aktywny_krok_idx=aktywny_krok_idx,
         pokaz_podsumowanie=pokaz_podsumowanie,
     )
     st.components.v1.html(html_arkusza, height=840, scrolling=True)
