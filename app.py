@@ -8,6 +8,7 @@ from podglad_html import zbuduj_html_karty_pracy
 
 st.set_page_config(
     page_title="Karta pracy — Matematyka",
+    page_icon="🧮",
     layout="wide",
 )
 
