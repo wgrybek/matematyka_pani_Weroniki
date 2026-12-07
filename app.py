@@ -163,6 +163,8 @@ def _latex_do_czystego_tekstu(expr: str) -> str:
         zawartosc, koniec = _rozwin_klamry(s, idx + len("\\text"))
         s = s[:idx] + zawartosc + s[koniec:]
 
+    s = re.sub(r"\\square", " [KWADRAT] ", s)
+
     podmiany = [
         (r"\\rightarrow", " -> "),
         (r"\\to", " -> "),
@@ -619,6 +621,8 @@ def _znajdz_czcionke_ttf() -> str | None:
         "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
         "/usr/share/fonts/truetype/noto/NotoSerif-Regular.ttf",
         "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+        "/usr/share/fonts/truetype/freefont/FreeSerif.ttf",
+        "/usr/share/fonts/truetype/freefont/FreeSans.ttf",
         "C:/Windows/Fonts/times.ttf",
         "C:/Windows/Fonts/arial.ttf",
     ]
@@ -637,6 +641,26 @@ def _bezpieczny_tekst_pdf(tekst: str, max_ciag: int = 45) -> str:
         else:
             czesci.append(slowo)
     return " ".join(czesci)
+
+
+def _rysuj_tekst_z_kwadratami(pdf, tekst: str, x: float, y: float, fmt, h: float = 5.5) -> float:
+    """Rysuje tekst z ewentualnymi znacznikami [KWADRAT] jako puste okienka do wpisania liczby."""
+    cur_x = x
+    czesci = tekst.split("[KWADRAT]")
+    for idx_c, czesc in enumerate(czesci):
+        clean = fmt(czesc)
+        if clean:
+            pdf.set_xy(cur_x, y)
+            w = pdf.get_string_width(clean)
+            pdf.cell(w + 0.3, h, clean)
+            cur_x += w + 0.5
+        if idx_c < len(czesci) - 1:
+            cur_x += 1.0
+            pdf.set_draw_color(17, 24, 39)
+            pdf.set_line_width(0.35)
+            pdf.rect(cur_x, y + 0.8, 4.2, 4.2)
+            cur_x += 5.6
+    return cur_x - x
 
 
 def _rysuj_wyrazenie_z_ulamkami(pdf, expr: str, x: float, y: float, fmt) -> float:
@@ -685,13 +709,11 @@ def _rysuj_wyrazenie_z_ulamkami(pdf, expr: str, x: float, y: float, fmt) -> floa
 
         nast_frac = s.find("\\frac", i)
         frag = s[i:] if nast_frac == -1 else s[i:nast_frac]
-        frag_clean = fmt(_latex_do_czystego_tekstu(frag))
+        frag_clean = _latex_do_czystego_tekstu(frag)
         if frag_clean:
             pdf.set_font_size(base_size)
-            pdf.set_xy(cur_x, y + 0.4)
-            w_frag = pdf.get_string_width(frag_clean)
-            pdf.cell(w_frag + 0.4, 5.5, frag_clean)
-            cur_x += w_frag + (1.4 if nast_frac != -1 else 0.4)
+            w_frag = _rysuj_tekst_z_kwadratami(pdf, frag_clean, cur_x, y + 0.4, fmt)
+            cur_x += w_frag + (1.0 if nast_frac != -1 else 0.2)
         if nast_frac == -1:
             break
         i = nast_frac
@@ -801,8 +823,9 @@ def _zbuduj_pdf_karty_pracy(
                     elif "\\frac" in linia:
                         _rysuj_wyrazenie_z_ulamkami(pdf, linia, pdf.l_margin + 9, cur_y + 0.5, fmt)
                     else:
-                        pdf.set_xy(pdf.l_margin + 9, cur_y)
-                        pdf.multi_cell(usable_w - 9, 5.5, fmt(_latex_do_czystego_tekstu(linia)))
+                        _rysuj_tekst_z_kwadratami(
+                            pdf, _latex_do_czystego_tekstu(linia), pdf.l_margin + 9, cur_y, fmt
+                        )
 
                 pdf.set_y(y_top + wys_wiersza)
                 idx += 1
@@ -857,8 +880,9 @@ def _zbuduj_pdf_karty_pracy(
                     elif "\\frac" in expr:
                         _rysuj_wyrazenie_z_ulamkami(pdf, expr, x_col + 8.0, y_top + 0.5, fmt)
                     else:
-                        pdf.set_xy(x_col + 8.0, y_top)
-                        pdf.cell(col_w - 8.0, 5.5, fmt(_latex_do_czystego_tekstu(expr)))
+                        _rysuj_tekst_z_kwadratami(
+                            pdf, _latex_do_czystego_tekstu(expr), x_col + 8.0, y_top, fmt
+                        )
 
                 pdf.set_y(y_top + wys_para)
                 idx += 2
