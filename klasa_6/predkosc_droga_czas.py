@@ -10,50 +10,119 @@ def _czas_h(minuty: int) -> str:
     return licz(Fraction(minuty, 60))
 
 
+POL = "(wynik zapisz w podanej jednostce):"
+_T = (Fraction(1), Fraction(2), Fraction(3), Fraction(4), Fraction(5), Fraction(1, 2), Fraction(3, 2), Fraction(5, 2))
+_MINUTY = [15, 30, 45, 75, 90, 105, 150]
+
+
+def _zad(temat: str, polecenie: str, linia: str, odpowiedz: str) -> dict:
+    return {"temat": temat, "polecenie": polecenie, "pelna_szerokosc": True,
+            "tresc_latex": linia, "odpowiedz_latex": odpowiedz}
+
+
+def _d(slowo: str, wartosc: str, jedn: str) -> str:
+    """„droga = 120 km” w LaTeX-u; wartosc='' daje miejsce do wpisania wyniku z jednostką."""
+    return f"\\text{{{slowo}}} = {wartosc or chr(92) + 'dots'}{j(jedn)}"
+
+
+def _wiersz(*czesci: str) -> str:
+    return ", \\quad ".join(czesci)
+
+
 def obliczanie_predkosci():
-    wariant = random.choice(["kmh", "kmh", "ms", "mmin"])
-    if wariant == "kmh":
-        v = random.randint(4, 120)
-        t = random.choice([Fraction(1), Fraction(2), Fraction(3), Fraction(4), Fraction(5), Fraction(1, 2), Fraction(3, 2), Fraction(5, 2)])
-        s = v * t
-        return {"temat": "Obliczanie prędkości", "polecenie": "Oblicz prędkość:", "pelna_szerokosc": True,
-                "tresc_latex": f"\\text{{droga}} = {licz(s)}{j('km')}, \\quad \\text{{czas}} = {licz(t)}{j('h')}, \\quad \\text{{prędkość}} = \\dots",
-                "odpowiedz_latex": f"{v}{j('km/h')}"}
-    if wariant == "ms":
-        v = random.randint(2, 20)
-        t = random.randint(5, 60)
-        return {"temat": "Obliczanie prędkości", "polecenie": "Oblicz prędkość:", "pelna_szerokosc": True,
-                "tresc_latex": f"\\text{{droga}} = {licz(v * t)}{j('m')}, \\quad \\text{{czas}} = {t}{j('s')}, \\quad \\text{{prędkość}} = \\dots",
-                "odpowiedz_latex": f"{v}{j('m/s')}"}
-    v = random.choice(range(20, 201, 5))
-    t = random.randint(2, 30)
-    return {"temat": "Obliczanie prędkości", "polecenie": "Oblicz prędkość:", "pelna_szerokosc": True,
-            "tresc_latex": f"\\text{{droga}} = {licz(v * t)}{j('m')}, \\quad \\text{{czas}} = {t}{j('min')}, \\quad \\text{{prędkość}} = \\dots",
-            "odpowiedz_latex": f"{v}{j('m/min')}"}
+    """Jednostki: km, m, cm; h, min, s; wyniki w km/h, m/s, m/min, cm/s."""
+    temat, pol = "Obliczanie prędkości", "Oblicz prędkość " + POL
+    w = random.choice(["kmh", "kmh", "ms", "mmin", "cms", "kmmin", "m_min_ms"])
+    if w == "kmh":
+        v, t = random.randint(4, 120), random.choice(_T)
+        return _zad(temat, pol, _wiersz(_d("droga", licz(v * t), "km"), _d("czas", licz(t), "h"), _d("prędkość", "", "km/h")),
+                    f"{v}{j('km/h')}")
+    if w == "ms":
+        v, t = random.randint(2, 20), random.randint(5, 60)
+        return _zad(temat, pol, _wiersz(_d("droga", licz(v * t), "m"), _d("czas", str(t), "s"), _d("prędkość", "", "m/s")),
+                    f"{v}{j('m/s')}")
+    if w == "mmin":
+        v, t = random.choice(range(20, 201, 5)), random.randint(2, 30)
+        return _zad(temat, pol, _wiersz(_d("droga", licz(v * t), "m"), _d("czas", str(t), "min"), _d("prędkość", "", "m/min")),
+                    f"{v}{j('m/min')}")
+    if w == "cms":
+        v, t = random.randint(2, 40), random.randint(3, 30)
+        return _zad(temat, pol, _wiersz(_d("droga", licz(v * t), "cm"), _d("czas", str(t), "s"), _d("prędkość", "", "cm/s")),
+                    f"{v}{j('cm/s')}")
+    if w == "kmmin":
+        v, minuty = random.choice(range(4, 121, 4)), random.choice(_MINUTY)
+        return _zad(temat, pol, _wiersz(_d("droga", licz(Fraction(v * minuty, 60)), "km"), _d("czas", str(minuty), "min"),
+                                        _d("prędkość", "", "km/h")), f"{v}{j('km/h')}")
+    v, t = random.randint(2, 20), random.randint(1, 8)
+    return _zad(temat, pol, _wiersz(_d("droga", licz(v * 60 * t), "m"), _d("czas", str(t), "min"), _d("prędkość", "", "m/s")),
+                f"{v}{j('m/s')}")
 
 
 def obliczanie_drogi():
-    if random.choice([True, False]):
-        v = random.randint(4, 120)
-        t = random.choice([Fraction(1), Fraction(2), Fraction(3), Fraction(4), Fraction(5), Fraction(1, 2), Fraction(3, 2), Fraction(5, 2), Fraction(7, 2)])
-        return {"temat": "Obliczanie drogi", "polecenie": "Oblicz drogę:", "pelna_szerokosc": True,
-                "tresc_latex": f"\\text{{prędkość}} = {v}{j('km/h')}, \\quad \\text{{czas}} = {licz(t)}{j('h')}, \\quad \\text{{droga}} = \\dots",
-                "odpowiedz_latex": f"{licz(v * t)}{j('km')}"}
-    v = random.choice(range(4, 121, 4))
-    minuty = random.choice([15, 30, 45, 75, 90, 105, 150])
-    s = Fraction(v * minuty, 60)
-    return {"temat": "Obliczanie drogi", "polecenie": "Oblicz drogę:", "pelna_szerokosc": True,
-            "tresc_latex": f"\\text{{prędkość}} = {v}{j('km/h')}, \\quad \\text{{czas}} = {minuty}{j('min')}, \\quad \\text{{droga}} = \\dots",
-            "odpowiedz_latex": f"{licz(s)}{j('km')}"}
+    """Prędkość i czas -> droga w km, m albo cm (czasem czas trzeba zamienić na inną jednostkę)."""
+    temat, pol = "Obliczanie drogi", "Oblicz drogę " + POL
+    w = random.choice(["kmh", "kmh_min", "ms", "mmin", "cms", "ms_min", "mmin_s"])
+    if w == "kmh":
+        v, t = random.randint(4, 120), random.choice(_T + (Fraction(7, 2),))
+        return _zad(temat, pol, _wiersz(_d("prędkość", str(v), "km/h"), _d("czas", licz(t), "h"), _d("droga", "", "km")),
+                    f"{licz(v * t)}{j('km')}")
+    if w == "kmh_min":
+        v, minuty = random.choice(range(4, 121, 4)), random.choice(_MINUTY)
+        return _zad(temat, pol, _wiersz(_d("prędkość", str(v), "km/h"), _d("czas", str(minuty), "min"), _d("droga", "", "km")),
+                    f"{licz(Fraction(v * minuty, 60))}{j('km')}")
+    if w == "ms":
+        v, t = random.randint(2, 20), random.randint(5, 60)
+        return _zad(temat, pol, _wiersz(_d("prędkość", str(v), "m/s"), _d("czas", str(t), "s"), _d("droga", "", "m")),
+                    f"{licz(v * t)}{j('m')}")
+    if w == "mmin":
+        v, t = random.choice(range(20, 201, 5)), random.randint(2, 30)
+        return _zad(temat, pol, _wiersz(_d("prędkość", str(v), "m/min"), _d("czas", str(t), "min"), _d("droga", "", "m")),
+                    f"{licz(v * t)}{j('m')}")
+    if w == "cms":
+        v, t = random.randint(2, 40), random.randint(3, 30)
+        return _zad(temat, pol, _wiersz(_d("prędkość", str(v), "cm/s"), _d("czas", str(t), "s"), _d("droga", "", "cm")),
+                    f"{licz(v * t)}{j('cm')}")
+    if w == "ms_min":
+        v, t = random.randint(2, 15), random.randint(1, 8)
+        return _zad(temat, pol, _wiersz(_d("prędkość", str(v), "m/s"), _d("czas", str(t), "min"), _d("droga", "", "m")),
+                    f"{licz(v * 60 * t)}{j('m')}")
+    v, sek = random.choice(range(30, 181, 6)), random.choice(range(10, 121, 10))
+    return _zad(temat, pol, _wiersz(_d("prędkość", str(v), "m/min"), _d("czas", str(sek), "s"), _d("droga", "", "m")),
+                f"{licz(Fraction(v * sek, 60))}{j('m')}")
 
 
 def obliczanie_czasu():
-    v = random.choice(range(4, 121, 4))
-    minuty = random.choice(range(15, 361, 15))
-    s = Fraction(v * minuty, 60)
-    return {"temat": "Obliczanie czasu", "polecenie": "Oblicz czas (podaj w godzinach i minutach):", "pelna_szerokosc": True,
-            "tresc_latex": f"\\text{{droga}} = {licz(s)}{j('km')}, \\quad \\text{{prędkość}} = {v}{j('km/h')}, \\quad \\text{{czas}} = \\dots",
-            "odpowiedz_latex": f"\\text{{{czas_tekst(minuty)}}}"}
+    """Droga i prędkość -> czas w h i min, min albo s (czasem trzeba zamienić jednostki)."""
+    temat, pol = "Obliczanie czasu", "Oblicz czas " + POL
+    w = random.choice(["kmh_hmin", "kmh_min", "ms", "mmin", "cms", "ms_min", "mmin_s"])
+    if w == "kmh_hmin":
+        v, minuty = random.choice(range(4, 121, 4)), random.choice(range(15, 361, 15))
+        return _zad(temat, pol, _wiersz(_d("droga", licz(Fraction(v * minuty, 60)), "km"), _d("prędkość", str(v), "km/h"),
+                                        "\\text{czas} = \\dots" + j("h") + " \\dots" + j("min")),
+                    f"\\text{{{czas_tekst(minuty)}}}")
+    if w == "kmh_min":
+        v, minuty = random.choice(range(4, 121, 4)), random.choice(range(15, 181, 15))
+        return _zad(temat, pol, _wiersz(_d("droga", licz(Fraction(v * minuty, 60)), "km"), _d("prędkość", str(v), "km/h"),
+                                        _d("czas", "", "min")), f"{minuty}{j('min')}")
+    if w == "ms":
+        v, t = random.randint(2, 20), random.randint(5, 60)
+        return _zad(temat, pol, _wiersz(_d("droga", licz(v * t), "m"), _d("prędkość", str(v), "m/s"), _d("czas", "", "s")),
+                    f"{t}{j('s')}")
+    if w == "mmin":
+        v, t = random.choice(range(20, 201, 5)), random.randint(2, 30)
+        return _zad(temat, pol, _wiersz(_d("droga", licz(v * t), "m"), _d("prędkość", str(v), "m/min"), _d("czas", "", "min")),
+                    f"{t}{j('min')}")
+    if w == "cms":
+        v, t = random.randint(2, 40), random.randint(3, 30)
+        return _zad(temat, pol, _wiersz(_d("droga", licz(v * t), "cm"), _d("prędkość", str(v), "cm/s"), _d("czas", "", "s")),
+                    f"{t}{j('s')}")
+    if w == "ms_min":
+        v, t = random.randint(2, 20), random.randint(1, 8)
+        return _zad(temat, pol, _wiersz(_d("droga", licz(v * 60 * t), "m"), _d("prędkość", str(v), "m/s"), _d("czas", "", "min")),
+                    f"{t}{j('min')}")
+    v, t = random.choice(range(10, 101, 5)), random.randint(1, 6)
+    return _zad(temat, pol, _wiersz(_d("droga", licz(v * t), "m"), _d("prędkość", str(v), "m/min"), _d("czas", "", "s")),
+                f"{60 * t}{j('s')}")
 
 
 def zamiana_jednostek_predkosci():
