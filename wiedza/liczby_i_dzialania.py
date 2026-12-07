@@ -6,10 +6,7 @@ DZIAL = {
             "id": "dzielenie-pisemne",
             "nr": "1.1",
             "tytul": "Dzielenie pisemne",
-            "wstep": (
-                "Sposób zapisu, którym posłużyli się chłopcy, to dzielenie pisemne. "
-                "Poniżej pokazano, jak sposobem pisemnym obliczamy wynik dzielenia 958 : 4."
-            ),
+            "wstep": "Jak sposobem pisemnym obliczamy wynik dzielenia.",
             "nazwa_pliku_pdf": "dzielenie_pisemne_958_przez_4.pdf",
             # Kolumny cyfr: [0]=setki (9), [1]=dziesiątki (5), [2]=jedności (8), [3]=" : ", [4]=dzielnik (4)
             "kroki": [
