@@ -30,12 +30,46 @@ _WAGA_HTML = r"""<!DOCTYPE html>
         }
 
         .sheet-box {
+            position: relative;
             max-width: 1120px;
             margin: 0 auto;
             background: #ffffff;
             border: 1.5px solid #9ca3af;
             border-radius: 6px;
             padding: 24px 28px;
+            overflow: hidden;
+        }
+
+        .confetti-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 999;
+        }
+
+        .confetti-piece {
+            position: absolute;
+            top: -18px;
+            width: 9px;
+            height: 14px;
+            border-radius: 2px;
+            opacity: 0.95;
+            animation: confetti-fall var(--fall-duration, 2.2s) cubic-bezier(0.22, 0.65, 0.36, 1) var(--fall-delay, 0s) forwards;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translate3d(0, 0, 0) rotate(0deg);
+                opacity: 1;
+            }
+            85% {
+                opacity: 1;
+            }
+            100% {
+                transform: translate3d(var(--drift-x, 0px), 105vh, 0) rotate(var(--spin-deg, 540deg));
+                opacity: 0;
+            }
         }
 
         .top-bar {
@@ -467,6 +501,8 @@ _WAGA_HTML = r"""<!DOCTYPE html>
     </style>
 </head>
 <body>
+    <div id="confetti-layer" class="confetti-layer"></div>
+
     <div class="sheet-box">
         <div class="top-bar">
             <h1 class="sheet-title">Waga metryczna</h1>
@@ -658,6 +694,8 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             }
         ];
 
+        const CONFETTI_COLORS = ['#dc2626', '#2563eb', '#16a34a', '#eab308', '#9333ea', '#ea580c'];
+
         const MAX_PAN_ITEMS = 10;
         const MAX_SCALE_GRAMS = 1000; // 1 kg na pełne wychylenie podziałki i wagi
         const STEP_GRAMS = 100;       // kreska co 100 g
@@ -669,6 +707,41 @@ _WAGA_HTML = r"""<!DOCTYPE html>
         let currentQuizIndex = 0;
         let leftPan = [];
         let rightPan = [];
+        let quizSolvedCelebrated = false;
+
+        function launchConfetti() {
+            const layer = document.getElementById('confetti-layer');
+            layer.innerHTML = '';
+            const count = 65;
+
+            for (let i = 0; i < count; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                const color = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
+                const leftPct = Math.random() * 100;
+                const driftX = (Math.random() - 0.5) * 220;
+                const spinDeg = (Math.random() > 0.5 ? 1 : -1) * (360 + Math.random() * 540);
+                const duration = 1.7 + Math.random() * 1.1;
+                const delay = Math.random() * 0.25;
+                const width = 7 + Math.random() * 6;
+                const height = 10 + Math.random() * 8;
+
+                piece.style.left = `${leftPct}%`;
+                piece.style.width = `${width}px`;
+                piece.style.height = `${height}px`;
+                piece.style.backgroundColor = color;
+                piece.style.setProperty('--drift-x', `${driftX.toFixed(1)}px`);
+                piece.style.setProperty('--spin-deg', `${spinDeg.toFixed(0)}deg`);
+                piece.style.setProperty('--fall-duration', `${duration.toFixed(2)}s`);
+                piece.style.setProperty('--fall-delay', `${delay.toFixed(2)}s`);
+
+                layer.appendChild(piece);
+            }
+
+            setTimeout(() => {
+                layer.innerHTML = '';
+            }, 3200);
+        }
 
         function formatDagGrams(grams) {
             const dag = Math.floor(grams / 10);
@@ -759,10 +832,17 @@ _WAGA_HTML = r"""<!DOCTYPE html>
 
             if (absDiff === 0) {
                 diffStatusEl.innerText = 'Szalki w równowadze';
-            } else if (diffGrams < 0) {
-                diffStatusEl.innerText = `Lewa szalka cięższa (L: ${leftGrams} g · P: ${rightGrams} g)`;
+                if (appMode === 'quiz' && leftPan.length > 0 && !quizSolvedCelebrated) {
+                    quizSolvedCelebrated = true;
+                    launchConfetti();
+                }
             } else {
-                diffStatusEl.innerText = `Prawa szalka cięższa (L: ${leftGrams} g · P: ${rightGrams} g)`;
+                quizSolvedCelebrated = false;
+                if (diffGrams < 0) {
+                    diffStatusEl.innerText = `Lewa szalka cięższa (L: ${leftGrams} g · P: ${rightGrams} g)`;
+                } else {
+                    diffStatusEl.innerText = `Prawa szalka cięższa (L: ${leftGrams} g · P: ${rightGrams} g)`;
+                }
             }
         }
 
@@ -800,6 +880,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
         function resetScale() {
             leftPan = [];
             rightPan = [];
+            quizSolvedCelebrated = false;
             updateScaleUI();
         }
 
@@ -865,6 +946,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
         }
 
         function loadQuizChallenge(idx) {
+            quizSolvedCelebrated = false;
             const tpl = QUIZ_TEMPLATES[idx % QUIZ_TEMPLATES.length];
             const baseItem = ITEM_LIBRARY.find(i => i.id === tpl.baseId);
             const randomGrams = randomMassInRange(tpl.minGrams, tpl.maxGrams, tpl.stepGrams);
