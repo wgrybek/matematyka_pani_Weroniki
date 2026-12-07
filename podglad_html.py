@@ -1,4 +1,3 @@
-python
 import html
 import json
 import re
@@ -455,4 +454,4 @@ def zbuduj_html_karty_pracy(
     {key_block}
   </div>
 </body>
-</html>
+</html>"""
