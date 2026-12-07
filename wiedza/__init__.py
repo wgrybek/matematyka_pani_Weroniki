@@ -46,9 +46,9 @@ def _pobierz_wszystkie_tematy() -> list[dict]:
     return tematy
 
 
-def _formatuj_opis_kroku(opis: str, zapis: dict | None) -> str:
+def _formatuj_opis_kroku(opis: str, zapis: dict | None, kolorowo: bool = True) -> str:
     esc_opis = html.escape(opis)
-    if not zapis:
+    if not zapis or not kolorowo:
         return esc_opis
 
     wynik = str(zapis.get("wynik", "")).strip()
@@ -154,7 +154,7 @@ def _render_pojedynczy_slupek(krok: dict, podswietl_aktywne: bool = True) -> str
     """
 
 
-def _render_chmurke_zapisu(zapis: dict | None) -> str:
+def _render_chmurke_zapisu(zapis: dict | None, kolorowo: bool = True) -> str:
     if not zapis:
         return ""
     dzielna = html.escape(str(zapis.get("dzielna", "")))
@@ -163,25 +163,37 @@ def _render_chmurke_zapisu(zapis: dict | None) -> str:
     reszta = html.escape(str(zapis.get("reszta", "")))
     iloczyn = str(zapis.get("iloczyn_tekst", "")).strip()
 
+    if kolorowo:
+        wynik_html = f"<span class='kolor-zielony'>{wynik}</span>"
+    else:
+        wynik_html = wynik
+
     iloczyn_html = ""
     if iloczyn:
         parts = [p.strip() for p in iloczyn.split("=")]
         if len(parts) == 2:
-            lewa_html = _formatuj_opis_kroku(parts[0], zapis)
+            lewa_html = _formatuj_opis_kroku(parts[0], zapis, kolorowo=kolorowo)
+            prawa_html = (
+                f"<span class='kolor-czerwony'>{html.escape(parts[1])}</span>"
+                if kolorowo
+                else html.escape(parts[1])
+            )
             iloczyn_html = (
                 f"<span class='chmurka-iloczyn'>"
-                f"{lewa_html} = <span class='kolor-czerwony'>{html.escape(parts[1])}</span>"
+                f"{lewa_html} = {prawa_html}"
                 f"</span>"
             )
         else:
-            iloczyn_html = f"<span class='chmurka-iloczyn'>{_formatuj_opis_kroku(iloczyn, zapis)}</span>"
+            iloczyn_html = (
+                f"<span class='chmurka-iloczyn'>"
+                f"{_formatuj_opis_kroku(iloczyn, zapis, kolorowo=kolorowo)}"
+                f"</span>"
+            )
 
     return (
         f"<div class='chmurka-zapis-rzad'>"
         f"<span class='chmurka-zapis'>"
-        f"{dzielna} : {dzielnik} = "
-        f"<span class='kolor-zielony'>{wynik}</span> "
-        f"reszta {reszta}"
+        f"{dzielna} : {dzielnik} = {wynik_html} reszta {reszta}"
         f"</span>"
         f"{iloczyn_html}"
         f"</div>"
@@ -189,8 +201,8 @@ def _render_chmurke_zapisu(zapis: dict | None) -> str:
 
 
 def _render_krok_kolumna_pdf(krok: dict, nr_kroku: int) -> str:
-    zapis_html = _render_chmurke_zapisu(krok.get("zapis_czastkowy"))
-    opis_html = _formatuj_opis_kroku(krok["opis"], krok.get("zapis_czastkowy"))
+    zapis_html = _render_chmurke_zapisu(krok.get("zapis_czastkowy"), kolorowo=False)
+    opis_html = _formatuj_opis_kroku(krok["opis"], krok.get("zapis_czastkowy"), kolorowo=False)
     return f"""
     <div class="krok-kolumna">
         <div class="chmurka"><strong>Krok {nr_kroku}.</strong> {opis_html}</div>
@@ -247,6 +259,7 @@ def _zbuduj_html_arkusza(
     dla_pdf: bool = False,
     aktywny_krok_idx: int = 0,
     pokaz_podsumowanie: bool = True,
+    pokaz_wszystkie_kroki: bool = False,
 ) -> str:
     wszystkie_kroki = dane.get("kroki", [])
     mnozenie_html = _render_sprawdzenie_mnozenie(dane.get("sprawdzenie_mnozenie", []))
@@ -260,6 +273,24 @@ def _zbuduj_html_arkusza(
             if idx < len(wszystkie_kroki) - 1:
                 kroki_pdf_html.append("<div class='strzalka-krok'>➜</div>")
         sekcja_glowna_html = f"<div class='kroki-rzad'>{''.join(kroki_pdf_html)}</div>"
+        podsumowanie_html = _render_blok_podsumowania(dane, wynik_tekst, mnozenie_html)
+    elif pokaz_wszystkie_kroki:
+        wszystkie_karty = []
+        for idx, krok in enumerate(wszystkie_kroki):
+            zapis_html = _render_chmurke_zapisu(krok.get("zapis_czastkowy"), kolorowo=False)
+            opis_html = _formatuj_opis_kroku(krok["opis"], krok.get("zapis_czastkowy"), kolorowo=False)
+            slupek_krok_html = _render_pojedynczy_slupek(krok, podswietl_aktywne=False)
+            wszystkie_karty.append(
+                f"<div class='calosc-krok-rzad'>"
+                f"<div class='calosc-krok-opis'>"
+                f"<div class='krok-naglowek'>Krok {idx + 1}</div>"
+                f"<div class='chmurka'>{opis_html}</div>"
+                f"{zapis_html}"
+                f"</div>"
+                f"<div class='calosc-krok-slupek'>{slupek_krok_html}</div>"
+                f"</div>"
+            )
+        sekcja_glowna_html = f"<div class='calosc-lista'>{''.join(wszystkie_karty)}</div>"
         podsumowanie_html = _render_blok_podsumowania(dane, wynik_tekst, mnozenie_html)
     else:
         idx_safe = max(0, min(aktywny_krok_idx, max(0, len(wszystkie_kroki) - 1)))
@@ -275,8 +306,8 @@ def _zbuduj_html_arkusza(
             tytul_prawej = f"Dzielenie pisemne (krok {len(wszystkie_kroki)} z {len(wszystkie_kroki)})"
         else:
             if krok_biezacy:
-                zapis_html = _render_chmurke_zapisu(krok_biezacy.get("zapis_czastkowy"))
-                opis_html = _formatuj_opis_kroku(krok_biezacy["opis"], krok_biezacy.get("zapis_czastkowy"))
+                zapis_html = _render_chmurke_zapisu(krok_biezacy.get("zapis_czastkowy"), kolorowo=True)
+                opis_html = _formatuj_opis_kroku(krok_biezacy["opis"], krok_biezacy.get("zapis_czastkowy"), kolorowo=True)
                 lewa_kolumna_html = (
                     f"<div class='krok-opis-karta aktywny-opis'>"
                     f"<div class='krok-naglowek'>Krok {idx_safe + 1}</div>"
@@ -425,6 +456,31 @@ def _zbuduj_html_arkusza(
         color: #374151;
         margin-bottom: 8px;
     }}
+    .calosc-lista {{
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 12px;
+    }}
+    .calosc-krok-rzad {{
+        display: flex;
+        flex-direction: row;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 8px 10px;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        background: #fcfcfd;
+    }}
+    .calosc-krok-opis {{
+        flex: 1.25 1 0;
+    }}
+    .calosc-krok-slupek {{
+        flex: 0.9 1 0;
+        display: flex;
+        justify-content: center;
+    }}
     .kroki-rzad {{
         display: flex;
         flex-direction: row;
@@ -468,7 +524,7 @@ def _zbuduj_html_arkusza(
         padding-right: 6px;
         font-size: 11.5px;
         line-height: 1.05;
-        color: #0284c7;
+        color: #111827;
         font-weight: 600;
         text-align: right;
         white-space: nowrap;
@@ -643,6 +699,8 @@ def pokaz_wiedze(wybrany_dzial: str | None = None) -> None:
         st.session_state.wiedza_ostatni_dzial_z_menu = None
     if "wiedza_krok_postep" not in st.session_state:
         st.session_state.wiedza_krok_postep = 1
+    if "wiedza_pokaz_calosc" not in st.session_state:
+        st.session_state.wiedza_pokaz_calosc = False
 
     if wybrany_dzial and wybrany_dzial != st.session_state.wiedza_ostatni_dzial_z_menu:
         st.session_state.wiedza_ostatni_dzial_z_menu = wybrany_dzial
@@ -650,6 +708,7 @@ def pokaz_wiedze(wybrany_dzial: str | None = None) -> None:
         if dopasowane:
             st.session_state.wiedza_aktywny_temat = dopasowane[0]["id"]
             st.session_state.wiedza_krok_postep = 1
+            st.session_state.wiedza_pokaz_calosc = False
 
     tematy_w_dziale = (
         [t for t in wszystkie_tematy if t["dzial_nazwa"] == wybrany_dzial]
@@ -664,6 +723,7 @@ def pokaz_wiedze(wybrany_dzial: str | None = None) -> None:
         aktywne_id = tematy_w_dziale[0]["id"]
         st.session_state.wiedza_aktywny_temat = aktywne_id
         st.session_state.wiedza_krok_postep = 1
+        st.session_state.wiedza_pokaz_calosc = False
 
     st.markdown(
         """
@@ -704,6 +764,7 @@ def pokaz_wiedze(wybrany_dzial: str | None = None) -> None:
             if wybrane_id != aktywne_id:
                 st.session_state.wiedza_aktywny_temat = wybrane_id
                 st.session_state.wiedza_krok_postep = 1
+                st.session_state.wiedza_pokaz_calosc = False
                 aktywne_id = wybrane_id
 
     dane = mapa_tematow[aktywne_id]
@@ -711,6 +772,7 @@ def pokaz_wiedze(wybrany_dzial: str | None = None) -> None:
     maks_etap = liczba_krokow + 1
     etap = max(1, min(st.session_state.wiedza_krok_postep, maks_etap))
     st.session_state.wiedza_krok_postep = etap
+    pokaz_wszystkie_kroki = bool(st.session_state.wiedza_pokaz_calosc)
 
     with col_pdf:
         pdf_bytes = _wygeneruj_pdf_bytes(dane)
@@ -725,25 +787,30 @@ def pokaz_wiedze(wybrany_dzial: str | None = None) -> None:
 
     c_prev, c_next, c_all, c_reset, c_status = st.columns([1.1, 1.3, 1.1, 1, 1.4])
     with c_prev:
-        if st.button("← Poprzedni", disabled=(etap <= 1), use_container_width=True):
+        if st.button("← Poprzedni", disabled=(etap <= 1 and not pokaz_wszystkie_kroki), use_container_width=True):
+            st.session_state.wiedza_pokaz_calosc = False
             st.session_state.wiedza_krok_postep = max(1, etap - 1)
             st.rerun()
     with c_next:
         etap_po_klik = min(maks_etap, etap + 1)
         etykieta_next = "Wynik i sprawdzenie →" if etap == liczba_krokow else "Następny krok →"
-        if st.button(etykieta_next, type="primary", disabled=(etap >= maks_etap), use_container_width=True):
+        if st.button(etykieta_next, type="primary", disabled=(etap >= maks_etap and not pokaz_wszystkie_kroki), use_container_width=True):
+            st.session_state.wiedza_pokaz_calosc = False
             st.session_state.wiedza_krok_postep = etap_po_klik
             st.rerun()
     with c_all:
-        if st.button("Pokaż całość", disabled=(etap >= maks_etap), use_container_width=True):
-            st.session_state.wiedza_krok_postep = maks_etap
+        if st.button("Pokaż całość", disabled=pokaz_wszystkie_kroki, use_container_width=True):
+            st.session_state.wiedza_pokaz_calosc = True
             st.rerun()
     with c_reset:
         if st.button("Od nowa", use_container_width=True):
+            st.session_state.wiedza_pokaz_calosc = False
             st.session_state.wiedza_krok_postep = 1
             st.rerun()
     with c_status:
-        if etap <= liczba_krokow:
+        if pokaz_wszystkie_kroki:
+            opis_etapu = "Całość (wszystkie kroki)"
+        elif etap <= liczba_krokow:
             opis_etapu = f"Krok {etap} z {liczba_krokow}"
         else:
             opis_etapu = "Pełny wynik i sprawdzenie"
@@ -757,5 +824,7 @@ def pokaz_wiedze(wybrany_dzial: str | None = None) -> None:
         dla_pdf=False,
         aktywny_krok_idx=aktywny_krok_idx,
         pokaz_podsumowanie=pokaz_podsumowanie,
+        pokaz_wszystkie_kroki=pokaz_wszystkie_kroki,
     )
-    st.components.v1.html(html_arkusza, height=560, scrolling=True)
+    iframe_height = 980 if pokaz_wszystkie_kroki else 560
+    st.components.v1.html(html_arkusza, height=iframe_height, scrolling=True)
