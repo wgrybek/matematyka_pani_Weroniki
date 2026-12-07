@@ -128,7 +128,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
 
         .scale-stage {
             position: relative;
-            min-height: 340px;
+            min-height: 360px;
             background: #ffffff;
             border: 1px solid #d1d5db;
             border-radius: 6px;
@@ -159,27 +159,34 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             opacity: 1;
         }
 
-        /* Stojak wagi wzorowany na rysunku */
+        /* Stojak oraz nieruchoma podziałka z kreskami */
         .stand-svg {
             position: absolute;
             bottom: 12px;
             left: 50%;
             transform: translateX(-50%);
-            width: 170px;
-            height: 155px;
+            width: 520px;
+            max-width: 100%;
+            height: 245px;
             pointer-events: none;
             z-index: 2;
         }
 
-        /* Obrotowa belka z podziałką, wskazówką i przegubami */
+        /* Obrotowa wskazówka (wspólny środek obrotu z belką: x=260, y=156 w układzie 520x245 -> 138 w układzie 520x227) */
+        .pointer-group {
+            transform-origin: 260px 156px;
+            transition: transform 0.55s cubic-bezier(0.34, 1.2, 0.64, 1);
+        }
+
+        /* Obrotowa belka z szalkami */
         .beam-assembly {
             position: relative;
             width: 100%;
             max-width: 520px;
-            height: 190px;
+            height: 220px;
             z-index: 10;
             margin-bottom: 52px;
-            transform-origin: 50% 138px;
+            transform-origin: 50% 156px;
             transition: transform 0.55s cubic-bezier(0.34, 1.2, 0.64, 1);
         }
 
@@ -194,8 +201,8 @@ _WAGA_HTML = r"""<!DOCTYPE html>
         .pan-zone {
             position: absolute;
             top: 0;
-            width: 178px;
-            height: 112px;
+            width: 184px;
+            height: 132px;
             display: flex;
             flex-direction: column;
             justify-content: flex-end;
@@ -205,11 +212,11 @@ _WAGA_HTML = r"""<!DOCTYPE html>
         }
 
         .pan-zone.left {
-            left: 2px;
+            left: 0;
         }
 
         .pan-zone.right {
-            right: 2px;
+            right: 0;
         }
 
         .pan-zone.drag-over {
@@ -217,23 +224,22 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             outline: 2px dashed #111827;
         }
 
+        /* Stos po 2 obiekty na piętro (maks. 5 pięter = 10 obiektów) */
         .pan-items {
             width: 100%;
-            max-height: 98px;
-            overflow-y: auto;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            align-items: flex-end;
-            gap: 4px;
-            padding: 2px 4px 4px;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 3px 5px;
+            padding: 0 4px 4px;
+            align-content: end;
         }
 
         .placed-chip {
-            display: inline-flex;
+            display: flex;
             align-items: center;
-            gap: 4px;
-            padding: 2px 7px;
+            justify-content: space-between;
+            gap: 3px;
+            padding: 2px 6px;
             border-radius: 4px;
             border: 1px solid #111827;
             background: #ffffff;
@@ -241,7 +247,8 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             font-weight: 700;
             color: #111827;
             cursor: pointer;
-            line-height: 1.2;
+            line-height: 1.15;
+            white-space: nowrap;
         }
 
         .placed-chip:hover {
@@ -408,7 +415,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
                 grid-template-columns: repeat(2, 1fr);
             }
             .pan-zone {
-                width: 128px;
+                width: 132px;
             }
         }
     </style>
@@ -437,48 +444,52 @@ _WAGA_HTML = r"""<!DOCTYPE html>
                 <div class="scale-stage">
                     <div id="toast-notification" class="toast">Limit 10 obiektów na szalce.</div>
 
-                    <!-- Podstawa i korpus stojaka (stałe) -->
-                    <svg class="stand-svg" viewBox="0 0 180 160" fill="#111827">
-                        <!-- Podstawa stopniowana -->
-                        <rect x="34" y="144" width="112" height="8" rx="3" />
-                        <rect x="46" y="136" width="88" height="7" rx="2" />
-                        <path d="M 62 136 Q 74 122 74 96 L 106 96 Q 106 122 118 136 Z" />
-                        <!-- Główny przegub środkowy na stojaku -->
-                        <circle cx="90" cy="82" r="24" />
-                        <circle cx="90" cy="82" r="8" fill="#ffffff" />
-                        <circle cx="90" cy="82" r="4" fill="#111827" />
+                    <!-- Podstawa stojaka oraz nieruchoma podziałka -->
+                    <svg class="stand-svg" viewBox="0 0 520 245">
+                        <!-- Nieruchoma skala wachlarzowa nad środkiem -->
+                        <g id="dial-ticks" stroke="#111827" stroke-width="1.3"></g>
+                        <path d="M 222 104 A 38 38 0 0 1 298 104" fill="none" stroke="#111827" stroke-width="2" />
+
+                        <!-- Podstawa i korpus stojaka -->
+                        <g fill="#111827">
+                            <rect x="204" y="226" width="112" height="8" rx="3" />
+                            <rect x="216" y="218" width="88" height="7" rx="2" />
+                            <path d="M 232 218 Q 244 204 244 174 L 276 174 Q 276 204 288 218 Z" />
+                        </g>
+
+                        <!-- Ruchoma wskazówka (obraca się wokół 260, 156, podziałka stoi w miejscu) -->
+                        <g id="scale-pointer" class="pointer-group">
+                            <line x1="260" y1="156" x2="260" y2="50" stroke="#111827" stroke-width="2.5" />
+                            <polygon points="260,43 256.5,53 263.5,53" fill="#111827" />
+                        </g>
+
+                        <!-- Środkowy przegub na stojaku -->
+                        <circle cx="260" cy="156" r="24" fill="#111827" />
+                        <circle cx="260" cy="156" r="8" fill="#ffffff" />
+                        <circle cx="260" cy="156" r="4" fill="#111827" />
                     </svg>
 
-                    <!-- Ruchoma belka z podziałką, strzałką i dwiema szalkami -->
+                    <!-- Ruchoma belka z dwiema szalkami -->
                     <div id="beam-assembly" class="beam-assembly">
-                        <svg class="beam-svg" viewBox="0 0 520 190">
-                            <!-- Skala wachlarzowa nad środkiem -->
-                            <g id="dial-ticks" stroke="#111827" stroke-width="1.3"></g>
-                            <path d="M 222 86 A 38 38 0 0 1 298 86" fill="none" stroke="#111827" stroke-width="2" />
-
-                            <!-- Wskazówka pionowa skierowana w górę -->
-                            <line x1="260" y1="138" x2="260" y2="32" stroke="#111827" stroke-width="2.5" />
-                            <polygon points="260,25 256.5,35 263.5,35" fill="#111827" />
-
+                        <svg class="beam-svg" viewBox="0 0 520 220">
                             <!-- Główna pozioma belka -->
-                            <rect x="86" y="133" width="348" height="10" rx="5" fill="#111827" />
+                            <rect x="86" y="151" width="348" height="10" rx="5" fill="#111827" />
 
                             <!-- Lewy wspornik i szalka -->
-                            <rect x="86" y="114" width="10" height="22" fill="#111827" />
-                            <polygon points="66,114 116,114 110,121 72,121" fill="#111827" />
-                            <path d="M 10 100 L 172 100 L 166 109 L 18 109 Z" fill="#111827" />
-                            <circle cx="91" cy="138" r="13" fill="#111827" />
-                            <circle cx="91" cy="138" r="5" fill="#ffffff" />
+                            <rect x="86" y="132" width="10" height="22" fill="#111827" />
+                            <polygon points="66,132 116,132 110,139 72,139" fill="#111827" />
+                            <path d="M 10 118 L 172 118 L 166 127 L 18 127 Z" fill="#111827" />
+                            <circle cx="91" cy="156" r="13" fill="#111827" />
+                            <circle cx="91" cy="156" r="5" fill="#ffffff" />
 
                             <!-- Prawy wspornik i szalka -->
-                            <rect x="424" y="114" width="10" height="22" fill="#111827" />
-                            <polygon points="404,114 454,114 448,121 410,121" fill="#111827" />
-                            <path d="M 348 100 L 510 100 L 502 109 L 354 109 Z" fill="#111827" />
-                            <circle cx="429" cy="138" r="13" fill="#111827" />
-                            <circle cx="429" cy="138" r="5" fill="#ffffff" />
+                            <rect x="424" y="132" width="10" height="22" fill="#111827" />
+                            <polygon points="404,132 454,132 448,139 410,139" fill="#111827" />
+                            <path d="M 348 118 L 510 118 L 502 127 L 354 127 Z" fill="#111827" />
+                            <circle cx="429" cy="156" r="13" fill="#111827" />
+                            <circle cx="429" cy="156" r="5" fill="#ffffff" />
                         </svg>
 
-                        <!-- Strefa upuszczania i obiektów na lewej szalce -->
                         <div id="left-drop-zone"
                              class="pan-zone left"
                              ondragover="handleDragOver(event)"
@@ -487,7 +498,6 @@ _WAGA_HTML = r"""<!DOCTYPE html>
                             <div id="left-pan-items" class="pan-items"></div>
                         </div>
 
-                        <!-- Strefa upuszczania i obiektów na prawej szalce -->
                         <div id="right-drop-zone"
                              class="pan-zone right"
                              ondragover="handleDragOver(event)"
@@ -607,7 +617,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
         function drawDialTicks() {
             const g = document.getElementById('dial-ticks');
             const cx = 260;
-            const cy = 86;
+            const cy = 104;
             const rIn = 31;
             const rOut = 38;
             for (let deg = -80; deg <= 80; deg += 10) {
@@ -633,7 +643,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
         function renderPanItems(side, items) {
             const container = document.getElementById(`${side}-pan-items`);
             container.innerHTML = '';
-            items.forEach((entry) => {
+            items.slice(0, MAX_PAN_ITEMS).forEach((entry) => {
                 const el = document.createElement('div');
                 el.className = 'placed-chip';
                 el.title = 'Kliknij, aby usunąć';
@@ -657,6 +667,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             angle = Math.max(-maxTiltAngle, Math.min(maxTiltAngle, angle));
 
             document.getElementById('beam-assembly').style.transform = `rotate(${angle}deg)`;
+            document.getElementById('scale-pointer').style.transform = `rotate(${angle}deg)`;
         }
 
         function showToast(msg) {
@@ -792,4 +803,4 @@ def pokaz_symulator() -> None:
         """,
         unsafe_allow_html=True,
     )
-    components.html(_WAGA_HTML, height=620, scrolling=True)
+    components.html(_WAGA_HTML, height=640, scrolling=True)
