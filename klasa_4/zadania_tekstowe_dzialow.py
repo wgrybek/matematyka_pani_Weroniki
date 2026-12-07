@@ -11,6 +11,7 @@ from fractions import Fraction
 from tekstowe import fabryka, forma, o, u, mieszana, ulamek_tex, jedn, liczba, zl, odp, losuj_imie_zenskie, losuj_imie_meskie
 
 from . import liczby_i_dzialania as _lid
+from . import systemy_zapisywania_liczb as _sys
 
 
 def _imie_para():
@@ -61,7 +62,7 @@ def _dziel_paczki():
             odp(n, "paczka", "paczki", "paczek"))
 
 
-# ---------- Systemy zapisywania liczb: Liczby naturalne i porównywanie
+# ---------- Systemy zapisywania liczb: Porównywanie liczb naturalnych
 def _porownaj_miasta():
     a = random.randint(12000, 98000)
     b = random.randint(12000, 98000)
@@ -82,7 +83,7 @@ def _porownaj_ceny():
             "\\text{" + ("pierwszy" if a < b else "drugi") + "}")
 
 
-# ---------- Systemy zapisywania liczb: Jednostki monetarne, długości i masy
+# ---------- Systemy zapisywania liczb: Jednostki monetarne, długości i masy (zadania podpięte pod osobne tematy)
 def _jedn_masa():
     kg = random.randint(1, 5)
     g = random.choice([100, 150, 200, 250, 300, 400, 500, 750])
@@ -107,7 +108,7 @@ def _jedn_grosze():
             f"{(z1 + z2) * 100 + g1 + g2}" + jedn("gr"))
 
 
-# ---------- Systemy zapisywania liczb: Kalendarz i zegar
+# ---------- Systemy zapisywania liczb: Z kalendarzem za pan brat i Godziny na zegarach
 def _zegar_koniec():
     h, m = random.randint(7, 15), random.choice(range(0, 60, 5))
     d = random.choice([30, 35, 40, 45, 50, 60, 75, 90])
@@ -134,6 +135,74 @@ def _kalendarz_tygodnie():
     return (f"Wycieczka rowerowa trwała {n} dni.",
             "Ile to pełnych tygodni i ile dni ponadto?",
             f"{t}\\text{{ {forma(t, 'tydzień', 'tygodnie', 'tygodni')} i }}{r}\\text{{ {forma(r, 'dzień', 'dni', 'dni')}}}")
+
+
+# ---------- Systemy zapisywania liczb: Rachunki pamięciowe na dużych liczbach
+def _duze_zakupy():
+    a, b = random.randint(12, 48) * 100, random.randint(5, 30) * 100
+    return (f"Rower kosztuje {zl(a)} zł, a kask {zl(b)} zł.",
+            "Ile złotych trzeba zapłacić za rower i kask?",
+            f"{liczba(a + b, True)}" + jedn("zł"))
+
+
+def _duze_roznica():
+    a = random.randint(40, 99) * 100
+    b = random.randint(10, 39) * 100
+    return (f"W magazynie było {liczba(a)} kg jabłek. Sprzedano {liczba(b)} kg.",
+            "Ile kilogramów jabłek zostało w magazynie?",
+            f"{liczba(a - b, True)}" + jedn("kg"))
+
+
+def _duze_bilety():
+    cena, n = random.randint(2, 9) * 10, random.randint(2, 9) * 10
+    return (f"Jeden bilet na koncert kosztuje {cena} zł.",
+            f"Ile złotych zapłacimy za {o(n, 'bilet', 'bilety', 'biletów')}?",
+            f"{liczba(cena * n, True)}" + jedn("zł"))
+
+
+# ---------- Systemy zapisywania liczb: Jednostki monetarne — złote i grosze
+def _reszta_zl():
+    banknot = random.choice([20, 50])
+    zl_, gr_ = random.randint(2, 15), random.choice([5, 10, 20, 30, 40, 50, 60, 70, 80, 90])
+    reszta = banknot * 100 - (zl_ * 100 + gr_)
+    return (f"{losuj_imie_zenskie()} zapłaciła banknotem {banknot} zł za bułki, które kosztowały {zl_} zł {gr_} gr.",
+            "Ile reszty dostała?",
+            _sys._zapis_miary(reszta, _sys._ZL_GR))
+
+
+# ---------- Systemy zapisywania liczb: Jednostki masy
+def _masa_paczki():
+    kg1, g1 = random.randint(1, 4), random.choice([150, 250, 350, 450, 600, 750, 850])
+    kg2, g2 = random.randint(1, 4), random.choice([200, 300, 400, 500, 700, 800, 900])
+    return (f"Pierwsza paczka waży {kg1} kg {g1} g, a druga {kg2} kg {g2} g.",
+            "Ile gramów ważą obie paczki razem?",
+            f"{liczba((kg1 + kg2) * 1000 + g1 + g2, True)}" + jedn("g"))
+
+
+def _masa_torebki():
+    kg = random.randint(2, 8)
+    porcja = random.choice([200, 250, 500])
+    return (f"Mamy {kg} kg mąki. Pakujemy ją do torebek po {porcja} g.",
+            "Ile torebek można napełnić?",
+            odp(kg * 1000 // porcja, "torebka", "torebki", "torebek"))
+
+
+# ---------- Systemy zapisywania liczb: Z kalendarzem za pan brat
+def _kalendarz_lata():
+    rok, n = random.randint(2005, 2018), random.randint(8, 40)
+    return (f"{losuj_imie_zenskie()} urodziła się w {rok} roku.",
+            f"Ile lat skończy w {rok + n} roku?",
+            odp(n, "rok", "lata", "lat"))
+
+
+# ---------- Systemy zapisywania liczb: Godziny na zegarach
+def _zegar_godz_min():
+    n = random.randint(75, 240)
+    while n % 60 == 0:
+        n = random.randint(75, 240)
+    return (f"Spacer trwał {o(n, 'minutę', 'minuty', 'minut')}.",
+            "Ile to godzin i minut?",
+            _sys._zapis_miary(n, _sys._H_MIN))
 
 
 # ---------- Działania pisemne
@@ -494,9 +563,12 @@ TEKSTOWE = {
     "Rachunki pamięciowe": fabryka("Rachunki pamięciowe", [_pamiec_zakupy, _pamiec_autobus, _pamiec_naklejki]),
     "Mnożenie i dzielenie przez 10, 100, 1000": fabryka("Mnożenie i dzielenie przez 10, 100, 1000", [_mnoz_paczki, _dziel_paczki]),
     # Systemy zapisywania liczb
-    "Liczby naturalne i porównywanie": fabryka("Liczby naturalne i porównywanie", [_porownaj_miasta, _porownaj_ceny]),
-    "Jednostki monetarne, długości i masy": fabryka("Jednostki monetarne, długości i masy", [_jedn_masa, _jedn_dlugosc, _jedn_grosze]),
-    "Kalendarz i zegar": fabryka("Kalendarz i zegar", [_zegar_koniec, _zegar_trwanie, _kalendarz_tygodnie]),
+    "Porównywanie liczb naturalnych": fabryka("Porównywanie liczb naturalnych", [_porownaj_miasta, _porownaj_ceny]),
+    "Rachunki pamięciowe na dużych liczbach": fabryka("Rachunki pamięciowe na dużych liczbach", [_duze_zakupy, _duze_roznica, _duze_bilety]),
+    "Jednostki monetarne — złote i grosze": fabryka("Jednostki monetarne — złote i grosze", [_jedn_grosze, _reszta_zl]),
+    "Jednostki masy": fabryka("Jednostki masy", [_jedn_masa, _masa_paczki, _masa_torebki]),
+    "Z kalendarzem za pan brat": fabryka("Z kalendarzem za pan brat", [_kalendarz_tygodnie, _kalendarz_lata]),
+    "Godziny na zegarach": fabryka("Godziny na zegarach", [_zegar_koniec, _zegar_trwanie, _zegar_godz_min]),
     # Działania pisemne
     "Dodawanie pisemne": fabryka("Dodawanie pisemne", [_pisemne_dodaj_muzeum, _pisemne_dodaj_zbiorka]),
     "Odejmowanie pisemne": fabryka("Odejmowanie pisemne", [_pisemne_odejmij_biblioteka, _pisemne_odejmij_droga]),
@@ -512,7 +584,7 @@ TEKSTOWE = {
     "Mnożenie przez 10, 100, 1000": fabryka("Mnożenie przez 10, 100, 1000", [_dz_mnoz_cena, _dz_mnoz_jednostki]),
     # Figury i ich pola
     "Obwody prostokąta i kwadratu": fabryka("Obwody prostokąta i kwadratu", [_obwod_prostokat, _obwod_kwadrat, _obwod_bok]),
-    "Jednostki długości": fabryka("Jednostki długości", [_dlugosc_km_m, _dlugosc_m_cm, _dlugosc_w_km]),
+    "Jednostki długości": fabryka("Jednostki długości", [_dlugosc_km_m, _dlugosc_m_cm, _dlugosc_w_km, _jedn_dlugosc]),
     "Kąty w trójkącie": fabryka("Kąty w trójkącie", [_katy_dwa, _katy_prostokatny]),
     "Pole prostokąta i kwadratu": fabryka("Pole prostokąta i kwadratu", [_pole_dywan, _pole_boisko, _pole_bok]),
     "Jednostki pola": fabryka("Jednostki pola", [_jedn_pola_m_dm, _jedn_pola_cm_dm, _jedn_pola_dm_cm]),
