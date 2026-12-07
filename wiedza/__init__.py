@@ -305,7 +305,7 @@ def _zbuduj_html_arkusza(
     }}
     body {{
         margin: 0;
-        padding: {"0" if dla_pdf else "4px"};
+        padding: {"0" if dla_pdf else "6px"};
         background: #ffffff;
         font-family: 'EB Garamond', Georgia, serif;
         color: #111827;
@@ -313,7 +313,8 @@ def _zbuduj_html_arkusza(
     .arkusz {{
         border: {"none" if dla_pdf else "1.5px solid #9ca3af"};
         border-radius: {"0" if dla_pdf else "6px"};
-        padding: {"0" if dla_pdf else "20px 24px"};
+        padding: {"0" if dla_pdf else "26px 24px 22px 24px"};
+        margin-top: {"0" if dla_pdf else "8px"};
         background: #ffffff;
     }}
     .tytul-strony {{
@@ -645,6 +646,20 @@ def pokaz_wiedze(wybrany_dzial: str | None = None) -> None:
         aktywne_id = tematy_w_dziale[0]["id"]
         st.session_state.wiedza_aktywny_temat = aktywne_id
         st.session_state.wiedza_krok_postep = 1
+
+    st.markdown(
+        """
+        <style>
+        div[data-testid="stHorizontalBlock"] .stButton > button {
+            padding-top: 0.45rem;
+            padding-bottom: 0.45rem;
+            line-height: 1.35;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+    st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
 
     col_wybor, col_pdf = st.columns([3, 1.1])
     with col_wybor:
