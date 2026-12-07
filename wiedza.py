@@ -23,14 +23,14 @@ except Exception:
 DZIALY_WIEDZY = [
     {
         "nr": "1",
-        "dzial": "Działania pisemne",
+        "dzial": "Liczby i działania",
         "podtematy": [
             {
                 "id": "dzielenie-pisemne",
                 "nr": "1",
                 "tytul": "Dzielenie pisemne — algorytm i przykład krok po kroku",
-                "kategoria": "Arytmetyka",
-                "opis": "Zasady dzielenia pisemnego liczb naturalnych oraz pełny rozkład przykładów krok po kroku.",
+                "kategoria": "Liczby i działania",
+                "opis": "Zasady dzielenia pisemnego liczb naturalnych oraz rozkład przykładów krok po kroku.",
                 "nazwa_pliku_pdf": "dzielenie_pisemne_algorytm_i_przyklad.pdf",
                 "kroki_algorytmu": [
                     "Zapisz dzielną pod kreską/daszkiem, a dzielnik po prawej stronie.",
@@ -55,8 +55,94 @@ DZIALY_WIEDZY = [
                         "tytul": "Przykład 2 (z resztą): obliczmy 193 : 9",
                         "kroki": [
                             ("Krok 1 — pierwsze cyfry (19 : 9)", "1 jest za małe na 9, bierzemy 19. W 19 dzielnik 9 mieści się 2 razy (2 · 9 = 18). Wpisujemy 2. Reszta: 19 − 18 = 1."),
-                            ("Krok 2 — opuszczamy 3 (13 : 9)", "Dopiszemy 3 obok 1, co daje 13. W 13 dzielnik 9 mieści się 1 raz (1 · 9 = 9). Wpisujemy 1. Reszta: 13 − 9 = 4."),
+                            ("Krok 2 — opuszczamy 3 (13 : 9)", "Dopisujemy 3 obok 1, co daje 13. W 13 dzielnik 9 mieści się 1 raz (1 · 9 = 9). Wpisujemy 1. Reszta: 13 − 9 = 4."),
                             ("Wynik i sprawdzenie", "193 : 9 = 21 reszty 4. Sprawdzenie: 9 · 21 + 4 = 189 + 4 = 193.")
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "nr": "2",
+        "dzial": "Ułamki zwykłe",
+        "podtematy": [
+            {
+                "id": "ulamki-zwykle-wprowadzenie",
+                "nr": "1",
+                "tytul": "Ułamki zwykłe — licznik, mianownik i całość",
+                "kategoria": "Ułamki zwykłe",
+                "opis": "Jak czytać i zapisywać ułamki zwykłe oraz rozumieć ich znaczenie jako części całości.",
+                "nazwa_pliku_pdf": "ulamki_zwykle_wprowadzenie.pdf",
+                "kroki_algorytmu": [
+                    "Mianownik (pod kreską ułamkową) mówi, na ile równych części podzielono całość.",
+                    "Licznik (nad kreską ułamkową) mówi, ile takich równych części bierzemy.",
+                    "Gdy licznik jest mniejszy od mianownika, mamy ułamek właściwy (mniejszy od 1).",
+                    "Gdy licznik jest równy mianownikowi, ułamek równa się 1 całości."
+                ],
+                "przyklady": [
+                    {
+                        "tytul": "Przykład: ułamek 3/4 tabliczki czekolady",
+                        "kroki": [
+                            ("Podział całości", "Mianownik 4 oznacza, że całą tabliczkę podzielono na 4 równe części."),
+                            ("Wybrana część", "Licznik 3 oznacza, że bierzemy 3 z tych 4 części, czyli 3/4.")
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "nr": "3",
+        "dzial": "Jednostki masy",
+        "podtematy": [
+            {
+                "id": "jednostki-masy-przeliczanie",
+                "nr": "1",
+                "tytul": "Jednostki masy — kilogram, dekagram i gram",
+                "kategoria": "Jednostki masy",
+                "opis": "Podstawowe zależności między gramem (g), dekagramem (dag) i kilogramem (kg).",
+                "nazwa_pliku_pdf": "jednostki_masy_przeliczanie.pdf",
+                "kroki_algorytmu": [
+                    "1 dag = 10 g (zamieniając dekagramy na gramy, mnożymy przez 10).",
+                    "1 kg = 100 dag = 1000 g (zamieniając kilogramy na gramy, mnożymy przez 1000).",
+                    "Przy zamianie z mniejszej jednostki na większą (np. g na dag lub kg) dzielimy przez odpowiednią potęgę 10."
+                ],
+                "przyklady": [
+                    {
+                        "tytul": "Przykład: zamień 2 dag 5 g na gramy",
+                        "kroki": [
+                            ("Dekagramy na gramy", "2 dag = 2 · 10 g = 20 g."),
+                            ("Suma", "20 g + 5 g = 25 g.")
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "nr": "4",
+        "dzial": "Oś liczbowa",
+        "podtematy": [
+            {
+                "id": "os-liczbowa-odczyt",
+                "nr": "1",
+                "tytul": "Oś liczbowa — wyznaczanie wartości jednej kreski",
+                "kategoria": "Oś liczbowa",
+                "opis": "Jak odczytać liczbę zaznaczoną na osi liczbowej, gdy nie wszystkie kreski mają opis.",
+                "nazwa_pliku_pdf": "os_liczbowa_wartosc_kreski.pdf",
+                "kroki_algorytmu": [
+                    "Znajdź dwie sąsiednie opisane liczby na osi i oblicz ich różnicę.",
+                    "Policz, na ile równych odcinków (kroków) podzielony jest odcinek między tymi liczbami.",
+                    "Podziel różnicę liczb przez liczbę równych odcinków — otrzymasz wartość jednej kreski.",
+                    "Dodawaj wartość jednego kroku od znanej liczby, aby odczytać wskazany punkt."
+                ],
+                "przyklady": [
+                    {
+                        "tytul": "Przykład: od 0 do 100 są 4 równe odcinki",
+                        "kroki": [
+                            ("Różnica i liczba odcinków", "Różnica wynosi 100 − 0 = 100, a odcinków są 4."),
+                            ("Wartość jednej kreski", "100 : 4 = 25 — każda kolejna kreska zwiększa wartość o 25.")
                         ]
                     }
                 ]
@@ -137,7 +223,7 @@ def _zbuduj_html_pdf(dane: dict) -> str:
     <div class="meta">Dział: {html.escape(dane["dzial_nazwa"])} · {html.escape(dane["kategoria"])}</div>
     <p>{html.escape(dane["opis"])}</p>
 
-    <h2>Algorytm dzielenia pisemnego</h2>
+    <h2>Algorytm i zasady</h2>
     <ol>
         {kroki_alg_html}
     </ol>
@@ -188,7 +274,7 @@ def _wygeneruj_pdf_bytes(dane: dict) -> bytes | None:
             Paragraph(html.escape(dane["tytul"]), tytul_style),
             Paragraph(html.escape(dane["opis"]), tekst_style),
             Spacer(1, 6),
-            Paragraph("Algorytm dzielenia pisemnego", h2_style),
+            Paragraph("Algorytm i zasady", h2_style),
         ]
         for idx, krok in enumerate(dane["kroki_algorytmu"], start=1):
             story.append(Paragraph(f"{idx}. {html.escape(krok)}", tekst_style))
@@ -204,12 +290,20 @@ def _wygeneruj_pdf_bytes(dane: dict) -> bytes | None:
     return None
 
 
-def pokaz_wiedze() -> None:
+def pokaz_wiedze(wybrany_dzial: str | None = None) -> None:
     mapa_tematow = _spłaszcz_tematy()
     if "wiedza_aktywny_temat" not in st.session_state:
         st.session_state.wiedza_aktywny_temat = "dzielenie-pisemne"
     if "wiedza_zwiniete_dzialy" not in st.session_state:
         st.session_state.wiedza_zwiniete_dzialy = set()
+    if "wiedza_ostatni_dzial_z_menu" not in st.session_state:
+        st.session_state.wiedza_ostatni_dzial_z_menu = None
+
+    if wybrany_dzial and wybrany_dzial != st.session_state.wiedza_ostatni_dzial_z_menu:
+        st.session_state.wiedza_ostatni_dzial_z_menu = wybrany_dzial
+        dopasowany = next((d for d in DZIALY_WIEDZY if d["dzial"] == wybrany_dzial), None)
+        if dopasowany and dopasowany["podtematy"]:
+            st.session_state.wiedza_aktywny_temat = dopasowany["podtematy"][0]["id"]
 
     st.markdown(
         """
@@ -304,13 +398,6 @@ def pokaz_wiedze() -> None:
                 background: #f5f2eb;
                 font-weight: 600;
             }
-            .wiedza-content-box {
-                border: 1px solid #9ca3af;
-                background: #ffffff;
-                padding: 20px 24px;
-                font-family: 'EB Garamond', Georgia, serif;
-                color: #111827;
-            }
             .wiedza-step {
                 border-left: 3px solid #111827;
                 padding: 7px 14px;
@@ -398,7 +485,7 @@ def pokaz_wiedze() -> None:
 
     st.write(dane["opis"])
 
-    st.markdown("#### Algorytm dzielenia pisemnego")
+    st.markdown("#### Algorytm i zasady")
     for idx, krok in enumerate(dane["kroki_algorytmu"], start=1):
         st.markdown(f"**{idx}.** {krok}")
 
