@@ -263,8 +263,9 @@ with st.sidebar:
         args=("os_domki",),
     )
 
+    trojkat_wiedza = "▾" if st.session_state["wiedza_menu_otwarte"] else "▸"
     st.button(
-        "📚 Wiedza",
+        f"📚 Wiedza {trojkat_wiedza}",
         use_container_width=True,
         type="primary" if st.session_state["strona"] == "wiedza" else "secondary",
         on_click=_klik_wiedza,
@@ -277,13 +278,14 @@ with st.sidebar:
                 and st.session_state["wiedza_dzial"] == nazwa_dzialu
             )
             st.button(
-                nazwa_dzialu,
+                f"▸ {nazwa_dzialu}",
                 key=f"wiedza_dzial_{nazwa_dzialu}",
                 use_container_width=True,
                 type="primary" if aktywny_dzial else "secondary",
                 on_click=_wybierz_dzial_wiedzy,
                 args=(nazwa_dzialu,),
             )
+
 strona = st.session_state["strona"]
 
 if strona == "generator":
