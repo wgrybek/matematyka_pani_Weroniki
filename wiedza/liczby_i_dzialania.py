@@ -98,7 +98,7 @@ DZIAL = {
             ],
             "wynik_tekst": "Po wykonaniu dzielenia możemy zapisać wynik:",
             "wynik_koncowy": "958 : 4 = 239 r 2",
-            "sprawdzenie_wstep": "Warto na koniec sprawdzić poprawność obliczeń.",
+            "sprawdzenie_wstep": "Sprawdzenie wyniku",
             "sprawdzenie_mnozenie": [
                 {"minus": "", "komorki": ["", "2", "3", "9"], "podkreslony": False},
                 {"minus": "·", "komorki": ["", "", "", "4"], "podkreslony": True},
