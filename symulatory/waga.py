@@ -172,7 +172,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
             z-index: 2;
         }
 
-        /* Obrotowa wskazówka (wspólny środek obrotu z belką: x=260, y=156 w układzie 520x245 -> 138 w układzie 520x227) */
+        /* Obrotowa wskazówka (środek obrotu: 260, 156) */
         .pointer-group {
             transform-origin: 260px 156px;
             transition: transform 0.55s cubic-bezier(0.34, 1.2, 0.64, 1);
@@ -237,8 +237,8 @@ _WAGA_HTML = r"""<!DOCTYPE html>
         .placed-chip {
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            gap: 3px;
+            justify-content: center;
+            gap: 4px;
             padding: 2px 6px;
             border-radius: 4px;
             border: 1px solid #111827;
@@ -457,10 +457,11 @@ _WAGA_HTML = r"""<!DOCTYPE html>
                             <path d="M 232 218 Q 244 204 244 174 L 276 174 Q 276 204 288 218 Z" />
                         </g>
 
-                        <!-- Ruchoma wskazówka (obraca się wokół 260, 156, podziałka stoi w miejscu) -->
+                        <!-- Ruchoma wskazówka-strzałka z okrągłą nasadą -->
                         <g id="scale-pointer" class="pointer-group">
-                            <line x1="260" y1="156" x2="260" y2="50" stroke="#111827" stroke-width="2.5" />
-                            <polygon points="260,43 256.5,53 263.5,53" fill="#111827" />
+                            <line x1="260" y1="156" x2="260" y2="44" stroke="#111827" stroke-width="3" stroke-linecap="round" />
+                            <polyline points="249,54 260,41 271,54" fill="none" stroke="#111827" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                            <circle cx="260" cy="156" r="6" fill="#111827" />
                         </g>
 
                         <!-- Środkowy przegub na stojaku -->
@@ -647,7 +648,7 @@ _WAGA_HTML = r"""<!DOCTYPE html>
                 const el = document.createElement('div');
                 el.className = 'placed-chip';
                 el.title = 'Kliknij, aby usunąć';
-                el.innerHTML = `<span>${entry.item.icon}</span><span>${entry.item.name}</span><span>×</span>`;
+                el.innerHTML = `<span>${entry.item.icon}</span><span>${entry.item.name}</span>`;
                 el.onclick = () => removeItemFromPan(side, entry.instanceId);
                 container.appendChild(el);
             });
