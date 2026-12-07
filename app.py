@@ -85,8 +85,11 @@ def _generuj_dla_klasy(
                 zadania.append(zad)
 
         if dodaj_tekstowe and hasattr(klasa_4, "liczby_i_dzialania"):
+            uzyte_tekstowe: set[str] = set()
             for _ in range(ile):
-                zad_txt = klasa_4.liczby_i_dzialania.zadanie_tekstowe_dla_tematu(temat)
+                zad_txt = klasa_4.liczby_i_dzialania.zadanie_tekstowe_dla_tematu(
+                    temat, uzyte=uzyte_tekstowe
+                )
                 if zad_txt is not None:
                     zadania.append(zad_txt)
 
@@ -637,10 +640,13 @@ def _bezpieczny_tekst_pdf(tekst: str, max_ciag: int = 45) -> str:
 
 
 def _rysuj_wyrazenie_z_ulamkami(pdf, expr: str, x: float, y: float, fmt) -> float:
-    """Rysuje wyrażenie z prostymi \\frac{a}{b} jako ułamki piętrowe; zwraca szerokość."""
+    """Rysuje wyrażenie z prostymi \\frac{a}{b} jako równe ułamki piętrowe; zwraca szerokość."""
     s = expr.strip()
     cur_x = x
     i = 0
+    base_size = 10.5
+    frac_size = 8.5
+
     while i < len(s):
         if s.startswith("\\frac", i):
             j = i + len("\\frac")
@@ -655,21 +661,25 @@ def _rysuj_wyrazenie_z_ulamkami(pdf, expr: str, x: float, y: float, fmt) -> floa
                     den_txt, po_den = _rozwin_klamry(s, k)
                     num_clean = fmt(_latex_do_czystego_tekstu(num_txt))
                     den_clean = fmt(_latex_do_czystego_tekstu(den_txt))
-                    pdf.set_font_size(8.5)
+
+                    pdf.set_font_size(frac_size)
                     w_num = pdf.get_string_width(num_clean)
                     w_den = pdf.get_string_width(den_clean)
-                    w_frac = max(w_num, w_den) + 2.0
+                    w_frac = max(w_num, w_den) + 2.4
 
-                    pdf.set_xy(cur_x + (w_frac - w_num) / 2.0, y - 2.6)
-                    pdf.cell(w_num + 0.4, 3.5, num_clean)
+                    y_bar = y + 2.8
+                    pdf.set_xy(cur_x + (w_frac - w_num) / 2.0, y_bar - 3.7)
+                    pdf.cell(w_num + 0.5, 3.2, num_clean)
 
-                    pdf.line(cur_x, y + 1.1, cur_x + w_frac, y + 1.1)
+                    pdf.set_draw_color(17, 24, 39)
+                    pdf.set_line_width(0.32)
+                    pdf.line(cur_x, y_bar, cur_x + w_frac, y_bar)
 
-                    pdf.set_xy(cur_x + (w_frac - w_den) / 2.0, y + 1.4)
-                    pdf.cell(w_den + 0.4, 3.5, den_clean)
+                    pdf.set_xy(cur_x + (w_frac - w_den) / 2.0, y_bar + 0.4)
+                    pdf.cell(w_den + 0.5, 3.2, den_clean)
 
-                    pdf.set_font_size(10.5)
-                    cur_x += w_frac + 1.0
+                    pdf.set_font_size(base_size)
+                    cur_x += w_frac + 1.4
                     i = po_den
                     continue
 
@@ -677,10 +687,11 @@ def _rysuj_wyrazenie_z_ulamkami(pdf, expr: str, x: float, y: float, fmt) -> floa
         frag = s[i:] if nast_frac == -1 else s[i:nast_frac]
         frag_clean = fmt(_latex_do_czystego_tekstu(frag))
         if frag_clean:
-            pdf.set_xy(cur_x, y)
+            pdf.set_font_size(base_size)
+            pdf.set_xy(cur_x, y + 0.4)
             w_frag = pdf.get_string_width(frag_clean)
-            pdf.cell(w_frag + 0.3, 5.5, frag_clean)
-            cur_x += w_frag + 0.3
+            pdf.cell(w_frag + 0.4, 5.5, frag_clean)
+            cur_x += w_frag + (1.4 if nast_frac != -1 else 0.4)
         if nast_frac == -1:
             break
         i = nast_frac
@@ -763,16 +774,17 @@ def _zbuduj_pdf_karty_pracy(
                 or zad.get("tresc_linie")
                 or zad.get("temat") in TEMATY_Z_TRESCIA
             )
+            ma_ulamki = "\\frac" in zad.get("tresc_latex", "")
 
             if pelna or idx + 1 >= len(pozycje):
                 linie_zad = zad["tresc_linie"] if zad.get("tresc_linie") else [zad["tresc_latex"]]
-                wys_wiersza = max(7.5, len(linie_zad) * 6.0 + 2.0)
+                wys_wiersza = max(10.0 if ma_ulamki else 7.5, len(linie_zad) * 6.0 + 2.0)
                 if pdf.get_y() + wys_wiersza > pdf.h - pdf.b_margin:
                     pdf.add_page()
 
                 y_top = pdf.get_y()
                 pdf.set_font(font_family, size=9.5)
-                pdf.set_xy(pdf.l_margin, y_top)
+                pdf.set_xy(pdf.l_margin, y_top + (1.0 if ma_ulamki else 0.0))
                 pdf.cell(8, 5.5, fmt(f"{zad['nr']}."))
 
                 pdf.set_font(font_family, size=10.5)
@@ -784,10 +796,10 @@ def _zbuduj_pdf_karty_pracy(
                         box_x = pdf.l_margin + 9 + w_lewa + 2.5
                         pdf.set_draw_color(17, 24, 39)
                         pdf.set_line_width(0.35)
-                        pdf.rect(box_x, cur_y + 0.5, 4.5, 4.5)
+                        pdf.rect(box_x, cur_y + 1.0, 4.5, 4.5)
                         _rysuj_wyrazenie_z_ulamkami(pdf, prawa, box_x + 7.0, cur_y, fmt)
                     elif "\\frac" in linia:
-                        _rysuj_wyrazenie_z_ulamkami(pdf, linia, pdf.l_margin + 9, cur_y + 1.5, fmt)
+                        _rysuj_wyrazenie_z_ulamkami(pdf, linia, pdf.l_margin + 9, cur_y + 0.5, fmt)
                     else:
                         pdf.set_xy(pdf.l_margin + 9, cur_y)
                         pdf.multi_cell(usable_w - 9, 5.5, fmt(_latex_do_czystego_tekstu(linia)))
@@ -804,28 +816,32 @@ def _zbuduj_pdf_karty_pracy(
                     or zad_prawy.get("tresc_linie")
                     or zad_prawy.get("temat") in TEMATY_Z_TRESCIA
                 )
+                prawy_ulamki = "\\frac" in zad_prawy.get("tresc_latex", "")
                 if prawy_pelny:
+                    wys_lewy = 10.0 if ma_ulamki else 8.0
                     y_top = pdf.get_y()
-                    if y_top + 8.0 > pdf.h - pdf.b_margin:
+                    if y_top + wys_lewy > pdf.h - pdf.b_margin:
                         pdf.add_page()
                         y_top = pdf.get_y()
                     pdf.set_font(font_family, size=9.5)
-                    pdf.set_xy(pdf.l_margin, y_top)
+                    pdf.set_xy(pdf.l_margin, y_top + (1.0 if ma_ulamki else 0.0))
                     pdf.cell(8, 5.5, fmt(f"{zad['nr']}."))
                     pdf.set_font(font_family, size=10.5)
                     _rysuj_wyrazenie_z_ulamkami(pdf, zad["tresc_latex"], pdf.l_margin + 9, y_top, fmt)
-                    pdf.set_y(y_top + 8.0)
+                    pdf.set_y(y_top + wys_lewy)
                     idx += 1
                     continue
 
-                if pdf.get_y() + 8.5 > pdf.h - pdf.b_margin:
+                wys_para = 10.0 if (ma_ulamki or prawy_ulamki) else 8.5
+                if pdf.get_y() + wys_para > pdf.h - pdf.b_margin:
                     pdf.add_page()
 
                 y_top = pdf.get_y()
                 for col_i, para_zad in enumerate((zad, zad_prawy)):
                     x_col = pdf.l_margin + col_i * (col_w + col_gap)
+                    col_ulamki = "\\frac" in para_zad.get("tresc_latex", "")
                     pdf.set_font(font_family, size=9.5)
-                    pdf.set_xy(x_col, y_top)
+                    pdf.set_xy(x_col, y_top + (1.0 if col_ulamki else 0.0))
                     pdf.cell(7.5, 5.5, fmt(f"{para_zad['nr']}."))
 
                     pdf.set_font(font_family, size=10.5)
@@ -836,15 +852,15 @@ def _zbuduj_pdf_karty_pracy(
                         box_x = x_col + 8.0 + w_lewa + 2.0
                         pdf.set_draw_color(17, 24, 39)
                         pdf.set_line_width(0.35)
-                        pdf.rect(box_x, y_top + 0.5, 4.5, 4.5)
+                        pdf.rect(box_x, y_top + 1.0, 4.5, 4.5)
                         _rysuj_wyrazenie_z_ulamkami(pdf, prawa, box_x + 6.5, y_top, fmt)
                     elif "\\frac" in expr:
-                        _rysuj_wyrazenie_z_ulamkami(pdf, expr, x_col + 8.0, y_top + 1.5, fmt)
+                        _rysuj_wyrazenie_z_ulamkami(pdf, expr, x_col + 8.0, y_top + 0.5, fmt)
                     else:
                         pdf.set_xy(x_col + 8.0, y_top)
                         pdf.cell(col_w - 8.0, 5.5, fmt(_latex_do_czystego_tekstu(expr)))
 
-                pdf.set_y(y_top + 8.5)
+                pdf.set_y(y_top + wys_para)
                 idx += 2
 
         pdf.set_draw_color(229, 231, 235)
