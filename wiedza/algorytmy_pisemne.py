@@ -1,6 +1,6 @@
 """Wiedza, klasa 4 — dział „Działania pisemne”: dodawanie, odejmowanie, mnożenie (zapis w słupku, krok po kroku).
 Liczby w przykładach są liczone programem, więc wynik zawsze się zgadza."""
-from .algorytmy import temat, wiersz, kreska, przekresl
+from .algorytmy import temat, wiersz, kreska, przekresl, znacz, zl, cz
 
 RZEDY = ["jedności", "dziesiątki", "setki", "tysiące", "dziesiątki tysięcy", "setki tysięcy"]
 RZEDY_DOP = ["jedności", "dziesiątek", "setek", "tysięcy", "dziesiątek tysięcy", "setek tysięcy"]
@@ -27,6 +27,7 @@ def dodawanie(a: int, b: int):
         x = da[i] if i < len(da) else 0
         y = db[i] if i < len(db) else 0
         s = x + y + przen
+        przen_przed = przen
         zapis_dod = f"{x} + {y}" + (f" + {przen}" if przen else "")
         wynik.insert(0, str(s % 10))
         if s >= 10:
@@ -37,11 +38,16 @@ def dodawanie(a: int, b: int):
         else:
             opis = f"{RZEDY[i].capitalize()}: {zapis_dod} = {s}. Piszemy {s}."
             przen = 0
-        kroki.append((opis, "\n".join([wiersz(przen_wiersz, n), wiersz(sa, n), wiersz(sb, n, "+"), kreska(n), wiersz(wynik, n)])))
+        ia, ib = len(sa) - 1 - i, len(sb) - 1 - i
+        gora_k = znacz(sa, {ia: "!"} if ia >= 0 else {})
+        dol_k = znacz(sb, {ib: "!"} if ib >= 0 else {})
+        chip = (f"{cz(x)} + {cz(y)}" + (f" + {przen_przed}" if przen_przed else "") + f" = {zl(s)}")
+        kroki.append((opis, "\n".join([wiersz(przen_wiersz, n), wiersz(gora_k, n), wiersz(dol_k, n, "+"), kreska(n),
+                                       wiersz(znacz(wynik, {0: "^"}), n)]), [chip]))
     if przen:
         wynik.insert(0, "1")
         kroki.append(("Na końcu zostało przeniesienie 1 — przepisujemy je na początek wyniku.",
-                      "\n".join([wiersz(sa, n), wiersz(sb, n, "+"), kreska(n), wiersz(wynik, n)])))
+                      "\n".join([wiersz(sa, n), wiersz(sb, n, "+"), kreska(n), wiersz(znacz(wynik, {0: "^"}), n)])))
     assert int("".join(wynik)) == a + b
     return temat(
         "dodawanie-pisemne", "Dodawanie pisemne",
@@ -94,7 +100,11 @@ def odejmowanie(a: int, b: int):
             opis = f"{RZEDY[i].capitalize()}: {x} − {y} = {x - y}."
             r = x - y
         wynik.insert(0, str(r))
-        kroki.append((opis, "\n".join([wiersz(popr, n), wiersz(przekresl(sa, skr), n), wiersz(sb, n, "−"), kreska(n), wiersz(wynik, n)])))
+        ib = len(sb) - 1 - i
+        dol_k = znacz(sb, {ib: "!"} if ib >= 0 else {})
+        chip = (f"{cz(gora[i])} − {cz(y)} = {zl(r)}")
+        kroki.append((opis, "\n".join([wiersz([("_" + c) if len(c) > 1 else c for c in popr], n), wiersz(przekresl(sa, skr), n), wiersz(dol_k, n, "−"), kreska(n),
+                                       wiersz(znacz(wynik, {0: "^"}), n)]), [chip]))
     s = int("".join(wynik))
     assert s == a - b, (a, b, s)
     return temat(
@@ -116,6 +126,7 @@ def mnozenie_jednocyfrowe(a: int, c: int):
     )]
     przen, wynik, pw = 0, [], [""] * n
     for i, x in enumerate(da):
+        przen_przed = przen
         p = x * c + przen
         zap = f"{c} · {x}" + (f" + {przen}" if przen else "")
         wynik.insert(0, str(p % 10))
@@ -130,7 +141,11 @@ def mnozenie_jednocyfrowe(a: int, c: int):
         else:
             opis = f"{RZEDY[i].capitalize()}: {zap} = {p}. Piszemy {p}."
             przen = 0
-        kroki.append((opis, "\n".join([wiersz(pw, n), wiersz(sa, n), wiersz(str(c), n, "·"), kreska(n), wiersz("".join(wynik), n)])))
+        ia = len(sa) - 1 - i
+        gora_k = znacz(sa, {ia: "!"})
+        kroki.append((opis, "\n".join([wiersz(pw, n), wiersz(gora_k, n), wiersz(str(c), n, "·"), kreska(n),
+                                       wiersz(znacz(list("".join(wynik)), {k: "^" for k in range(len(wynik[0]))}), n)]),
+                      [f"{cz(c)} · {cz(x)}" + (f" + {przen_przed}" if przen_przed else "") + f" = {zl(p)}"]))
     assert int("".join(wynik)) == a * c
     return temat(
         "mnozenie-pisemne-jednocyfrowe", "Mnożenie pisemne przez liczbę jednocyfrową",
