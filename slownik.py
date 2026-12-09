@@ -37,11 +37,11 @@ def _wielokat(punkty, kol=_KOL, wyp="#fff6d6"):
     return f'<polygon points="{p}" fill="{wyp}" stroke="{kol}" stroke-width="1.5" stroke-linejoin="round"/>'
 
 
-def _prosty(x, y, dx=1, dy=-1, r=8):
+def _prosty(x, y, dx=1, dy=-1, r=8, kol=None):
     """Znacznik kąta prostego w wierzchołku (x, y); dx, dy = kierunki ramion (±1)."""
     return (
         f'<path d="M{x + dx * r},{y} L{x + dx * r},{y + dy * r} L{x},{y + dy * r}" '
-        f'fill="none" stroke="{_AKC}" stroke-width="1.4"/>'
+        f'fill="none" stroke="{kol or _AKC}" stroke-width="1.4"/>'
     )
 
 
@@ -81,22 +81,21 @@ def kat(stopnie: int, podpis: str | None = None):
     tr = []
     if stopnie < 180:
         x2, y2 = wx + dl * math.cos(rad), wy - dl * math.sin(rad)
-        tr.append(_l(wx, wy, wx + dl, wy) + _l(wx, wy, round(x2, 1), round(y2, 1)))
-        if stopnie == 90:
-            tr.append(_prosty(wx, wy, 1, -1, 10))
-        else:
-            r = 20
-            ax, ay = wx + r * math.cos(rad), wy - r * math.sin(rad)
-            tr.append(
-                f'<path d="M{wx + r},{wy} A{r},{r} 0 0 0 {ax:.1f},{ay:.1f}" fill="none" '
-                f'stroke="{_AKC}" stroke-width="1.4"/>'
-            )
+        tr.append(_l(wx, wy, wx + dl, wy, _SZ, 1.6) + _l(wx, wy, round(x2, 1), round(y2, 1), _SZ, 1.6))
+        r = 20
+        ax, ay = wx + r * math.cos(rad), wy - r * math.sin(rad)
+        tr.append(
+            f'<path d="M{wx + r},{wy} A{r},{r} 0 0 0 {ax:.1f},{ay:.1f}" fill="none" '
+            f'stroke="{_ZIEL}" stroke-width="1.8"/>'
+        )
+        if stopnie == 90:  # kąt prosty: łuk z kropką w środku
+            tr.append(f'<circle cx="{wx + 9:.1f}" cy="{wy - 9:.1f}" r="2.4" fill="{_ZIEL}"/>')
     else:
-        tr.append(_l(10, wy, 110, wy))
-        tr.append(f'<path d="M{wx + 20},{wy} A20,20 0 0 0 {wx - 20},{wy}" fill="none" stroke="{_AKC}" stroke-width="1.4"/>')
-    tr.append(_k(wx if stopnie < 180 else wx, wy, 2.2))
+        tr.append(_l(10, wy, 110, wy, _SZ, 1.6))
+        tr.append(f'<path d="M{wx + 20},{wy} A20,20 0 0 0 {wx - 20},{wy}" fill="none" stroke="{_ZIEL}" stroke-width="1.8"/>')
+    tr.append(_k(wx, wy, 2.2))
     if podpis:
-        tr.append(_t(wx + 26, wy - 6 if stopnie < 180 else wy - 24, podpis, _AKC))
+        tr.append(_t(wx + 26, wy - 6 if stopnie < 180 else wy - 24, podpis, _ZIEL))
     return _svg("".join(tr))
 
 
@@ -351,7 +350,7 @@ def kat_przylegle():
 
 
 def kat_wierzcholkowe():
-    return _svg(_l(10, 36, 112, 36, _ZIEL, 1.6) + _l(22, 62, 100, 10, _ZIEL, 3)
+    return _svg(_l(10, 36, 112, 36, _SZ, 1.4) + _l(22, 62, 100, 10, _SZ, 1.6)
                 + _luk(60, 36, 18, 0, -33.7, 0) + _luk(60, 36, 18, 180, 146.3, 0))
 
 
@@ -1095,6 +1094,9 @@ table.ex-t td { border: 0; padding: 0; vertical-align: middle; }
 table.ex-t td.sv { width: 112px; text-align: right; }
 table.ex-t svg { width: 104px; height: auto; }
 .gdzie { font-weight: 400; font-size: .72rem; color: #777; margin-top: 2px; }
+.ul { display: inline-block; vertical-align: middle; text-align: center; margin: 0 .12em; line-height: 1.1; font-size: .92em; }
+.ul .li { display: block; border-bottom: 1px solid #222; padding: 0 .2em .05em; }
+.ul .mi { display: block; padding: .05em .2em 0; }
 .uwaga { color: #666; font-size: .78rem; margin-top: .2rem; }
 """
 
@@ -1107,16 +1109,38 @@ def dzialy(klasa: str) -> list[str]:
     return list(SLOWNIK.get(klasa, {}).keys())
 
 
+_ULAMEK = re.compile(r"(?<![\d/.,])(?:(\d+) )?(\d+)/(\d+)(?![\d/])|\b([ab])/([ab])\b")
+_DZIESIETNY = re.compile(r"(?<![\d.,])(\d+)\.(\d+)(?!\d|\.\d)")
+
+
+def _po_polsku(tekst: str) -> str:
+    """Ułamki dziesiętne z przecinkiem (3.75 → 3,75); daty (19.07.2020) bez zmian."""
+    return _DZIESIETNY.sub(r"\1,\2", str(tekst))
+
+
+def _tekst(tekst: str) -> str:
+    """Tekst do HTML: przecinek dziesiętny i ułamki zwykłe jako ułamki piętrowe (jak \\frac w LaTeX-u)."""
+    t = escape(_po_polsku(tekst))
+
+    def frac(m):
+        if m.group(4):
+            cal, l, mian = "", m.group(4), m.group(5)
+        else:
+            cal, l, mian = (m.group(1) or ""), m.group(2), m.group(3)
+        return f'{cal}<span class="ul"><span class="li">{l}</span><span class="mi">{mian}</span></span>'
+    return _ULAMEK.sub(frac, t)
+
+
 def _wiersz(w: tuple) -> str:
     pl, zn, en, przyklad, rys = w
     svg = rys() if rys else ""
     if svg:
-        ex = f'<table class="ex-t"><tr><td>{escape(przyklad)}</td><td class="sv">{svg}</td></tr></table>'
+        ex = f'<table class="ex-t"><tr><td>{_tekst(przyklad)}</td><td class="sv">{svg}</td></tr></table>'
     else:
-        ex = escape(przyklad)
+        ex = _tekst(przyklad)
     return (
-        f'<tr><td class="pl">{escape(pl)}</td><td class="zn">{escape(zn)}</td>'
-        f'<td class="en">{escape(en)}</td><td class="ex">{ex}</td></tr>'
+        f'<tr><td class="pl">{_tekst(pl)}</td><td class="zn">{_tekst(zn)}</td>'
+        f'<td class="en">{_tekst(en)}</td><td class="ex">{ex}</td></tr>'
     )
 
 
@@ -1133,7 +1157,7 @@ def zbuduj_html(klasa: str, dzial: str) -> str:
         f'<body style="--kolor:{dane["kolor"]}"><h2>{escape(dzial)}</h2>'
         f'<table><thead><tr><th>Polskie określenie</th><th>{escape(kol2)}</th>'
         f'<th>English meaning</th><th>Przykład</th></tr></thead><tbody>{"".join(czesci)}</tbody></table>'
-        f'<div class="uwaga">W języku angielskim zamiast przecinka dziesiętnego piszemy kropkę (0,5 → 0.5).</div>'
+        f'<div class="uwaga">Ułamki dziesiętne zapisujemy po polsku, z przecinkiem (po angielsku piszemy w tym miejscu kropkę: 0,5 → 0.5).</div>'
         f'</body></html>'
     )
 
@@ -1141,7 +1165,7 @@ def zbuduj_html(klasa: str, dzial: str) -> str:
 def _do_szukania(tekst: str) -> str:
     """Małe litery bez polskich znaków i bez znaczników HTML — do wyszukiwania."""
     import unicodedata
-    tekst = re.sub(r"<[^>]+>", "", str(tekst)).lower().replace("ł", "l")
+    tekst = _po_polsku(re.sub(r"<[^>]+>", "", str(tekst))).lower().replace("ł", "l")
     return "".join(c for c in unicodedata.normalize("NFD", tekst) if not unicodedata.combining(c))
 
 
@@ -1185,11 +1209,11 @@ def zbuduj_html_wyszukiwania(zapytanie: str, wiersze: list) -> str:
     for kl, dzial, w in wiersze:
         pl, zn, en, przyklad, rys = w
         svg = rys() if rys else ""
-        ex = (f'<table class="ex-t"><tr><td>{escape(przyklad)}</td><td class="sv">{svg}</td></tr></table>'
-              if svg else escape(przyklad))
+        ex = (f'<table class="ex-t"><tr><td>{_tekst(przyklad)}</td><td class="sv">{svg}</td></tr></table>'
+              if svg else _tekst(przyklad))
         czesci.append(
-            f'<tr><td class="pl">{escape(pl)}<div class="gdzie">{escape(kl)} · {escape(dzial)}</div></td>'
-            f'<td class="zn">{escape(zn)}</td><td class="en">{escape(en)}</td><td class="ex">{ex}</td></tr>'
+            f'<tr><td class="pl">{_tekst(pl)}<div class="gdzie">{escape(kl)} · {escape(dzial)}</div></td>'
+            f'<td class="zn">{_tekst(zn)}</td><td class="en">{_tekst(en)}</td><td class="ex">{ex}</td></tr>'
         )
     return (
         f'<html><head><meta charset="utf-8"><style>{_CSS}</style></head>'
