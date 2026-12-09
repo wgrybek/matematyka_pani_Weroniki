@@ -76,6 +76,7 @@ def latex_do_czystego_tekstu(expr: str) -> str:
         (r"\\ge", ">="),
         (r"\\ne", "!="),
         (r"\\,", " "),
+        (r"\\ ", " "),
         (r"\\;", " "),
         (r"\\!", ""),
     ]
@@ -310,9 +311,6 @@ def zbuduj_pdf_karty_pracy(
                 idx += 1
             else:
                 zad_prawy = pozycje[idx + 1]
-                odpowiedzi.append(
-                    (zad_prawy["nr"], latex_do_czystego_tekstu(zad_prawy["odpowiedz_latex"]))
-                )
                 prawy_pelny = bool(
                     zad_prawy.get("pelna_szerokosc")
                     or zad_prawy.get("tresc_linie")
@@ -334,6 +332,10 @@ def zbuduj_pdf_karty_pracy(
                     idx += 1
                     continue
 
+                # odpowiedź prawego zadania dopiero tu: gdy jest „pełne”, trafi do klucza w następnym obiegu pętli
+                odpowiedzi.append(
+                    (zad_prawy["nr"], latex_do_czystego_tekstu(zad_prawy["odpowiedz_latex"]))
+                )
                 wys_para = 10.0 if (ma_ulamki or prawy_ulamki) else 8.5
                 if pdf.get_y() + wys_para > pdf.h - pdf.b_margin:
                     pdf.add_page()
