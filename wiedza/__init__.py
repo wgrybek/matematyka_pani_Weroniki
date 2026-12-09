@@ -4,7 +4,7 @@ import html
 import re
 import streamlit as st
 
-from . import liczby_i_dzialania, ulamki_zwykle, jednostki_masy, os_liczbowa
+from . import liczby_i_dzialania, algorytmy, algorytmy_pisemne, algorytmy_liczby, algorytmy_ulamki_figury
 
 try:
     from weasyprint import HTML
@@ -23,12 +23,35 @@ except Exception:
     _REPORTLAB_AVAILABLE = False
 
 
-MODULY_DZIALOW = [
-    liczby_i_dzialania.DZIAL,
-    ulamki_zwykle.DZIAL,
-    jednostki_masy.DZIAL,
-    os_liczbowa.DZIAL,
+# Działy w zakładce Wiedza (ponad klasami): w każdym tematy „algorytm krok po kroku”.
+# Temat „Dzielenie pisemne” ma własny, kolumnowy układ (liczby_i_dzialania.py), pozostałe — silnik z algorytmy.py.
+KOLEJNOSC_DZIALOW = [
+    "Liczby i działania",
+    "Systemy zapisywania liczb",
+    "Działania pisemne",
+    "Ułamki zwykłe",
+    "Ułamki dziesiętne",
+    "Figury geometryczne",
+    "Pola figur",
+    "Prostopadłościany i sześciany",
 ]
+
+
+def _zbuduj_dzialy() -> list[dict]:
+    dzielenie = [{**t, "klasa": 4} for t in liczby_i_dzialania.DZIAL["tematy"]]
+    zrodla = {
+        "Działania pisemne": algorytmy_pisemne.TEMATY[:4] + algorytmy_pisemne.TEMATY[4:] + dzielenie,
+    }
+    for modul in (algorytmy_liczby, algorytmy_ulamki_figury):
+        for nazwa, lista in modul.TEMATY.items():
+            zrodla.setdefault(nazwa, []).extend(lista)
+    return [
+        {"nr": str(i + 1), "nazwa": nazwa, "tematy": zrodla.get(nazwa, [])}
+        for i, nazwa in enumerate(KOLEJNOSC_DZIALOW)
+    ]
+
+
+MODULY_DZIALOW = _zbuduj_dzialy()
 
 # 5 kolumn: [0]=setki, [1]=dziesiątki, [2]=jedności, [3]=" : ", [4]=dzielnik
 COL_WIDTHS = ["1.1em", "1.1em", "1.1em", "1.45em", "1.1em"]
@@ -270,6 +293,8 @@ def _zbuduj_html_arkusza(
     pokaz_podsumowanie: bool = True,
     pokaz_wszystkie_kroki: bool = False,
 ) -> str:
+    if dane.get("typ") == "algorytm":
+        return algorytmy.zbuduj_html(dane, aktywny_krok_idx, pokaz_podsumowanie, pokaz_wszystkie_kroki)
     wszystkie_kroki = dane.get("kroki", [])
     mnozenie_html = _render_sprawdzenie_mnozenie(dane.get("sprawdzenie_mnozenie", []))
     margines_strony = "14mm 14mm 14mm 14mm" if dla_pdf else "0"
@@ -768,7 +793,7 @@ def pokaz_wiedze(wybrany_dzial: str | None = None) -> None:
                 "Temat",
                 options=[t["id"] for t in tematy_w_dziale],
                 index=[t["id"] for t in tematy_w_dziale].index(aktywne_id),
-                format_func=lambda tid: mapa_tematow[tid]["tytul"],
+                format_func=lambda tid: mapa_tematow[tid]["tytul"] + (f" (kl. {mapa_tematow[tid]['klasa']})" if mapa_tematow[tid].get("klasa") else ""),
             )
             if wybrane_id != aktywne_id:
                 st.session_state.wiedza_aktywny_temat = wybrane_id
