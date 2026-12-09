@@ -1,6 +1,6 @@
 """Wiedza, klasa 4 — dział „Działania pisemne”: dodawanie, odejmowanie, mnożenie (zapis w słupku, krok po kroku).
 Liczby w przykładach są liczone programem, więc wynik zawsze się zgadza."""
-from .algorytmy import temat, wiersz, kreska
+from .algorytmy import temat, wiersz, kreska, przekresl
 
 RZEDY = ["jedności", "dziesiątki", "setki", "tysiące", "dziesiątki tysięcy", "setki tysięcy"]
 RZEDY_DOP = ["jedności", "dziesiątek", "setek", "tysięcy", "dziesiątek tysięcy", "setek tysięcy"]
@@ -62,6 +62,7 @@ def odejmowanie(a: int, b: int):
         "\n".join([wiersz(sa, n), wiersz(sb, n, "−"), kreska(n)]),
     )]
     gora = da[:]
+    skr = set()  # kolumny (od lewej), w których cyfra została przekreślona
     wynik, popr = [], [""] * n
     for i in range(len(da)):
         x = gora[i]
@@ -78,24 +79,27 @@ def odejmowanie(a: int, b: int):
             for k in range(j - 1, i, -1):
                 popr[n - 1 - k] = "9"
             gora[i] += 10
+            skr |= {n - 1 - j, n - 1 - i} | {n - 1 - k for k in range(j - 1, i, -1)}
             popr[n - 1 - i] = str(gora[i])
             if j == i + 1:
-                opis_poz = f"Mamy {x}, a odjąć trzeba {y} — nie da się. Pożyczamy 1 z cyfry w rzędzie {RZEDY_DOP[j]} (tam cyfra maleje o 1): jest {gora[i]}. "
+                opis_poz = (f"Mamy {x}, a odjąć trzeba {y} — nie da się. Pożyczamy 1 z cyfry w rzędzie {RZEDY_DOP[j]}: przekreślamy ją i piszemy nad nią {gora[j]}. "
+                              f"Przekreślamy też {x} i piszemy nad nim {gora[i]}. ")
             else:
                 opis_poz = (f"Mamy {x}, a odjąć trzeba {y} — nie da się, a obok są zera. Pożyczamy z cyfry w rzędzie {RZEDY_DOP[j]}: "
-                            f"zera po drodze zamieniają się w 9, a tu jest {gora[i]}. ")
+                            f"przekreślamy ją i piszemy nad nią {gora[j]}, zera po drodze przekreślamy i zamieniamy na 9, "
+                            f"a przy {x} piszemy {gora[i]}. ")
             opis = f"{RZEDY[i].capitalize()}: {opis_poz}{gora[i]} − {y} = {gora[i] - y}."
             r = gora[i] - y
         else:
             opis = f"{RZEDY[i].capitalize()}: {x} − {y} = {x - y}."
             r = x - y
         wynik.insert(0, str(r))
-        kroki.append((opis, "\n".join([wiersz(popr, n), wiersz(sa, n), wiersz(sb, n, "−"), kreska(n), wiersz(wynik, n)])))
+        kroki.append((opis, "\n".join([wiersz(popr, n), wiersz(przekresl(sa, skr), n), wiersz(sb, n, "−"), kreska(n), wiersz(wynik, n)])))
     s = int("".join(wynik))
     assert s == a - b, (a, b, s)
     return temat(
         "odejmowanie-pisemne", "Odejmowanie pisemne",
-        "Odejmujemy od jedności. Gdy z górnej cyfry nie da się odjąć dolnej, pożyczamy 1 z cyfry po lewej (nad cyframi pojawia się poprawiona wartość).",
+        "Odejmujemy od jedności. Gdy z górnej cyfry nie da się odjąć dolnej, pożyczamy 1 z cyfry po lewej (przekreślamy ją i piszemy nad nią poprawioną wartość).",
         kroki, f"{_sp(a)} − {_sp(b)} = {_sp(a - b)}",
         "Sprawdzenie: do różnicy dodajemy odjemnik.", f"{_sp(a - b)} + {_sp(b)} = {_sp(a)}",
     )

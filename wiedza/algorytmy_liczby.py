@@ -302,7 +302,7 @@ def dwumianowane():
         "wyrazenia-dwumianowane", "Wyrażenia dwumianowane jako ułamki dziesiętne",
         "Zapis w dwóch jednostkach zamieniamy na jedną jednostkę w postaci ułamka dziesiętnego.",
         [
-            ("Zamieniamy 2 m 45 cm na metry. 1 cm to setna część metra, więc 45 cm = 0,45 m.", "1 m = 100 cm\n45 cm = 45/100 m = 0,45 m"),
+            ("Zamieniamy 2 m 45 cm na metry. 1 cm to setna część metra, więc 45 cm = 0,45 m.", "1 m = 100 cm\n45 cm = {45/100} m = 0,45 m"),
             ("Metry zostają jako część całkowita: 2 m + 0,45 m = 2,45 m.", "2 m 45 cm = 2,45 m"),
             ("Uwaga na grosze: 3 zł 5 gr = 3,05 zł (5 setnych, a nie 5 dziesiątych).", "3 zł 5 gr = 3,05 zł"),
             ("Gdy drugiej jednostki jest tysiąc razy mniej (g w kg): 4 kg 250 g = 4,250 kg = 4,25 kg.", "4 kg 250 g = 4,25 kg"),

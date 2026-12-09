@@ -13,7 +13,7 @@ _UL = re.compile(r"\{(\d+)/(\d+)\}")
 
 def md(tekst: str) -> str:
     """Tekst → HTML: znaki specjalne zabezpieczone, {a/b} jako ułamek."""
-    t = html.escape(str(tekst))
+    t = html.escape(str(tekst)).replace(_S1, "<s class='sk'>").replace(_S2, "</s>")
     return _UL.sub(r"<span class='ul'><span class='g'>\1</span><span class='d'>\2</span></span>", t)
 
 
@@ -21,8 +21,20 @@ def md(tekst: str) -> str:
 SZER = 3  # szerokość jednej kolumny cyfr (znaków)
 
 
+_S1, _S2 = "\x01", "\x02"  # znaczniki przekreślenia cyfry (nie zajmują miejsca w kolumnie)
+
+
 def kom(x, szer: int = SZER) -> str:
-    return str(x).rjust(szer)
+    """Komórka kolumny; cyfra zapisana jako "~7" jest przekreślona."""
+    x = str(x)
+    if x.startswith("~"):
+        return " " * max(0, szer - len(x) + 1) + _S1 + x[1:] + _S2
+    return x.rjust(szer)
+
+
+def przekresl(cyfry, indeksy) -> list:
+    """Lista cyfr, w której cyfry o podanych indeksach (od lewej) są przekreślone."""
+    return [("~" + str(c)) if (i in indeksy and str(c)) else str(c) for i, c in enumerate(cyfry)]
 
 
 def wiersz(cyfry, n: int, znak: str = "", szer: int = SZER) -> str:
@@ -58,6 +70,7 @@ body{margin:0;padding:4px;background:#fff;color:#111827}
 .chmurka{background:#eef6e9;border:1px solid #c6dfc0;border-radius:16px;padding:9px 14px;font-size:19px;line-height:1.35}
 pre.zapis{margin:0;padding:10px 14px;background:#fafafa;border:1px solid #d1d5db;border-radius:10px;
  font-family:'DejaVu Sans Mono','Courier New',monospace;font-size:17px;line-height:1.45;white-space:pre;overflow-x:auto}
+s.sk{text-decoration-thickness:2px;text-decoration-color:#c0392b}
 pre.zapis *{font-family:'DejaVu Sans Mono','Courier New',monospace}
 .lista .rzad{border-bottom:1px dashed #d1d5db;padding-bottom:8px}
 .podsum{background:#f6fbf3;border:1px solid #c6dfc0;border-radius:14px;padding:12px 18px;font-size:20px}
