@@ -985,34 +985,57 @@ def _klucz(tekst):
 
 
 try:
-    from slownik_gwo_4 import POMIN as _POMIN_GWO_4
+    from slownik_gwo_4 import POMIN as _POMIN_GWO_4, PODSTAWOWE as _PODSTAWOWE_4
 except ImportError:
-    _POMIN_GWO_4 = set()
+    _POMIN_GWO_4, _PODSTAWOWE_4 = set(), None
+try:
+    from slownik_tekstowe_4 import WIERSZE as _TEKSTOWE_4
+except ImportError:
+    _TEKSTOWE_4 = {}
 
-# Hasła z podręcznika dokładamy tylko, gdy w klasie 4 nie ma ich jeszcze w żadnym dziale
-# (ani po polsku, ani z takim samym angielskim tłumaczeniem) — żeby słowa się nie powtarzały.
+# Klasa 4: w tabelkach tylko naprawdę podstawowe słowa; wszystkie pozostałe (dawne, z podręcznika GWO
+# i słowa z zadań tekstowych) są w słowniku, ale tylko w wyszukiwarce: {dział: [wiersze]}.
+DODATKOWE_4 = {}
+
 _WIDZIANE_PL = {_klucz(w[0]) for _d in _DZIALY_4.values() for _s in _d["sekcje"] for w in _s["wiersze"]}
 _WIDZIANE_EN = {_klucz(w[2]) for _d in _DZIALY_4.values() for _s in _d["sekcje"] for w in _s["wiersze"]}
+_POKAZANE_PL = set()
 for _nazwa in _DZIALY_4:
-    _nowe = []
-    for _sekcja in _DODATKI_GWO_4.get(_nazwa, []):
+    _ukryte = DODATKOWE_4.setdefault(_nazwa, [])
+    # 1) dawne hasła: do tabelki tylko podstawowe (i bez powtórzeń między działami)
+    _sekcje = []
+    for _s in _DZIALY_4[_nazwa]["sekcje"]:
         _wiersze = []
-        for _w in _sekcja["wiersze"]:
-            _pl, _en = _klucz(_w[0]), _klucz(_w[2])
-            if _pl in _WIDZIANE_PL or _en in _WIDZIANE_EN or _pl in _POMIN_GWO_4:
+        for _w in _s["wiersze"]:
+            _pl = _klucz(_w[0])
+            if _PODSTAWOWE_4 is not None and _pl not in _PODSTAWOWE_4:
+                _ukryte.append(_w)
+            elif _pl in _POKAZANE_PL:
                 continue
-            _WIDZIANE_PL.add(_pl)
-            _WIDZIANE_EN.add(_en)
-            _wiersze.append(_w)
-        _nowe.extend(_wiersze)
-    # bez osobnych podtytułów: nowe hasła dopisujemy do głównej (pierwszej) tabeli działu
-    _sekcje = [dict(x) for x in _DZIALY_4[_nazwa]["sekcje"]]
-    _glowna = next((x for x in _sekcje if not x.get("podtytul")), None)
-    if _glowna is None:
-        _glowna = {"podtytul": None, "wiersze": []}
-        _sekcje.insert(0, _glowna)
-    _glowna["wiersze"] = list(_glowna["wiersze"]) + _nowe
-    _DZIALY_4[_nazwa]["sekcje"] = _sekcje
+            else:
+                _POKAZANE_PL.add(_pl)
+                _wiersze.append(_w)
+        _sekcje.append({**_s, "wiersze": _wiersze})
+    # 2) hasła z podręcznika i z zadań tekstowych — tylko takie, których jeszcze nie ma w klasie 4
+    _nowe = []
+    for _w in [w for sek in _DODATKI_GWO_4.get(_nazwa, []) for w in sek["wiersze"]] + list(_TEKSTOWE_4.get(_nazwa, [])):
+        _pl, _en = _klucz(_w[0]), _klucz(_w[2])
+        if _pl in _WIDZIANE_PL or _en in _WIDZIANE_EN or _pl in _POMIN_GWO_4:
+            continue
+        _WIDZIANE_PL.add(_pl)
+        _WIDZIANE_EN.add(_en)
+        if _PODSTAWOWE_4 is not None and _pl in _PODSTAWOWE_4 and _pl not in _POKAZANE_PL:
+            _POKAZANE_PL.add(_pl)
+            _nowe.append(_w)
+        else:
+            _ukryte.append(_w)
+    if _nowe:  # bez osobnych podtytułów: do głównej (pierwszej) tabelki działu
+        _glowna = next((x for x in _sekcje if not x.get("podtytul")), None)
+        if _glowna is None:
+            _glowna = {"podtytul": None, "wiersze": []}
+            _sekcje.insert(0, _glowna)
+        _glowna["wiersze"] = list(_glowna["wiersze"]) + _nowe
+    _DZIALY_4[_nazwa]["sekcje"] = [x for x in _sekcje if x["wiersze"]]
 
 # ----------------------------------------------------------------------------------------------
 # Spis: klasa → dział → dane (kolejność = kolejność w generatorze)
@@ -1071,6 +1094,7 @@ table.ex-t { width: 100%; margin: 0; border: 0; table-layout: auto; }
 table.ex-t td { border: 0; padding: 0; vertical-align: middle; }
 table.ex-t td.sv { width: 112px; text-align: right; }
 table.ex-t svg { width: 104px; height: auto; }
+.gdzie { font-weight: 400; font-size: .72rem; color: #777; margin-top: 2px; }
 .uwaga { color: #666; font-size: .78rem; margin-top: .2rem; }
 """
 
@@ -1114,6 +1138,67 @@ def zbuduj_html(klasa: str, dzial: str) -> str:
     )
 
 
+def _do_szukania(tekst: str) -> str:
+    """Małe litery bez polskich znaków i bez znaczników HTML — do wyszukiwania."""
+    import unicodedata
+    tekst = re.sub(r"<[^>]+>", "", str(tekst)).lower().replace("ł", "l")
+    return "".join(c for c in unicodedata.normalize("NFD", tekst) if not unicodedata.combining(c))
+
+
+def _wszystkie_wiersze() -> list:
+    """(klasa, dział, wiersz) — najpierw hasła z tabelek, potem dodatkowe (tylko do wyszukiwania)."""
+    wynik = []
+    for klasa, dz in SLOWNIK.items():
+        for nazwa, dane in dz.items():
+            for sekcja in dane["sekcje"]:
+                wynik.extend((klasa, nazwa, w) for w in sekcja["wiersze"])
+    for nazwa, wiersze in DODATKOWE_4.items():
+        wynik.extend(("Klasa 4", nazwa, w) for w in wiersze)
+    return wynik
+
+
+def szukaj(zapytanie: str, klasa: str | None = None) -> list:
+    """Wiersze, w których jest każde ze słów zapytania (po polsku lub angielsku, w haśle, znaczeniu albo przykładzie)."""
+    slowa = _do_szukania(zapytanie).split()
+    if not slowa:
+        return []
+    wynik, widziane = [], set()
+    for kl, dzial, w in _wszystkie_wiersze():
+        if klasa and kl != klasa:
+            continue
+        tekst = _do_szukania(" ".join(str(x) for x in w[:4]))
+        if all(sl in tekst for sl in slowa):
+            klucz = (kl, _do_szukania(w[0]), _do_szukania(w[2]))
+            if klucz in widziane:
+                continue
+            widziane.add(klucz)
+            wynik.append((kl, dzial, w))
+    # trafienia w samym haśle (polskim lub angielskim) na początku
+    def waga(r):
+        haslo = _do_szukania(r[2][0] + " " + r[2][2])
+        return 0 if all(sl in haslo for sl in slowa) else 1
+    return sorted(wynik, key=waga)
+
+
+def zbuduj_html_wyszukiwania(zapytanie: str, wiersze: list) -> str:
+    czesci = []
+    for kl, dzial, w in wiersze:
+        pl, zn, en, przyklad, rys = w
+        svg = rys() if rys else ""
+        ex = (f'<table class="ex-t"><tr><td>{escape(przyklad)}</td><td class="sv">{svg}</td></tr></table>'
+              if svg else escape(przyklad))
+        czesci.append(
+            f'<tr><td class="pl">{escape(pl)}<div class="gdzie">{escape(kl)} · {escape(dzial)}</div></td>'
+            f'<td class="zn">{escape(zn)}</td><td class="en">{escape(en)}</td><td class="ex">{ex}</td></tr>'
+        )
+    return (
+        f'<html><head><meta charset="utf-8"><style>{_CSS}</style></head>'
+        f'<body style="--kolor:#e8e8e8"><h2>Wyniki wyszukiwania: {escape(zapytanie)} ({len(wiersze)})</h2>'
+        f'<table><thead><tr><th>Polskie określenie</th><th>Znaczenie / symbol</th>'
+        f'<th>English meaning</th><th>Przykład</th></tr></thead><tbody>{"".join(czesci)}</tbody></table></body></html>'
+    )
+
+
 def liczba_wierszy(klasa: str, dzial: str) -> tuple[int, int]:
     """(liczba wierszy z rysunkiem, bez rysunku) — do oszacowania wysokości ramki."""
     z_rys = bez = 0
@@ -1148,8 +1233,21 @@ def pokaz_slownik() -> None:
         lista = dzialy(klasa)
         dzial = st.selectbox("Dział", lista, key=f"slownik_dzial_{klasa}")
 
-    html = zbuduj_html(klasa, dzial)
-    wys = wysokosc_ramki(klasa, dzial)
+    szukane = st.text_input(
+        "🔍 Szukaj słowa", key="slownik_szukaj", placeholder="np. suma, ułamek, kąt, half…",
+        help="Szuka po polsku i po angielsku w hasłach, znaczeniach i przykładach — w całym słowniku, we wszystkich klasach. "
+             "Można wpisać kilka słów. Wyszukiwarka zna też hasła, których nie ma w tabelkach.",
+    ).strip()
+    if szukane:
+        wiersze = szukaj(szukane)
+        if not wiersze:
+            st.info("Nic nie znaleziono. Spróbuj krótszego słowa (np. „ułam” zamiast „ułamki”).")
+            return
+        html = zbuduj_html_wyszukiwania(szukane, wiersze)
+        wys = int(110 + sum(92 if w[4] else 60 for _, _, w in wiersze))
+    else:
+        html = zbuduj_html(klasa, dzial)
+        wys = wysokosc_ramki(klasa, dzial)
     if hasattr(st, "iframe"):
         st.iframe(html, height=wys)
     else:  # starsze wersje Streamlita

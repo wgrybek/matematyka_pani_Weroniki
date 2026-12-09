@@ -973,11 +973,28 @@ POMIN = {
     "centymetr", "kilometr", "milimetr", "kilogram", "dekagram", "gram", "tona", "hektar (ha)", "ar (a)",
 }
 
-# Do Słownika klasy 4 trafia tylko wąski wybór najważniejszych haseł z podręcznika (reszta zostaje w dokumencie Word)
-ZOSTAW = {
-    "wyrażenie arytmetyczne", "rozszerzyć ułamek", "skrócić ułamek", "wyłączanie całości", "kąt ostry", "kąt rozwarty",
+# W tabelkach Słownika klasy 4 zostają tylko naprawdę podstawowe słowa (klucze: małe litery); wszystkie pozostałe
+# hasła (także dawne) są w słowniku, ale tylko w wyszukiwarce.
+PODSTAWOWE = {
+    # Liczby i działania
+    "suma", "różnica", "iloczyn", "iloraz", "o ile jest większy", "o ile jest mniejszy", "ile razy większy",
+    "ile razy mniejszy", "składnik", "odjemna", "odjemnik", "czynnik", "dzielna", "dzielnik", "reszta",
+    "kolejność działań", "nawias", "oś liczbowa",
+    # Systemy zapisywania liczb
+    "cyfra", "liczba naturalna", "jedności", "dziesiątki", "setki", "tysiące", "większy / mniejszy / równy",
+    "cyfry rzymskie", "złoty / grosz", "kilometr / metr", "centymetr / milimetr", "tona / kilogram",
+    "dekagram / gram", "godzina / minuta / sekunda",
+    # Działania pisemne
+    "dodawanie pisemne", "odejmowanie pisemne", "mnożenie pisemne", "dzielenie pisemne", "przeniesienie", "pożyczanie",
+    # Ułamki zwykłe
+    "ułamek", "licznik", "mianownik", "kreska ułamkowa", "połowa", "ułamek właściwy", "ułamek niewłaściwy",
+    "liczba mieszana", "skrócić ułamek", "rozszerzyć ułamek",
+    # Ułamki dziesiętne
+    "ułamek dziesiętny", "przecinek dziesiętny", "część całkowita", "część ułamkowa", "części dziesiąte", "części setne",
+    # Figury i ich pola
+    "kwadrat", "prostokąt", "trójkąt", "bok", "wierzchołek", "kąt", "kąt prosty", "kąt ostry", "kąt rozwarty",
+    "przekątna", "obwód", "pole", "centymetr kwadratowy", "metr kwadratowy",
+    # Prostopadłościany i sześciany
+    "prostopadłościan", "sześcian", "ściana", "krawędź", "podstawa", "wysokość", "siatka bryły", "pole powierzchni",
 }
-DODATKI = {
-    dzial: [{**sek, "wiersze": [w for w in sek["wiersze"] if w[0].strip().lower() in ZOSTAW]} for sek in sekcje]
-    for dzial, sekcje in DODATKI.items()
-}
+ZOSTAW = PODSTAWOWE
