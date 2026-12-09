@@ -212,10 +212,19 @@ def _render_krok_kolumna_pdf(krok: dict, nr_kroku: int) -> str:
     """
 
 
-def _render_sprawdzenie_mnozenie(wiersze: list[dict]) -> str:
+def _render_sprawdzenie_mnozenie(wiersze: list) -> str:
     widths = ["1.15em", "1.15em", "1.15em"]
     html_rows = []
-    for w_obj in wiersze:
+    for nr_w, w_obj in enumerate(wiersze):
+        if isinstance(w_obj, str):
+            # prosty zapis: lista tekstów, np. ["25", "·   4", "100"] — każdy tekst w osobnym wierszu,
+            # kreska pod przedostatnim (jak w mnożeniu pisemnym)
+            pod = " spr-podkreslony" if nr_w == len(wiersze) - 2 else ""
+            html_rows.append(
+                f"<div class='spr-wiersz{pod}'><span class='spr-znak pusty'></span>"
+                f"<span class='spr-cyfra' style='width:auto;padding:0 .25em'>{html.escape(w_obj)}</span></div>"
+            )
+            continue
         komorki = w_obj.get("komorki", [])
         minus = w_obj.get("minus", "")
         minus_html = (
