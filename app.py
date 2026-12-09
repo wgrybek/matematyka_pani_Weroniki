@@ -308,6 +308,15 @@ with st.sidebar:
         args=("os_domki",),
     )
 
+    st.button(
+        "📖 Słownik",
+        key="menu_slownik",
+        use_container_width=True,
+        type="primary" if st.session_state["strona"] == "slownik" else "secondary",
+        on_click=_przelacz_strone,
+        args=("slownik",),
+    )
+
     trojkat_wiedza = "▾" if st.session_state["wiedza_menu_otwarte"] else "▸"
     st.button(
         f"Wiedza {trojkat_wiedza}",
@@ -330,14 +339,6 @@ with st.sidebar:
                 on_click=_wybierz_dzial_wiedzy,
                 args=(nazwa_dzialu,),
             )
-        st.button(
-            "📖 Słownik",
-            key="wiedza_slownik",
-            use_container_width=True,
-            type="primary" if st.session_state["strona"] == "slownik" else "secondary",
-            on_click=_przelacz_strone,
-            args=("slownik",),
-        )
 
 strona = st.session_state["strona"]
 
