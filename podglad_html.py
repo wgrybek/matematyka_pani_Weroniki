@@ -79,6 +79,66 @@ def _latex_do_pdf_html(expr: str) -> str:
     return s
 
 
+JS_ROZWIAZAN = r'''
+<script>
+(function () {
+  var okno = document.getElementById('roz-okno');
+  if (!okno) return;
+  var tresc = document.getElementById('roz-tresc');
+  var strona = document.querySelector('.sheet-page');
+  var aktywny = null;
+
+  function zamknij() {
+    okno.classList.remove('widoczne');
+    if (aktywny) aktywny.classList.remove('roz-aktywny');
+    aktywny = null;
+  }
+
+  function otworz(el) {
+    if (aktywny === el) { zamknij(); return; }
+    if (aktywny) aktywny.classList.remove('roz-aktywny');
+    aktywny = el;
+    el.classList.add('roz-aktywny');
+    var zrodlo = document.getElementById('roz-' + el.getAttribute('data-roz'));
+    tresc.innerHTML = zrodlo.innerHTML;
+    if (window.MathJax && MathJax.typesetPromise) {
+      MathJax.typesetPromise([tresc]).then(function () { ustaw(el); });
+    }
+    ustaw(el);
+  }
+
+  function ustaw(el) {
+    var s = strona.getBoundingClientRect();
+    var r = el.getBoundingClientRect();
+    okno.classList.add('widoczne');
+    var w = okno.offsetWidth, h = okno.offsetHeight;
+    var left = r.left - s.left;
+    left = Math.max(6, Math.min(left, s.width - w - 6));
+    var top = r.bottom - s.top + 6;
+    if (top + h > strona.offsetHeight && r.top - s.top - h - 6 > 0) top = r.top - s.top - h - 6;
+    okno.style.left = left + 'px';
+    okno.style.top = top + 'px';
+  }
+
+  document.addEventListener('click', function (e) {
+    if (e.target.id === 'roz-zamknij') { zamknij(); return; }
+    if (okno.contains(e.target)) return;
+    var el = e.target.closest ? e.target.closest('.example-item.ma-roz') : null;
+    if (el) { otworz(el); } else { zamknij(); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') zamknij();
+    if ((e.key === 'Enter' || e.key === ' ') && document.activeElement &&
+        document.activeElement.classList && document.activeElement.classList.contains('ma-roz')) {
+      e.preventDefault();
+      otworz(document.activeElement);
+    }
+  });
+})();
+</script>
+'''
+
+
 def _zbuduj_tresc_zadania(zad: dict, dla_pdf: bool) -> str:
     if zad.get("tresc_linie"):
         if dla_pdf:
@@ -116,6 +176,25 @@ def _zbuduj_tresc_zadania(zad: dict, dla_pdf: bool) -> str:
     return f'<span class="example-math">\\({zad["tresc_latex"]}\\)</span>'
 
 
+def _zbuduj_okno_rozwiazania(zad: dict) -> str:
+    """Zawartość okienka z rozwiązaniem (tylko podgląd na ekranie): sposób, obliczenia, wynik."""
+    roz = zad["rozwiazanie"]
+    czesci = []
+    if roz.get("sposob"):
+        czesci.append(
+            '<div class="roz-sekcja"><div class="roz-tytul">Sposób</div>'
+            f'<div class="roz-tekst">{html.escape(roz["sposob"])}</div></div>'
+        )
+    if roz.get("obliczenia"):
+        linie = "".join(f'<div class="roz-linia">\\({l}\\)</div>' for l in roz["obliczenia"])
+        czesci.append(f'<div class="roz-sekcja"><div class="roz-tytul">Obliczenia</div>{linie}</div>')
+    czesci.append(
+        '<div class="roz-sekcja roz-wynik"><span class="roz-tytul">Wynik:</span> '
+        f'<span class="roz-linia">\\({zad["odpowiedz_latex"]}\\)</span></div>'
+    )
+    return "".join(czesci)
+
+
 def zbuduj_html_karty_pracy(
     klasa: str,
     dzial: str,
@@ -126,6 +205,7 @@ def zbuduj_html_karty_pracy(
 ) -> str:
     groups_parts = []
     key_parts = []
+    okna_html: list[str] = []
 
     for grupa in grupy:
         items_html = []
@@ -146,14 +226,23 @@ def zbuduj_html_karty_pracy(
                 )
                 else ""
             )
+            ma_roz = bool(zad.get("rozwiazanie")) and not dla_pdf
+            roz_klasa = " ma-roz" if ma_roz else ""
+            roz_atrybut = f' data-roz="{zad["nr"]}" tabindex="0" role="button" title="Kliknij, aby zobaczyć rozwiązanie"' if ma_roz else ""
+            roz_ikona = '<span class="roz-ikona" aria-hidden="true">💡</span>' if ma_roz else ""
+            if ma_roz:
+                okna_html.append(
+                    f'<div class="roz-zrodlo" id="roz-{zad["nr"]}">{_zbuduj_okno_rozwiazania(zad)}</div>'
+                )
             items_html.append(
-                f'<div class="example-item{pelna_klasa}">'
+                f'<div class="example-item{pelna_klasa}{roz_klasa}"{roz_atrybut}>'
                 f'<div class="example-row">'
                 f'<span class="example-num">{zad["nr"]}.</span>'
                 f'<div class="example-body">'
                 f"{svg_html}"
                 f"{math_html}"
                 f"</div>"
+                f"{roz_ikona}"
                 f"</div>"
                 f"</div>"
             )
@@ -220,9 +309,22 @@ def zbuduj_html_karty_pracy(
     padding: 36px 42px;
     border: 1.5px solid #9ca3af;
     border-radius: 6px;
+    position: relative;
   }
 """
     )
+
+    if okna_html and not dla_pdf:
+        okno_roz = (
+            "".join(okna_html)
+            + '<div id="roz-okno" role="dialog" aria-label="Rozwiązanie">'
+            + '<button id="roz-zamknij" type="button" aria-label="Zamknij">×</button>'
+            + '<div id="roz-tresc"></div></div>'
+        )
+        js_roz = JS_ROZWIAZAN
+    else:
+        okno_roz = ""
+        js_roz = ""
 
     tytul_bezpieczny = json.dumps(dzial, ensure_ascii=False)[1:-1]
     klasa_bezpieczna = json.dumps(klasa, ensure_ascii=False)[1:-1]
@@ -382,6 +484,78 @@ def zbuduj_html_karty_pracy(
     line-height: 1.4;
   }}
 
+
+  .example-item.ma-roz {{
+    cursor: pointer;
+    border-radius: 6px;
+    transition: background-color .12s;
+  }}
+  .example-item.ma-roz:hover, .example-item.ma-roz:focus-visible {{
+    background-color: #fff7d6;
+    outline: none;
+  }}
+  .example-item.ma-roz.roz-aktywny {{
+    background-color: #ffefb0;
+  }}
+  .roz-ikona {{
+    margin-left: auto;
+    flex-shrink: 0;
+    font-size: 14px;
+    opacity: .55;
+    padding: 0 4px;
+  }}
+  .example-item.ma-roz:hover .roz-ikona {{ opacity: 1; }}
+
+  .roz-zrodlo {{ display: none; }}
+
+  #roz-okno {{
+    position: absolute;
+    display: none;
+    z-index: 50;
+    width: min(440px, calc(100% - 12px));
+    background: #ffffff;
+    color: #111827;
+    border: 2px solid #b45309;
+    border-radius: 10px;
+    box-shadow: 0 8px 28px rgba(17, 24, 39, .28);
+    padding: 12px 16px 14px 16px;
+    font-size: 16px;
+    line-height: 1.4;
+  }}
+  #roz-okno.widoczne {{ display: block; }}
+  #roz-zamknij {{
+    position: absolute;
+    top: 4px;
+    right: 8px;
+    border: none;
+    background: transparent;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    color: #6b7280;
+  }}
+  #roz-zamknij:hover {{ color: #111827; }}
+  .roz-sekcja {{ margin-top: 8px; }}
+  .roz-sekcja:first-child {{ margin-top: 0; }}
+  .roz-tytul {{
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: #b45309;
+  }}
+  .roz-tekst {{ font-size: 16px; }}
+  .roz-linia {{ font-size: 17px; margin-top: 3px; overflow-x: auto; }}
+  .roz-wynik {{
+    margin-top: 10px;
+    padding: 6px 10px;
+    background: #ecfdf5;
+    border: 1px solid #6ee7b7;
+    border-radius: 6px;
+  }}
+  .roz-wynik .roz-tytul {{ color: #047857; }}
+  @media print {{ #roz-okno {{ display: none !important; }} }}
+
   .pdf-frac {{
     display: inline-flex;
     flex-direction: column;
@@ -462,6 +636,8 @@ def zbuduj_html_karty_pracy(
     </div>
     {"".join(groups_parts)}
     {key_block}
+    {okno_roz}
   </div>
+  {js_roz}
 </body>
 </html>"""

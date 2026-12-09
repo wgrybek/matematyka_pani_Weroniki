@@ -47,6 +47,7 @@ TEMATY_Z_TRESCIA = {
     "Koszt biletów",
     "Pudełka i zużycie",
     "Zadania tekstowe",
+    "Zadania tekstowe z działaniami pisemnymi",
     "Analiza informacji",
     "System dziesiątkowy",
     "Zapis liczb cyframi i słowami",
@@ -280,6 +281,9 @@ def _pokaz_generator() -> None:
             )
             st.session_state["pdf_kontekst"] = pdf_kontekst
             st.rerun()
+
+    if any(z.get("rozwiazanie") for z in posortowane):
+        st.caption("💡 Kliknij przykład z żarówką, aby zobaczyć rozwiązanie: sposób, obliczenia i wynik.")
 
     st.iframe(html_podglad, height=height_px)
 
