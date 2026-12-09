@@ -340,7 +340,7 @@ with st.sidebar:
                 and st.session_state["wiedza_dzial"] == nazwa_dzialu
             )
             st.button(
-                f"▸ {nazwa_dzialu}",
+                nazwa_dzialu,
                 key=f"wiedza_dzial_{nazwa_dzialu}",
                 use_container_width=True,
                 type="primary" if aktywny_dzial else "secondary",
