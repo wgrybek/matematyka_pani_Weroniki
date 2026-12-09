@@ -10,9 +10,15 @@ Ostatnia linia obliczeń powinna kończyć się tym samym wynikiem.
 _RZEDY = ["jedności", "dziesiątki", "setki", "tysiące", "dziesiątki tysięcy", "setki tysięcy"]
 
 
-def roz(sposob: str, *obliczenia: str) -> dict:
-    """Składa rozwiązanie: opis sposobu i linie obliczeń (LaTeX)."""
-    return {"sposob": sposob, "obliczenia": [o for o in obliczenia if o]}
+def roz(sposob: str, *obliczenia: str, slupek=None) -> dict:
+    """Składa rozwiązanie: opis sposobu (może być pusty), linie obliczeń (LaTeX) i zapis pisemny „w słupku”.
+
+    slupek: tekst z funkcji slupek_*, albo lista par (podpis, tekst), gdy działań jest kilka.
+    """
+    wynik = {"sposob": sposob, "obliczenia": [o for o in obliczenia if o]}
+    if slupek:
+        wynik["slupek"] = [("", slupek)] if isinstance(slupek, str) else list(slupek)
+    return wynik
 
 
 def dz(x) -> str:
@@ -124,3 +130,150 @@ def kroki_dzielenia_przez_cyfre(dzielna: int, dzielnik: int) -> list[str]:
         else:
             linie.append(f"{biezaca} : {dzielnik} = {q}\\text{{, reszta }}0")
     return linie
+
+
+# ---------- zapis pisemny „w słupku” (tekst o stałej szerokości, pokazywany w okienku jako blok) ----------
+# Każda cyfra zajmuje komórkę o szerokości 2 znaków (cyfra i spacja); z lewej zostaje margines na znak działania.
+
+def _poz(wiersz: list, kol: int, tekst: str, ostatnia: bool = True) -> None:
+    """Wpisuje cyfry tekstu do wiersza tak, by ostatnia cyfra wypadła w kolumnie `kol` (wyrównanie do prawej)."""
+    start = kol - len(tekst) + 1
+    for k, c in enumerate(tekst):
+        idx = 2 + 2 * (start + k)
+        while len(wiersz) <= idx:
+            wiersz.append(" ")
+        wiersz[idx] = c
+
+
+def _znak(wiersz: list, kol: int, znak: str) -> None:
+    """Znak działania tuż przed komórką `kol`."""
+    idx = 2 + 2 * kol - 2
+    while len(wiersz) <= idx:
+        wiersz.append(" ")
+    wiersz[idx] = znak
+
+
+def _tekst(wiersz: list) -> str:
+    return "".join(wiersz).rstrip()
+
+
+def _kreska(od: int, do: int) -> str:
+    """Kreska pod cyframi od kolumny `od` (razem ze znakiem przed nią) do kolumny `do`."""
+    return " " * (2 * od) + "─" * (2 * (do - od) + 4 - 1)
+
+
+def _slupek_dwoch(a: str, znak: str, b: str, wynik: str, przeniesienia: str = "") -> str:
+    szer = max(len(a), len(b), len(wynik))
+    ost = szer - 1
+    linie = []
+    if przeniesienia:
+        w = []
+        _poz(w, ost, przeniesienia.rjust(szer))  # patrz niżej: spacje zostają puste
+        linie.append(_tekst(w))
+    w = []
+    _poz(w, ost, a)
+    linie.append(_tekst(w))
+    w = []
+    _znak(w, ost - len(b) + 1, znak)
+    _poz(w, ost, b)
+    linie.append(_tekst(w))
+    linie.append(_kreska(0, ost))
+    w = []
+    _poz(w, ost, wynik)
+    linie.append(_tekst(w))
+    return "\n".join(linie)
+
+
+def slupek_dodawania(a: int, b: int) -> str:
+    sa, sb = str(a)[::-1], str(b)[::-1]
+    wynik = str(a + b)
+    szer = len(wynik)
+    przen = [" "] * szer  # przeniesienie wpisane nad kolumną, do której trafia
+    p = 0
+    for i in range(max(len(sa), len(sb))):
+        s = (int(sa[i]) if i < len(sa) else 0) + (int(sb[i]) if i < len(sb) else 0) + p
+        p = 1 if s >= 10 else 0
+        if p and szer - 2 - i >= 0:
+            przen[szer - 2 - i] = "1"
+    return _slupek_dwoch(str(a), "+", str(b), wynik, "".join(przen) if "1" in przen else "")
+
+
+def slupek_odejmowania(a: int, b: int) -> str:
+    return _slupek_dwoch(str(a), "-", str(b), str(a - b))
+
+
+def slupek_mnozenia(a: int, b: int) -> str:
+    wynik = str(a * b)
+    sa, sb = str(a), str(b)
+    if len(sb) == 1 or b % 10 == 0:
+        szer = max(len(sa), len(sb), len(wynik))
+        ost = szer - 1
+        linie = []
+        w = []
+        _poz(w, ost, sa); linie.append(_tekst(w))
+        w = []
+        _znak(w, ost - len(sb) + 1, "·"); _poz(w, ost, sb); linie.append(_tekst(w))
+        linie.append(_kreska(0, ost))
+        w = []
+        _poz(w, ost, wynik); linie.append(_tekst(w))
+        return "\n".join(linie)
+    j, d = b % 10, b // 10
+    p1, p2 = str(a * j), str(a * d)
+    szer = max(len(sa), len(sb), len(wynik), len(p1), len(p2) + 1)
+    ost = szer - 1
+    linie = []
+    w = []
+    _poz(w, ost, sa); linie.append(_tekst(w))
+    w = []
+    _znak(w, ost - len(sb) + 1, "·"); _poz(w, ost, sb); linie.append(_tekst(w))
+    linie.append(_kreska(0, ost))
+    w = []
+    _poz(w, ost, p1); linie.append(_tekst(w))
+    w = []
+    _znak(w, ost - 1 - len(p2) + 1, "+"); _poz(w, ost - 1, p2); linie.append(_tekst(w))
+    linie.append(_kreska(0, ost))
+    w = []
+    _poz(w, ost, wynik); linie.append(_tekst(w))
+    return "\n".join(linie)
+
+
+def slupek_dzielenia(dzielna: int, dzielnik: int) -> str:
+    cyfry = str(dzielna)
+    n = len(cyfry)
+    wiersz_iloraz: list = []
+    kroki: list[str] = []
+    cur = 0
+    zaczeto = False
+    reszta = 0
+    for i, c in enumerate(cyfry):
+        cur = reszta * 10 + int(c) if zaczeto else (cur * 10 + int(c))
+        q, r = divmod(cur, dzielnik)
+        if not zaczeto and q == 0:
+            continue
+        pierwszy = not zaczeto
+        zaczeto = True
+        _poz(wiersz_iloraz, i, str(q))
+        if q > 0 or pierwszy:
+            p = str(q * dzielnik)
+            w = []
+            _znak(w, i - len(p) + 1, "-"); _poz(w, i, p)
+            kroki.append(_tekst(w))
+            kroki.append(_kreska(i - len(p) + 1, i))
+            reszta = r
+            w = []
+            if i < n - 1:
+                _poz(w, i + 1, str(reszta * 10 + int(cyfry[i + 1])))
+            else:
+                _poz(w, i, str(reszta))
+            kroki.append(_tekst(w))
+        else:
+            reszta = cur  # iloraz 0: bierzemy następną cyfrę
+            if i < n - 1:
+                w = []
+                _poz(w, i + 1, str(reszta * 10 + int(cyfry[i + 1])))
+                kroki.append(_tekst(w))
+    w = []
+    for k, c in enumerate(cyfry):
+        _poz(w, k, c)
+    linia = _tekst(w) + f" : {dzielnik}"
+    return "\n".join([_tekst(wiersz_iloraz), linia] + kroki)

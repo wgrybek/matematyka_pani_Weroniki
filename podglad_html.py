@@ -185,9 +185,14 @@ def _zbuduj_okno_rozwiazania(zad: dict) -> str:
             '<div class="roz-sekcja"><div class="roz-tytul">Sposób</div>'
             f'<div class="roz-tekst">{html.escape(roz["sposob"])}</div></div>'
         )
-    if roz.get("obliczenia"):
-        linie = "".join(f'<div class="roz-linia">\\({l}\\)</div>' for l in roz["obliczenia"])
-        czesci.append(f'<div class="roz-sekcja"><div class="roz-tytul">Obliczenia</div>{linie}</div>')
+    if roz.get("obliczenia") or roz.get("slupek"):
+        bloki = ""
+        for podpis, tekst in roz.get("slupek", []):
+            if podpis:
+                bloki += f'<div class="roz-podpis">{html.escape(podpis)}</div>'
+            bloki += f'<pre class="roz-slupek">{html.escape(tekst)}</pre>'
+        linie = "".join(f'<div class="roz-linia">\\({l}\\)</div>' for l in roz.get("obliczenia", []))
+        czesci.append(f'<div class="roz-sekcja"><div class="roz-tytul">Obliczenia</div>{bloki}{linie}</div>')
     czesci.append(
         '<div class="roz-sekcja roz-wynik"><span class="roz-tytul">Wynik:</span> '
         f'<span class="roz-linia">\\({zad["odpowiedz_latex"]}\\)</span></div>'
@@ -512,7 +517,7 @@ def zbuduj_html_karty_pracy(
     position: absolute;
     display: none;
     z-index: 50;
-    width: min(440px, calc(100% - 12px));
+    width: min(520px, calc(100% - 12px));
     background: #ffffff;
     color: #111827;
     border: 2px solid #b45309;
@@ -545,6 +550,15 @@ def zbuduj_html_karty_pracy(
     color: #b45309;
   }}
   .roz-tekst {{ font-size: 16px; }}
+  .roz-slupek {{
+    font-family: 'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace;
+    font-size: 17px;
+    line-height: 1.3;
+    margin: 6px 0 4px 0;
+    white-space: pre;
+    overflow-x: auto;
+  }}
+  .roz-podpis {{ font-size: 15px; font-style: italic; color: #374151; margin-top: 6px; }}
   .roz-linia {{ font-size: 17px; margin-top: 3px; overflow-x: auto; }}
   .roz-wynik {{
     margin-top: 10px;
