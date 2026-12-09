@@ -1,5 +1,6 @@
 """Słownik polsko-angielski dla każdego działu (klasy 4–6) — jeden plik: dane, rysunki i strona."""
 import math
+import re
 import sys
 from functools import partial
 from html import escape
@@ -546,7 +547,6 @@ DZIALANIA_PISEMNE_4 = {
              "Check the division: 9 × 5 + 2 = 47.", None),
             ("działanie odwrotne", "np. + i −, · i :", "inverse operation", "Subtraction is the inverse operation of addition.", None),
         ]},
-        {"podtytul": "Nazwy liczb w działaniach", "wiersze": NAZWY_DZIALAN + CZESCI_DZIALAN},
     ],
 }
 
@@ -978,8 +978,41 @@ _DZIALY_4 = {
     "Figury i ich pola": FIGURY_I_POLA_4,
     "Prostopadłościany i sześciany": PROSTOPADLOSCIANY_4,
 }
-for _nazwa, _sekcje in _DODATKI_GWO_4.items():
-    _DZIALY_4[_nazwa]["sekcje"] = list(_DZIALY_4[_nazwa]["sekcje"]) + list(_sekcje)
+
+
+def _klucz(tekst):
+    return " ".join(re.sub(r"<[^>]+>", "", str(tekst)).lower().split())
+
+
+try:
+    from slownik_gwo_4 import POMIN as _POMIN_GWO_4
+except ImportError:
+    _POMIN_GWO_4 = set()
+
+# Hasła z podręcznika dokładamy tylko, gdy w klasie 4 nie ma ich jeszcze w żadnym dziale
+# (ani po polsku, ani z takim samym angielskim tłumaczeniem) — żeby słowa się nie powtarzały.
+_WIDZIANE_PL = {_klucz(w[0]) for _d in _DZIALY_4.values() for _s in _d["sekcje"] for w in _s["wiersze"]}
+_WIDZIANE_EN = {_klucz(w[2]) for _d in _DZIALY_4.values() for _s in _d["sekcje"] for w in _s["wiersze"]}
+for _nazwa in _DZIALY_4:
+    _nowe = []
+    for _sekcja in _DODATKI_GWO_4.get(_nazwa, []):
+        _wiersze = []
+        for _w in _sekcja["wiersze"]:
+            _pl, _en = _klucz(_w[0]), _klucz(_w[2])
+            if _pl in _WIDZIANE_PL or _en in _WIDZIANE_EN or _pl in _POMIN_GWO_4:
+                continue
+            _WIDZIANE_PL.add(_pl)
+            _WIDZIANE_EN.add(_en)
+            _wiersze.append(_w)
+        _nowe.extend(_wiersze)
+    # bez osobnych podtytułów: nowe hasła dopisujemy do głównej (pierwszej) tabeli działu
+    _sekcje = [dict(x) for x in _DZIALY_4[_nazwa]["sekcje"]]
+    _glowna = next((x for x in _sekcje if not x.get("podtytul")), None)
+    if _glowna is None:
+        _glowna = {"podtytul": None, "wiersze": []}
+        _sekcje.insert(0, _glowna)
+    _glowna["wiersze"] = list(_glowna["wiersze"]) + _nowe
+    _DZIALY_4[_nazwa]["sekcje"] = _sekcje
 
 # ----------------------------------------------------------------------------------------------
 # Spis: klasa → dział → dane (kolejność = kolejność w generatorze)

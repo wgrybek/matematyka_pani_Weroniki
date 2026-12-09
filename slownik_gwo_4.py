@@ -961,3 +961,23 @@ DODATKI = {'Liczby i działania': [{'podtytul': 'Z podręcznika GWO — uzupełn
                                                  'solid (3D shape)',
                                                  'A cube is a solid.',
                                                  None)]}]}
+
+
+# Hasła, które znaczą to samo co hasła już będące w słowniku klasy 4 (np. „2 razy więcej” = „2 razy większy”)
+POMIN = {
+    "2 razy więcej", "3 razy mniej", "razy więcej", "o … więcej niż", "o … mniej niż",
+    "zero na końcu liczby", "cyfra rzymska", "długość i szerokość",
+    # jednostki, czas i pieniądze — w słowniku są już pary „kilometr / metr”, „godzina / minuta / sekunda” itd.
+    "milimetr (mm)", "centymetr (cm)", "metr (m)", "kilometr (km)", "kilogram (kg)", "dekagram (dag)",
+    "tona (t)", "złoty (zł)", "grosz (gr)", "godzina", "minuta", "sekunda", "tydzień", "wskazówka",
+    "centymetr", "kilometr", "milimetr", "kilogram", "dekagram", "gram", "tona", "hektar (ha)", "ar (a)",
+}
+
+# Do Słownika klasy 4 trafia tylko wąski wybór najważniejszych haseł z podręcznika (reszta zostaje w dokumencie Word)
+ZOSTAW = {
+    "wyrażenie arytmetyczne", "rozszerzyć ułamek", "skrócić ułamek", "wyłączanie całości", "kąt ostry", "kąt rozwarty",
+}
+DODATKI = {
+    dzial: [{**sek, "wiersze": [w for w in sek["wiersze"] if w[0].strip().lower() in ZOSTAW]} for sek in sekcje]
+    for dzial, sekcje in DODATKI.items()
+}
