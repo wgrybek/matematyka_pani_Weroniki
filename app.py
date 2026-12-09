@@ -2,9 +2,9 @@ from itertools import groupby
 import inspect
 import streamlit as st
 import klasa_4
+import klasa_5
 import klasa_6
 from klasa_4 import zadania_tekstowe_dzialow as _tekstowe_4
-from klasa_5 import ulamki_zwykle, zadania_tekstowe as _tekstowe_5
 from klasa_6 import zadania_tekstowe as _tekstowe_6
 from pdf_exporter import zbuduj_pdf_karty_pracy
 from podglad_html import zbuduj_html_karty_pracy
@@ -30,9 +30,7 @@ st.markdown(
 
 DZIALY_PO_KLASACH = {
     "Klasa 4": klasa_4.DZIALY,
-    "Klasa 5": {
-        "Ułamki zwykłe": ulamki_zwykle.GENERATORY,
-    },
+    "Klasa 5": klasa_5.DZIALY,
     "Klasa 6": klasa_6.DZIALY,
 }
 
@@ -40,7 +38,7 @@ DZIALY_PO_KLASACH = {
 # Tematu, którego tu nie ma (np. oś liczbowa, rysunki), przełącznik nie dotyczy.
 TEKSTOWE_PO_KLASACH = {
     "Klasa 4": _tekstowe_4.TEKSTOWE,
-    "Klasa 5": _tekstowe_5.TEKSTOWE,
+    "Klasa 5": klasa_5.TEKSTOWE,
     "Klasa 6": _tekstowe_6.TEKSTOWE,
 }
 
@@ -51,6 +49,7 @@ TEMATY_Z_TRESCIA = {
     "Zadania tekstowe",
     "Analiza informacji",
     "System dziesiątkowy",
+    "Zapis liczb cyframi i słowami",
 }
 
 DZIALY_MENU_WIEDZY = [
@@ -87,6 +86,32 @@ def _pobierz_tematy(klasa_nazwa: str, dzial_nazwa: str) -> list[str]:
     return list(DZIALY_PO_KLASACH.get(klasa_nazwa, {}).get(dzial_nazwa, {}).keys())
 
 
+def _klucz_zadania(zad: dict) -> str:
+    """Odcisk zadania: dwa zadania o identycznej treści, poleceniu i rysunku mają ten sam klucz."""
+    return repr(sorted((k, repr(v)) for k, v in zad.items() if k != "nr"))
+
+
+def _losuj_bez_powtorek(gen, przyjmuje_uzyte: bool, ile: int, widziane: set[str]) -> list[dict]:
+    """Losuje do `ile` zadań z jednego tematu, bez powtórzeń w jednej karcie.
+
+    Gdy temat ma mniej różnych zadań, niż poproszono (np. mało możliwych liczb),
+    karta dostaje tyle zadań, ile się da, zamiast kilku identycznych.
+    """
+    uzyte_warianty: set[str] = set()
+    wynik: list[dict] = []
+    nieudane_z_rzedu = 0
+    while len(wynik) < ile and nieudane_z_rzedu < 60:
+        zad = gen(uzyte_warianty) if przyjmuje_uzyte else gen()
+        klucz = _klucz_zadania(zad)
+        if klucz in widziane:
+            nieudane_z_rzedu += 1
+            continue
+        widziane.add(klucz)
+        wynik.append(zad)
+        nieudane_z_rzedu = 0
+    return wynik
+
+
 def _generuj_dla_klasy(
     klasa_nazwa: str,
     dzial_nazwa: str,
@@ -97,22 +122,17 @@ def _generuj_dla_klasy(
     generatory_dzialu = DZIALY_PO_KLASACH.get(klasa_nazwa, {}).get(dzial_nazwa, {})
     tekstowe_klasy = TEKSTOWE_PO_KLASACH.get(klasa_nazwa, {})
     zadania = []
+    widziane: set[str] = set()
 
     for temat in tematy:
         gen = generatory_dzialu.get(temat)
         if gen is not None:
             przyjmuje_uzyte = "uzyte" in inspect.signature(gen).parameters
-            uzyte_warianty: set[str] = set()
-
-            for _ in range(ile):
-                zad = gen(uzyte_warianty) if przyjmuje_uzyte else gen()
-                zadania.append(zad)
+            zadania.extend(_losuj_bez_powtorek(gen, przyjmuje_uzyte, ile, widziane))
 
         gen_txt = tekstowe_klasy.get(temat) if dodaj_tekstowe else None
         if gen_txt is not None:
-            uzyte_tekstowe: set[str] = set()
-            for _ in range(ile):
-                zadania.append(gen_txt(uzyte_tekstowe))
+            zadania.extend(_losuj_bez_powtorek(gen_txt, True, ile, widziane))
 
     return zadania
 
@@ -310,6 +330,14 @@ with st.sidebar:
                 on_click=_wybierz_dzial_wiedzy,
                 args=(nazwa_dzialu,),
             )
+        st.button(
+            "📖 Słownik",
+            key="wiedza_slownik",
+            use_container_width=True,
+            type="primary" if st.session_state["strona"] == "slownik" else "secondary",
+            on_click=_przelacz_strone,
+            args=("slownik",),
+        )
 
 strona = st.session_state["strona"]
 
@@ -332,6 +360,9 @@ elif strona == "os_domki":
             "Utwórz plik `symulatory/os_liczbowych_domkow.py` z funkcją `pokaz_symulator()`, "
             "aby uruchomić ten moduł."
         )
+elif strona == "slownik":
+    import slownik
+    slownik.pokaz_slownik()
 elif strona == "wiedza":
     try:
         import wiedza
