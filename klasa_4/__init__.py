@@ -6,6 +6,7 @@ from . import prostopadlosciany_i_szesciany
 from . import systemy_zapisywania_liczb
 from . import ulamki_dziesietne
 from . import ulamki_zwykle
+from . import uzupelnienia_gwo
 
 DZIALY = {
     "Liczby i działania": liczby_i_dzialania.GENERATORY,
@@ -19,6 +20,11 @@ DZIALY = {
     },
     "Prostopadłościany i sześciany": prostopadlosciany_i_szesciany.GENERATORY,
 }
+
+
+# tematy dopisane po przeglądzie podręcznika GWO (klasa_4/uzupelnienia_gwo.py)
+for _dzial, _nowe in uzupelnienia_gwo.NOWE_TEMATY.items():
+    DZIALY[_dzial] = {**DZIALY[_dzial], **_nowe}
 
 
 def tematy_dla_dzialu(dzial):
