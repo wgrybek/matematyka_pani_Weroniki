@@ -217,9 +217,8 @@ def slupek_mnozenia(a: int, b: int) -> str:
         w = []
         _poz(w, ost, wynik); linie.append(_tekst(w))
         return "\n".join(linie)
-    j, d = b % 10, b // 10
-    p1, p2 = str(a * j), str(a * d)
-    szer = max(len(sa), len(sb), len(wynik), len(p1), len(p2) + 1)
+    wiersze = [(int(c), str(a * int(c)), przes) for przes, c in enumerate(reversed(sb)) if c != "0"]
+    szer = max([len(sa), len(sb), len(wynik)] + [len(p) + przes for _, p, przes in wiersze])
     ost = szer - 1
     linie = []
     w = []
@@ -227,10 +226,42 @@ def slupek_mnozenia(a: int, b: int) -> str:
     w = []
     _znak(w, ost - len(sb) + 1, "·"); _poz(w, ost, sb); linie.append(_tekst(w))
     linie.append(_kreska(0, ost))
+    for n, (_, p, przes) in enumerate(wiersze):
+        w = []
+        _poz(w, ost - przes, p)
+        if n == len(wiersze) - 1 and n > 0:
+            _znak(w, ost - przes - len(p) + 1, "+")
+        linie.append(_tekst(w))
+    linie.append(_kreska(0, ost))
     w = []
-    _poz(w, ost, p1); linie.append(_tekst(w))
-    w = []
-    _znak(w, ost - 1 - len(p2) + 1, "+"); _poz(w, ost - 1, p2); linie.append(_tekst(w))
+    _poz(w, ost, wynik); linie.append(_tekst(w))
+    return "\n".join(linie)
+
+
+def slupek_sumy(*liczby: int) -> str:
+    """Dodawanie kilku liczb w słupku, z przeniesieniami nad kolumnami."""
+    napisy = [str(x) for x in liczby]
+    wynik = str(sum(liczby))
+    szer = len(wynik)
+    ost = szer - 1
+    przen = [" "] * szer
+    p = 0
+    for i in range(max(len(x) for x in napisy)):
+        s = p + sum(int(x[::-1][i]) for x in napisy if i < len(x))
+        p = s // 10
+        if p and szer - 2 - i >= 0:
+            przen[szer - 2 - i] = str(p)
+    linie = []
+    if any(c != " " for c in przen):
+        w = []
+        _poz(w, ost, "".join(przen))
+        linie.append(_tekst(w))
+    for n, x in enumerate(napisy):
+        w = []
+        if n == len(napisy) - 1:
+            _znak(w, ost - len(x) + 1, "+")
+        _poz(w, ost, x)
+        linie.append(_tekst(w))
     linie.append(_kreska(0, ost))
     w = []
     _poz(w, ost, wynik); linie.append(_tekst(w))
@@ -277,3 +308,14 @@ def slupek_dzielenia(dzielna: int, dzielnik: int) -> str:
         _poz(w, k, c)
     linia = _tekst(w) + f" : {dzielnik}"
     return "\n".join([_tekst(wiersz_iloraz), linia] + kroki)
+
+
+def slupek_rozkladu(n: int, czynniki: list[int]) -> str:
+    """Rozkład na czynniki pierwsze w zapisie pionowym: liczba │ czynnik, aż do 1."""
+    szer = len(str(n))
+    linie, cur = [], n
+    for p in czynniki:
+        linie.append(f"{cur:>{szer}} │ {p}")
+        cur //= p
+    linie.append(f"{cur:>{szer}} │")
+    return "\n".join(linie)
