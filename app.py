@@ -55,9 +55,13 @@ TEMATY_Z_TRESCIA = {
 
 DZIALY_MENU_WIEDZY = [
     "Liczby i działania",
+    "Systemy zapisywania liczb",
+    "Działania pisemne",
     "Ułamki zwykłe",
-    "Jednostki masy",
-    "Oś liczbowa",
+    "Ułamki dziesiętne",
+    "Figury geometryczne",
+    "Pola figur",
+    "Prostopadłościany i sześciany",
 ]
 
 if "strona" not in st.session_state:

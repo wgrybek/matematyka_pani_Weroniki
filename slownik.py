@@ -962,6 +962,26 @@ FIGURY_PRZESTRZENNE_6 = {
 }
 
 # ----------------------------------------------------------------------------------------------
+# Uzupełnienie klasy 4 o hasła z podręcznika GWO (slownik_gwo_4.py) — dodatkowe sekcje na końcu działu
+# ----------------------------------------------------------------------------------------------
+try:
+    from slownik_gwo_4 import DODATKI as _DODATKI_GWO_4
+except ImportError:  # brak pliku z uzupełnieniem — słownik działa jak dotąd
+    _DODATKI_GWO_4 = {}
+
+_DZIALY_4 = {
+    "Liczby i działania": LICZBY_I_DZIALANIA_4,
+    "Systemy zapisywania liczb": SYSTEMY_ZAPISYWANIA_LICZB_4,
+    "Działania pisemne": DZIALANIA_PISEMNE_4,
+    "Ułamki zwykłe": ULAMKI_ZWYKLE_4,
+    "Ułamki dziesiętne": ULAMKI_DZIESIETNE_4,
+    "Figury i ich pola": FIGURY_I_POLA_4,
+    "Prostopadłościany i sześciany": PROSTOPADLOSCIANY_4,
+}
+for _nazwa, _sekcje in _DODATKI_GWO_4.items():
+    _DZIALY_4[_nazwa]["sekcje"] = list(_DZIALY_4[_nazwa]["sekcje"]) + list(_sekcje)
+
+# ----------------------------------------------------------------------------------------------
 # Spis: klasa → dział → dane (kolejność = kolejność w generatorze)
 # ----------------------------------------------------------------------------------------------
 
