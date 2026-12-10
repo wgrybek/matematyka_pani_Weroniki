@@ -816,7 +816,8 @@ def pokaz_wiedze(wybrany_dzial: str | None = None) -> None:
             st.rerun()
     with c_next:
         etap_po_klik = min(maks_etap, etap + 1)
-        etykieta_next = "Wynik i sprawdzenie →" if etap == liczba_krokow else "Następny krok →"
+        ma_sprawdzenie = bool(dane.get("sprawdzenie_suma") or dane.get("sprawdzenie_wstep") or dane.get("sprawdzenie_mnozenie"))
+        etykieta_next = ("Wynik i sprawdzenie →" if ma_sprawdzenie else "Wynik →") if etap == liczba_krokow else "Następny krok →"
         if st.button(
             etykieta_next,
             type="primary",
@@ -840,7 +841,7 @@ def pokaz_wiedze(wybrany_dzial: str | None = None) -> None:
         elif etap <= liczba_krokow:
             opis_etapu = f"Krok {etap} z {liczba_krokow}"
         else:
-            opis_etapu = "Pełny wynik i sprawdzenie"
+            opis_etapu = "Pełny wynik i sprawdzenie" if (dane.get("sprawdzenie_suma") or dane.get("sprawdzenie_wstep") or dane.get("sprawdzenie_mnozenie")) else "Pełny wynik"
         st.markdown(f"<div class='wiedza-status-tekst'>{opis_etapu}</div>", unsafe_allow_html=True)
 
     aktywny_krok_idx = min(etap - 1, max(0, liczba_krokow - 1))

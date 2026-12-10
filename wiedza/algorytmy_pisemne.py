@@ -53,7 +53,6 @@ def dodawanie(a: int, b: int):
         "dodawanie-pisemne", "Dodawanie pisemne",
         "Dodajemy liczby wielocyfrowe jedna pod drugą, zaczynając od jedności. Gdy suma w kolumnie ma 10 lub więcej — przenosimy 1 do następnej kolumny.",
         kroki, f"{_sp(a)} + {_sp(b)} = {_sp(a + b)}",
-        "Sprawdzenie: odejmujemy jeden ze składników od sumy.", f"{_sp(a + b)} − {_sp(b)} = {_sp(a)}",
     )
 
 
@@ -151,7 +150,6 @@ def mnozenie_jednocyfrowe(a: int, c: int):
         "mnozenie-pisemne-jednocyfrowe", "Mnożenie pisemne przez liczbę jednocyfrową",
         "Mnożymy każdą cyfrę przez tę samą liczbę, od jedności. Dziesiątki z wyniku częściowego dodajemy do następnej kolumny.",
         kroki, f"{_sp(a)} · {c} = {_sp(a * c)}",
-        "Sprawdzenie: dzielimy iloczyn przez drugi czynnik.", f"{_sp(a * c)} : {c} = {_sp(a)}",
     )
 
 
@@ -183,8 +181,6 @@ def mnozenie_wielocyfrowe(a: int, b: int):
         "mnozenie-pisemne-wielocyfrowe", "Mnożenie pisemne przez liczby wielocyfrowe",
         "Mnożymy przez każdą cyfrę drugiej liczby osobno, iloczyny częściowe przesuwamy w lewo i na końcu dodajemy.",
         kroki, f"{_sp(a)} · {_sp(b)} = {_sp(suma)}",
-        "Sprawdzenie: zamieniamy czynniki miejscami (iloczyn się nie zmienia) albo szacujemy.",
-        f"{_sp(b)} · {_sp(a)} = {_sp(suma)}",
     )
 
 
@@ -206,7 +202,6 @@ def mnozenie_zera(a: int, b: int, zer: int):
         "mnozenie-zera-na-koncu", "Mnożenie przez liczby z zerami na końcu",
         "Gdy czynnik kończy się zerami, mnożymy bez zer, a potem dopisujemy te zera do wyniku.",
         kroki, f"{_sp(a)} · {_sp(cz)} = {_sp(a * cz)}",
-        "Wynik ma na końcu tyle zer, ile pominęliśmy.", f"{iloczyn}{'0' * zer} = {_sp(a * cz)}",
     )
 
 
