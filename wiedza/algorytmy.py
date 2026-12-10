@@ -79,7 +79,7 @@ def kreska(n: int, szer: int = SZER) -> str:
     return "  " + "─" * (n * szer)
 
 
-def temat(id_, tytul, wstep, kroki, wynik, spr_wstep="", spr="", klasa=4, wynik_tekst="Wynik:"):
+def temat(id_, tytul, wstep, kroki, wynik, spr_wstep="", spr="", klasa=4, wynik_tekst="Wynik:", siatka=False):
     """kroki: lista (opis, zapis) albo (opis, zapis, [chipy]) — chipy to krótkie rachunki pod opisem kroku."""
     kr = []
     for k in kroki:
@@ -88,7 +88,7 @@ def temat(id_, tytul, wstep, kroki, wynik, spr_wstep="", spr="", klasa=4, wynik_
     return {
         "id": id_, "klasa": klasa, "tytul": tytul, "wstep": wstep, "typ": "algorytm",
         "kroki": kr,
-        "siatka": any("─" in k["zapis"] for k in kr),
+        "siatka": siatka or any("─" in k["zapis"] for k in kr),
         "wynik_koncowy": wynik, "wynik_tekst": wynik_tekst,
         "sprawdzenie_wstep": spr_wstep, "sprawdzenie_suma": spr,
     }

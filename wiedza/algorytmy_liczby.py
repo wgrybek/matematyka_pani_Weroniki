@@ -1,7 +1,7 @@
 """Wiedza, klasa 4 — działy: Liczby i działania, Systemy zapisywania liczb, Ułamki dziesiętne.
 Przykłady są liczone programem (assert przy każdym wyniku)."""
 from decimal import Decimal
-from .algorytmy import temat, wiersz, kreska
+from .algorytmy import temat, wiersz, kreska, znacz, zl
 
 
 def sp(n: int) -> str:
@@ -114,12 +114,14 @@ def porownywanie_naturalnych():
         "porownywanie-liczb-naturalnych", "Porównywanie liczb naturalnych",
         "Najpierw porównujemy liczbę cyfr, a gdy jest równa — cyfry od lewej strony.",
         [
-            ("Porównujemy 45 289 i 45 829. Najpierw liczymy cyfry: obie mają po 5 cyfr, więc porównujemy dalej.", "45 289   (5 cyfr)\n45 829   (5 cyfr)"),
-            ("Porównujemy cyfry od lewej, rząd po rzędzie: dziesiątki tysięcy 4 = 4, tysiące 5 = 5.", "4 5 2 8 9\n4 5 8 2 9\n= ="),
-            ("Pierwsza różnica jest w setkach: 2 < 8. Więc pierwsza liczba jest mniejsza.", "4 5 2 8 9\n4 5 8 2 9\n    ↑\n    2 < 8"),
+            ("Porównujemy 45 289 i 45 829. Najpierw liczymy cyfry: obie mają po 5 cyfr, więc porównujemy dalej.", "\n".join([wiersz("45289", 5), wiersz("45829", 5)])),
+            ("Porównujemy cyfry od lewej, rząd po rzędzie: dziesiątki tysięcy 4 = 4, tysiące 5 = 5.", "\n".join([wiersz("45289", 5), wiersz("45829", 5), wiersz(["=", "=", "", "", ""], 5)])),
+            ("Pierwsza różnica jest w setkach: 2 < 8. Więc pierwsza liczba jest mniejsza.", "\n".join([wiersz(znacz("45289", {2: "!"}), 5), wiersz(znacz("45829", {2: "!"}), 5),
+                                                                      wiersz(["", "", "↑", "", ""], 5), " " * 5 + zl("2 < 8")])),
         ],
         "45 289 < 45 829",
         "Zasada: więcej cyfr = większa liczba; przy tylu samych cyfr decyduje pierwsza różnica od lewej.", "9 876 < 12 345",
+        siatka=True,
     )
 
 
@@ -288,12 +290,14 @@ def dziesietne_porownywanie():
         "porownywanie-dziesietnych", "Porównywanie ułamków dziesiętnych",
         "Najpierw porównujemy części całkowite, potem — po wyrównaniu liczby miejsc zerami — części dziesiętne od lewej.",
         [
-            ("Porównujemy 3,45 i 3,5. Części całkowite są równe (3 = 3), więc patrzymy na część po przecinku.", "3,45\n3,5"),
-            ("Wyrównujemy liczbę miejsc po przecinku, dopisując zero: 3,5 = 3,50.", "3,45\n3,50"),
-            ("Porównujemy po kolei: dziesiąte 4 < 5. Już tu widać, że 3,45 jest mniejsze.", "3,4 5\n3,5 0\n  ↑\n  4 < 5"),
+            ("Porównujemy 3,45 i 3,5. Części całkowite są równe (3 = 3), więc patrzymy na część po przecinku.", "\n".join([wiersz(list("3,45"), 4, "", 1), wiersz(list("3,5") + [""], 4, "", 1)])),
+            ("Wyrównujemy liczbę miejsc po przecinku, dopisując zero: 3,5 = 3,50.", "\n".join([wiersz(list("3,45"), 4, "", 1), wiersz(list("3,5") + ["^0"], 4, "", 1)])),
+            ("Porównujemy po kolei: dziesiąte 4 < 5. Już tu widać, że 3,45 jest mniejsze.", "\n".join([wiersz(znacz("3,45", {2: "!"}), 4, "", 1), wiersz(znacz("3,50", {2: "!"}), 4, "", 1),
+                                                                         wiersz(["", "", "↑", ""], 4, "", 1), "  " + zl("4 < 5")])),
         ],
         "3,45 < 3,5",
         "Uwaga: długość zapisu nie decyduje — 3,5 jest większe od 3,45, mimo że ma mniej cyfr.", "3,5 = 3,50 > 3,45",
+        siatka=True,
     )
 
 
