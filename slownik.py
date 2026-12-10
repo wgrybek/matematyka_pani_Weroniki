@@ -806,7 +806,6 @@ LICZBY_NA_CO_DZIEN_6 = {
     "sekcje": [
         {"podtytul": None, "wiersze": [
             ("zaokrąglać", "do najbliższej dziesiątki, setki, …", "to round (to the nearest …)", "Round 462 to the nearest hundred: 500.", None),
-            ("zaokrąglanie w górę / w dół", "↑ / ↓", "rounding up / down", "Round 3.2 up: 4. Round 3.8 down: 3.", None),
             ("w przybliżeniu", "≈", "approximately", "9.98 ≈ 10.", None),
             ("skala", "stosunek rysunku do rzeczywistości, np. 1 : 100", "scale", "On a map with the scale 1 : 100 000, 1 cm stands for 1 km.", r.mapa_skala),
             ("plan / mapa", "zmniejszony rysunek terenu", "plan / map", "The distance on the map is 3 cm.", None),
