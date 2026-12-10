@@ -112,9 +112,14 @@ body{margin:0;padding:4px;background:#fff;color:#111827}
 .kolor-czerwony{color:#dc2626;font-weight:700}
 .dzialanie{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;padding:10px 12px;border:1px solid #e5e7eb;border-radius:12px;background:#fcfcfd}
 .dz-tytul{max-width:100%;overflow-wrap:anywhere;font-size:13.5px;font-weight:700;color:#374151;margin-bottom:8px;text-align:center}
-.tekst-zapis{display:inline-block;text-align:left;white-space:pre-wrap;font-size:19.5px;line-height:1.45}
+.tekst-zapis{display:inline-block;max-width:100%;overflow-wrap:anywhere;text-align:left;white-space:pre-wrap;font-size:19.5px;line-height:1.45}
 .siatka{display:inline-block;text-align:left;font-size:19.5px;line-height:1.18;font-variant-numeric:tabular-nums}
 .sl{white-space:pre;height:1.35em}
+.kl{display:inline-flex;align-items:flex-start;max-width:100%;font-size:22px;line-height:1.3;white-space:pre}
+.kl-l{display:flex;flex-direction:column;align-items:stretch}
+.kl-w,.kl-r{white-space:pre}
+.kl-n{height:17px;margin:3px 2px 0 2px;border:1.5px solid #2b8fc4;border-top:0;display:flex;justify-content:center;align-items:flex-start;color:#2b8fc4;font-size:17px;line-height:14px;font-weight:700}
+.kl-p{color:#2b8fc4;text-align:center;font-size:20px;line-height:1.25;white-space:pre}
 .c{display:inline-block;width:.55em;text-align:center}
 .c2{display:inline-block;width:1.1em;text-align:center;font-size:.78em;letter-spacing:.02em}
 .mal{font-size:.78em}
@@ -165,6 +170,15 @@ def _siatka_html(zapis: str) -> str:
 def _zapis_html(dane: dict, krok: dict) -> str:
     if not krok.get("zapis"):
         return ""
+    if krok["zapis"].startswith("¤"):  # „¤lewa strona¦reszta¦podpis”: działanie z niebieskim nawiasem i strzałką ↑ pod lewą stroną (jak w podręczniku)
+        lewa, reszta, podpis = (krok["zapis"][1:].split("¦") + ["", "", ""])[:3]
+        return (
+            f"<div class='kl'><div class='kl-l'><div class='kl-w'>{md(lewa)}</div>"
+            f"<div class='kl-n'><span>↑</span></div><div class='kl-p'>{md(podpis)}</div></div>"
+            f"<div class='kl-r'>{md(reszta)}</div></div>"
+        )
+    if krok["zapis"].startswith("§"):  # zwykły zapis w tekście (np. „325 · 400 → 325 · 4”), także w temacie rysowanym w siatce
+        return f"<div class='tekst-zapis'>{md(krok['zapis'][1:])}</div>"
     if dane.get("siatka"):
         return _siatka_html(krok["zapis"])
     return f"<div class='tekst-zapis'>{md(krok['zapis'])}</div>"

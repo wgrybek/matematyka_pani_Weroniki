@@ -184,24 +184,38 @@ def mnozenie_wielocyfrowe(a: int, b: int):
     )
 
 
+def _sp_zera(n: int, zer: int) -> str:
+    """Liczba ze spacjami co trzy cyfry, ostatnie `zer` cyfr na czerwono (dopisane zera)."""
+    out, k = [], zer
+    for ch in reversed(_sp(n)):
+        if ch.isdigit() and k > 0:
+            out.append(cz(ch))
+            k -= 1
+        else:
+            out.append(ch)
+    return "".join(reversed(out))
+
+
 def mnozenie_zera(a: int, b: int, zer: int):
-    """a · (b z zerami na końcu)."""
-    cz = b * 10 ** zer
-    n = len(str(a * cz))
+    """a · (b z zerami na końcu) — zapis jak w podręczniku: zera na czerwono, pod działaniem nawias ze strzałką ↑ i rozpisanie."""
+    c = b * 10 ** zer
     iloczyn = a * b
+    n = len(str(iloczyn)) + 1
+    lewa = f"{_sp(a)} · {b}{cz('0' * zer)}"
+    pot = 10 ** zer
     kroki = [
-        (f"Mnożymy {a} · {cz}. Czynnik {cz} kończy się {zer} {'zerem' if zer == 1 else 'zerami'}. "
-         "Zera na końcu na razie pomijamy.", f"{a} · {cz}  →  {a} · {b}   (zer do dopisania: {zer})"),
+        (f"Mnożymy {a} · {c}. Czynnik {c} kończy się {zer} {'zerem' if zer == 1 else 'zerami'}. "
+         "Zera na końcu na razie pomijamy: pod spodem widać, że to mnożenie przez 10 lub 100, 1000…",
+         f"¤{lewa}¦¦{a} · {b} · {_sp(pot)}"),
         (f"Mnożymy bez zer: {a} · {b} = {iloczyn}.",
-         "\n".join([wiersz(str(a), len(str(iloczyn)) + 1), wiersz(str(b), len(str(iloczyn)) + 1, "·"), kreska(len(str(iloczyn)) + 1),
-                    wiersz(str(iloczyn), len(str(iloczyn)) + 1)])),
+         "\n".join([wiersz(str(a), n), wiersz(str(b), n, "·"), kreska(n), wiersz(str(iloczyn), n)])),
         (f"Do wyniku dopisujemy pominięte {'zero' if zer == 1 else 'zera'}: {iloczyn} → {iloczyn}{'0' * zer}.",
-         f"{a} · {cz} = {_sp(a * cz)}"),
+         f"¤{lewa}¦ = {_sp_zera(a * c, zer)}¦{_sp(iloczyn)} · {_sp(pot)}"),
     ]
     return temat(
         "mnozenie-zera-na-koncu", "Mnożenie przez liczby z zerami na końcu",
         "Gdy czynnik kończy się zerami, mnożymy bez zer, a potem dopisujemy te zera do wyniku.",
-        kroki, f"{_sp(a)} · {_sp(cz)} = {_sp(a * cz)}",
+        kroki, f"{_sp(a)} · {_sp(c)} = {_sp_zera(a * c, zer)}",
     )
 
 
