@@ -111,7 +111,8 @@ body{margin:0;padding:4px;background:#fff;color:#111827}
 .kolor-zielony{color:#15803d;font-weight:700}
 .kolor-czerwony{color:#dc2626;font-weight:700}
 .dzialanie{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;padding:10px 12px;border:1px solid #e5e7eb;border-radius:12px;background:#fcfcfd}
-.dz-tytul{max-width:100%;overflow-wrap:anywhere;font-size:13.5px;font-weight:700;color:#374151;margin-bottom:8px;text-align:center}
+.nb{white-space:nowrap}
+.dz-tytul{max-width:100%;overflow-wrap:break-word;text-wrap:balance;font-size:13.5px;font-weight:700;color:#374151;margin-bottom:8px;text-align:center}
 .tekst-zapis{display:inline-block;max-width:100%;overflow-wrap:anywhere;text-align:left;white-space:pre-wrap;font-size:19.5px;line-height:1.45}
 .siatka{display:inline-block;text-align:left;font-size:19.5px;line-height:1.18;font-variant-numeric:tabular-nums}
 .sl{white-space:pre;height:1.35em}
@@ -189,7 +190,7 @@ def _krok_html(dane: dict, i: int, tytul_karty: bool = True) -> str:
     chipy = ""
     if krok.get("chipy"):
         chipy = "<div class='chipy'>" + "".join(f"<span class='chip'>{md(c)}</span>" for c in krok["chipy"]) + "</div>"
-    tytul = (f"<div class='dz-tytul'>{md(dane['tytul'])} (krok {i + 1} z {len(dane['kroki'])})</div>"
+    tytul = (f"<div class='dz-tytul'>{md(dane['tytul'])} <span class='nb'>(krok {i + 1}\u00a0z\u00a0{len(dane['kroki'])})</span></div>"
              if tytul_karty else "")
     return (
         f"<div class='uklad karta'><div class='opisy'><div class='opis-karta'><div class='naglowek'>Krok {i + 1}</div>"
