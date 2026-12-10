@@ -236,6 +236,17 @@ def wykres_slupkowy():
     return _svg(s)
 
 
+def wykres_liniowy():
+    s = _l(16, 10, 16, 60) + _l(16, 60, 108, 60)
+    for y in (22, 38):  # szare linie pomocnicze
+        s += _l(16, y, 108, y, _SZ, 1, True)
+    pkt = [(26, 46), (44, 34), (62, 40), (80, 22), (98, 28)]
+    s += f'<polyline points="{" ".join(f"{x},{y}" for x, y in pkt)}" fill="none" stroke="{_ZIEL}" stroke-width="2.2" stroke-linejoin="round"/>'
+    for x, y in pkt:
+        s += f'<circle cx="{x}" cy="{y}" r="3" fill="{_ZIEL}" stroke="{_KOL}" stroke-width="1"/>'
+    return _svg(s)
+
+
 def mapa_skala():
     return _svg(
         _l(14, 40, 106, 40, _KOL, 1.4)
@@ -815,7 +826,7 @@ LICZBY_NA_CO_DZIEN_6 = {
             ("jednostki czasu", "s, min, h, doba, tydzień", "units of time", "1 hour = 60 minutes.", None),
             ("o której godzinie", "pytanie o czas na zegarze", "at what time", "The train leaves at 7:45 a.m.", None),
             ("wykres słupkowy", "słupki o różnej wysokości", "bar chart", "The bar chart shows the number of pupils in each class.", r.wykres_slupkowy),
-            ("wykres liniowy", "linia łącząca punkty", "line graph", "The line graph shows the temperature during the week.", None),
+            ("wykres liniowy", "linia łącząca punkty", "line graph", "The line graph shows the temperature during the week.", r.wykres_liniowy),
             ("tabela", "dane w wierszach i kolumnach", "table", "Read the data from the table.", None),
         ]},
     ],
