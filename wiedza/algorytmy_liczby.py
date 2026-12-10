@@ -1,7 +1,8 @@
 """Wiedza, klasa 4 — działy: Liczby i działania, Systemy zapisywania liczb, Ułamki dziesiętne.
 Przykłady są liczone programem (assert przy każdym wyniku)."""
 from decimal import Decimal
-from .algorytmy import temat, wiersz, kreska, znacz, zl
+from .algorytmy import temat, wiersz, kreska, znacz, zl, cz
+from .algorytmy import _S1, _S2
 
 
 def sp(n: int) -> str:
@@ -32,14 +33,47 @@ def pamiec_dod_odj():
     )
 
 
+def _tys(n: int) -> str:
+    """Liczba ze spacją co trzy cyfry (od 1 000), jak w podręczniku."""
+    return f"{n:,}".replace(",", " ")
+
+
+def _czerwone_koncowki(n: int, ile: int, skresl: bool = False) -> str:
+    """Liczba, której ostatnie `ile` cyfr jest na czerwono (przy dzieleniu dodatkowo skreślone)."""
+    out, k = [], ile
+    for ch in reversed(_tys(n)):
+        if ch.isdigit() and k > 0:
+            out.append(cz(f"{_S1}{ch}{_S2}" if skresl else ch))
+            k -= 1
+        else:
+            out.append(ch)
+    return "".join(reversed(out))
+
+
+def _zera_txt(z: int) -> str:
+    return f"{z} {'zero' if z == 1 else 'zera' if z < 5 else 'zer'}"
+
+
+def _mnoz10(a: int, z: int):
+    """a · 10^z: zera w drugim czynniku i dopisane do wyniku na czerwono; nawias ze strzałką ↑ pod działaniem."""
+    assert a * 10 ** z == int(str(a) + "0" * z)
+    return (f"¤{_tys(a)} · 1{cz('0' * z)}¦ = {_czerwone_koncowki(a * 10 ** z, z)}¦dopisujemy {_zera_txt(z)}")
+
+
+def _dziel10(c: int, z: int):
+    """c : 10^z (c ma na końcu co najmniej z zer): w dzielnej i dzielniku zera na czerwono, skreślone w dzielnej."""
+    assert c % 10 ** z == 0 and str(c).endswith("0" * z)
+    return (f"¤{_czerwone_koncowki(c, z, skresl=True)} : 1{cz('0' * z)}¦ = {_tys(c // 10 ** z)}¦skreślamy {_zera_txt(z)}")
+
+
 def przez_10_100():
     return temat(
         "mnozenie-dzielenie-przez-10", "Mnożenie i dzielenie przez 10, 100, 1000",
         "Przy mnożeniu dopisujemy zera, przy dzieleniu (gdy liczba ma tyle zer) — skreślamy zera.",
         [
-            ("Mnożenie przez 10, 100, 1000: dopisujemy do liczby tyle zer, ile ma ta liczba (10 → 1 zero, 100 → 2 zera, 1000 → 3 zera).", "346 · 100  →  dopisujemy 2 zera\n346 · 100 = 34 600"),
-            ("Dzielenie przez 10, 100, 1000: gdy dzielna ma na końcu tyle zer — skreślamy tyle zer.", "5 400 : 100  →  skreślamy 2 zera\n5 400 : 100 = 54"),
-            ("Gdy zer jest za mało, dzielimy zwykłym sposobem lub rozkładamy: 7 000 : 100 = 70, bo 7 000 ma 3 zera, skreślamy 2.", "7 000 : 100 = 70"),
+            ("Mnożenie przez 10, 100, 1000: dopisujemy do liczby tyle zer, ile ma ta liczba (10 → 1 zero, 100 → 2 zera, 1000 → 3 zera).", _mnoz10(346, 2)),
+            ("Dzielenie przez 10, 100, 1000: gdy dzielna ma na końcu tyle zer, ile ma dzielnik — skreślamy te zera.", _dziel10(5400, 2)),
+            ("Gdy dzielna ma więcej zer niż dzielnik, skreślamy tyle zer, ile ma dzielnik; pozostałe zostają: 7 000 ma 3 zera, dzielnik 100 ma 2 zera — skreślamy 2.", _dziel10(7000, 2)),
         ],
         "346 · 100 = 34 600;   5 400 : 100 = 54",
         "Sprawdzenie: dzielenie sprawdzamy mnożeniem.", "54 · 100 = 5 400",
