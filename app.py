@@ -243,20 +243,6 @@ def _pokaz_generator() -> None:
         dla_pdf=False,
     )
 
-    ma_os = sum(1 for z in posortowane if z.get("rysunek_svg"))
-    # miejsce na zadania wielolinijkowe (m.in. tekstowe: 2–5 linii treści)
-    miejsce_wielolinijkowe = sum(
-        max(44, 30 * len(z["tresc_linie"])) for z in posortowane if z.get("tresc_linie")
-    )
-    height_px = (
-        340
-        + len(grupy) * 75
-        + ((len(posortowane) + 1) // 2) * 68
-        + ((ma_os + 1) // 2) * 72
-        + miejsce_wielolinijkowe
-        + (240 if pokaz_odpowiedzi else 0)
-    )
-
     pdf_kontekst = f"{kontekst_klucz}::odp={pokaz_odpowiedzi}"
     with miejsce_pdf:
         # jeden przycisk na całą szerokość: najpierw „Przygotuj”, po kliknięciu w tym samym miejscu „Pobierz”
@@ -289,7 +275,8 @@ def _pokaz_generator() -> None:
     if any(z.get("rozwiazanie") for z in posortowane):
         st.caption("💡 Kliknij przykład z żarówką, aby zobaczyć rozwiązanie: sposób, obliczenia i wynik.")
 
-    st.iframe(html_podglad, height=height_px)
+    # wysokość ramki = wysokość karty (Streamlit mierzy zawartość), bez pustego miejsca pod kartą
+    st.iframe(html_podglad, height="content")
 
 
 with st.sidebar:
