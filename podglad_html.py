@@ -139,6 +139,18 @@ JS_ROZWIAZAN = r'''
 '''
 
 
+def _linia_na_ekran(linia: str) -> str:
+    """Linia treści na ekran. Czysty tekst (całość w \\text{...}, bez znaków specjalnych) idzie jako zwykły tekst HTML,
+    bo MathJax nie zawija \\text i długa linia wychodziła poza kartę; linie z działaniami zostają we wzorze."""
+    l = linia.strip()
+    if l.startswith("\\text{"):
+        zawartosc, koniec = _rozwin_klamry(l, len("\\text"))
+        zawartosc = zawartosc.replace("\\%", "%").replace("\\,", "\u00a0").replace("~", "\u00a0")
+        if not l[koniec:].strip() and not any(z in zawartosc for z in ("\\", "$", "{", "}", "^", "_")):
+            return html.escape(zawartosc)
+    return f"\\({linia}\\)"
+
+
 def _zbuduj_tresc_zadania(zad: dict, dla_pdf: bool) -> str:
     if zad.get("tresc_linie"):
         if dla_pdf:
@@ -148,7 +160,7 @@ def _zbuduj_tresc_zadania(zad: dict, dla_pdf: bool) -> str:
             )
         else:
             linie_html = "".join(
-                f'<div class="example-line">\\({linia}\\)</div>'
+                f'<div class="example-line">{_linia_na_ekran(linia)}</div>'
                 for linia in zad["tresc_linie"]
             )
         return f'<div class="example-math example-multiline">{linie_html}</div>'
